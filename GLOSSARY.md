@@ -48,11 +48,20 @@ The **Current Period**, or a past one the **Owner** has not archived. Several ca
 _Avoid_: Current period, pending month
 
 **Archive**:
-The **Owner**'s closing of one **Period** that has ended. It moves the Period's **Expenses** and **Transfers** to the historical record and fixes each **Member**'s **Settlement**.
+The **Owner**'s closing of one **Period** that has ended. It keeps a snapshot of the Period as it was and fixes each **Member**'s **Settlement**. The Owner can undo it, which makes the Period an **Open Period** again.
 _Avoid_: Reset, settlement, clearing
 
 **Settlement**:
-A **Member**'s final net balance for an archived **Period**: what they paid minus their **Budget Quotas**. A positive Settlement means the Member is owed; a negative one means they owe.
+A **Member**'s final net balance for an archived **Period**: what they paid minus their **Budget Quotas**. A positive Settlement means the Member is over quota; a negative one means they are under quota. It doesn't say who pays whom.
+_Avoid_: Debt, amount owed
+
+**Monthly Plan**:
+A printable summary of a **Period** before any spending: incomes, **Budget Category** amounts and **Budget Quotas**.
+_Avoid_: Snapshot, opening report
+
+**Monthly Report**:
+A printable summary of an archived **Period** with everything included: the **Monthly Plan**, **Expenses**, **Transfers** and **Settlements**.
+_Avoid_: Snapshot, closing report
 
 ### Budgets and expenses
 

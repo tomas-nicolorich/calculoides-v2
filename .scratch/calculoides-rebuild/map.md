@@ -15,7 +15,7 @@ One spec for the whole Calculoides rebuild, including moving the users and data 
 - **Skills:** `grilling` and `domain-modeling` for grilling tickets, `prototype` for prototype tickets, `research` for research tickets.
 - **Glossary:** use the terms in [`GLOSSARY.md`](../../GLOSSARY.md), and update it when a ticket settles or changes a term.
 - **Users:** only Tomas's household uses the app, so planned downtime is fine.
-- **Features:** the seven items in the brief, plus everything usable today. Report any feature that would be dropped before dropping it.
+- **Features:** the seven items in the brief, plus everything usable today, plus printing the Monthly Plan and Monthly Report, which Tomas added in [Archive, undo and history rules](issues/10-archive-rules.md). Report any feature that would be dropped before dropping it.
 - **Receipts are conditional:** they need a free tier that works. Drop them at the first sign that they complicate the rest of the build.
 - **Design:** keep the current look and layout. Design only the screens that don't exist today.
 - **Research** stays on local `research/<name>` branches, because the repo has no remote.
@@ -33,6 +33,7 @@ One spec for the whole Calculoides rebuild, including moving the users and data 
 - [Invitation rules](issues/07-invitation-rules.md): only the Owner invites; a link lasts 7 days and works only for the invited email; the Owner can cancel or resend it; signing up through it confirms the email; joining requires entering an income.
 - [Signup, confirmation and password reset](issues/08-account-flows.md): emails must be confirmed before use; new passwords need 8 characters; a reset logs out every device; logins last 30 days; Users can change their email; the app stays on `calculoides.com` and sends from `no-reply@calculoides.com`.
 - [Oxlint exception list](issues/09-oxlint-exceptions.md): four categories plus 17 selected rules, all as errors; six rules off everywhere and five in tests; files stop at 500 lines and functions at 150; type-aware rules run on `oxlint-tsgolint`.
+- [Archive, undo and history rules](issues/10-archive-rules.md): an Archive saves a full snapshot of the month that every Member can read; the Owner can undo it at any time; a Settlement shows over or under quota, not who pays whom; Members can print a Monthly Plan and a Monthly Report.
 
 ## Not yet specified
 
