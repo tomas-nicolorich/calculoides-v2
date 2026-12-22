@@ -1,0 +1,11 @@
+# Signup, confirmation and password reset
+
+Type: grilling
+Label: wayfinder:grilling
+Status: open
+
+## Question
+
+How do signup, email confirmation, password reset and changing an email or password work with Better Auth?
+
+Decide whether an email must be confirmed before use, the password rules, how long links and sessions last, whether a reset logs out other devices, and what signup says for an email that already has an account. Reset links must work on any device. Also decide whether the app keeps its current domain and the Resend sender `invites@calculoides.com`.
