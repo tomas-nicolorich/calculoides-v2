@@ -13,3 +13,5 @@ Build a throwaway app in `~/Work/tries` with the versions pinned in the brief: s
 Tomas creates the Neon project and connects Vercel. Give him an exact checklist.
 
 Record what worked, what needed a workaround, the Postgres driver used, and the response time when Neon has been asleep. Use the driver recommended by [Neon backups, Postgres driver and receipt storage](02-neon-driver-receipt-storage.md) if that ticket is resolved.
+
+Also test two points from [Importing Supabase passwords into Better Auth](03-password-import.md): Drizzle 1.0 relations need `@better-auth/drizzle-adapter/relations-v2`, and `bcryptjs` has to run in a deployed function.

@@ -24,6 +24,8 @@ One spec for the whole Calculoides rebuild, including moving the users and data 
 
 <!-- one line per resolved ticket: linked title, then the gist -->
 
+- [Importing Supabase passwords into Better Auth](issues/03-password-import.md): UUIDs and passwords carry over by copying the bcrypt hashes and overriding `password.verify`; each hash becomes scrypt at the next login. Still needs a rehearsal on real data.
+
 ## Not yet specified
 
 - **Savings under the new period rule:** how the savings ceiling and the Projected Date behave once the period is settled, including the time zone bug in the target month.
