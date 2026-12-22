@@ -13,4 +13,6 @@ Starting point: freeze the old app, copy the data, compare each group's totals, 
 
 The deployed old app deletes a category's Transfers whenever someone saves that category, and never counts Transfers in balances (see the [Feature inventory](04-feature-inventory.md)). So Transfers may be missing, and the old totals may be wrong. Decide what the comparison uses as the correct figure. On 2026-12-22 Tomas chose to leave the deployed app as it is, so this can continue until the switch.
 
+Under [What a period is](05-what-a-period-is.md), every past month with unarchived records arrives as an open Period. Decide whether to archive them before or after the switch, or leave them open. The old dates are timestamps, so the migration must turn each into a calendar day in Madrid time.
+
 Backups are decided: none for now, and no dumps to Tomas's machine (Tomas, 2026-12-22). Neon's own 6-hour restore is the only safety net, so the rollback plan can't rely on a dump.

@@ -1,0 +1,103 @@
+# Calculoides
+
+Calculoides is a shared expense and budget app for household groups. It splits costs in proportion to each person's income.
+
+## Language
+
+### People and groups
+
+**Group**:
+A set of people who share budgets and expenses.
+_Avoid_: Household, team, account
+
+**User**:
+A person's account, which can belong to several **Groups**.
+_Avoid_: Account, person
+
+**Member**:
+A **User** within one **Group**, with a single monthly income there.
+_Avoid_: Participant, contributor
+
+**Owner**:
+The one **Member** who manages the **Group** and may act on behalf of other Members.
+_Avoid_: Admin, creator, manager
+
+**Invitation**:
+An emailed link that lets a **User** join a **Group** as a **Member**.
+_Avoid_: Invite, request, join link
+
+**Tenure**:
+How long a **Member** has belonged to a **Group**. It determines who becomes **Owner** if the current one leaves.
+
+### Time
+
+**Period**:
+One calendar month of a **Group**'s finances. Each **Expense** and **Transfer** belongs to the Period that contains its date.
+_Avoid_: Cycle, everything not archived
+
+**Current Period**:
+The **Period** that contains today's date in Madrid.
+_Avoid_: Open period, active month
+
+**Open Period**:
+A **Period** the **Owner** has not archived. Several can be open at once, including past and future ones.
+_Avoid_: Current period, pending month
+
+**Archive**:
+The **Owner**'s closing of one **Period** that has ended. It moves the Period's **Expenses** and **Transfers** to the historical record and fixes each **Member**'s **Settlement**.
+_Avoid_: Reset, settlement, clearing
+
+**Settlement**:
+A **Member**'s final net balance for an archived **Period**: what they paid minus their **Budget Quotas**. A positive Settlement means the Member is owed; a negative one means they owe.
+
+### Budgets and expenses
+
+**Income Percentage**:
+A **Member**'s share of the **Group**'s total income.
+_Avoid_: Share, split ratio
+
+**Budget Category**:
+A named kind of planned spending, such as Rent or Groceries, with a target amount for each **Period**.
+_Avoid_: Budget, bucket, fund
+
+**Member Subset**:
+The **Members** who alone are responsible for a **Budget Category**, when it doesn't apply to the whole **Group**.
+_Avoid_: Group, restricted list
+
+**Budget Quota**:
+The part of a **Budget Category**'s amount that a **Member** is responsible for in one **Period**, in proportion to the incomes of the Members responsible for that category.
+_Avoid_: Share, portion
+
+**Expense**:
+A record of actual spending in a **Budget Category**, paid by one **Member** on one calendar day.
+_Avoid_: Payment, transaction, bill
+
+**Transfer**:
+A one-time move of **Budget Quota** between two **Members** within one **Budget Category** and one **Period**, matching money that changed hands.
+_Avoid_: Adjustment, quota move
+
+### Savings
+
+**Savings Goal**:
+An amount the **Group** wants to save by a specific date. Its balance carries over from one **Period** to the next.
+_Avoid_: Goal, fund, pot
+
+**Contribution**:
+The monthly amount a **Member** saves toward a **Savings Goal**.
+_Avoid_: Allocation, payment
+
+**Income Split**:
+The default state of a **Savings Goal**, in which every **Contribution** follows the **Members**' **Income Percentages**.
+_Avoid_: Auto-split, default allocation, proportional split
+
+**Current Amount**:
+The balance already saved toward a **Savings Goal**, as the **Members** entered it.
+_Avoid_: Starting amount, saved so far
+
+**Target Date**:
+The date by which the **Group** wants to reach a **Savings Goal**.
+_Avoid_: Due date, deadline
+
+**Projected Date**:
+The date on which the **Group** will reach a **Savings Goal** at its current total of **Contributions**.
+_Avoid_: Estimated date, completion date, forecast date
