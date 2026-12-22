@@ -24,6 +24,7 @@ One spec for the whole Calculoides rebuild, including moving the users and data 
 
 <!-- one line per resolved ticket: linked title, then the gist -->
 
+- [Stack test on Vercel and Neon](issues/01-stack-test.md): the whole stack works deployed, on Node 26 and Postgres 19 in Frankfurt; a request takes about 0.13 s warm and 0.9 s when Neon has been asleep.
 - [Neon backups, Postgres driver and receipt storage](issues/02-neon-driver-receipt-storage.md): no backups for now beyond Neon's own 6-hour restore; use `node-postgres` with a shared pool; receipts could live in a table in the same database for free.
 - [Importing Supabase passwords into Better Auth](issues/03-password-import.md): UUIDs and passwords carry over by copying the bcrypt hashes and overriding `password.verify`; each hash becomes scrypt at the next login. Still needs a rehearsal on real data.
 - [Feature inventory](issues/04-feature-inventory.md): six older features would be dropped by the current scope, Member Subset selection among them. The deployed old app also loses Transfers when a category is saved.
@@ -35,7 +36,6 @@ One spec for the whole Calculoides rebuild, including moving the users and data 
 - **Error and loading behaviour:** a shared rule for failed saves, empty states and cached data in TanStack Start.
 - **Tests and CI:** which old tests carry over, what runs end to end, and where CI runs while the repo has no remote.
 - **Old feature specs:** which of the 13 files in `openspec/specs/` still hold and feed the final spec. The feature inventory lists the mismatches; the rule tickets may change more of them.
-- **Environments:** how local, preview and production get their database, auth URL and secrets. Depends on the stack test.
 - **Order of the build:** whether the brief's six steps still fit once the rules are settled.
 
 ## Out of scope

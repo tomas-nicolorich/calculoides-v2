@@ -25,6 +25,7 @@ switch.
 | Language | TypeScript, with Bun | |
 | Framework | TanStack Start | |
 | Database | Postgres on Neon, free plan | Convex was rejected (see below). Neon wakes on the next query; Supabase Free pauses after a week idle |
+| Versions | Latest releases whenever possible, the LTS line where one exists: Postgres 19, Node 26 | Decided during the stack test |
 | ORM | Drizzle 1.0 RC, exact version pinned | Avoids migrating from 0.45 later. Something may still break before 1.0 |
 | Hosting | Vercel, "for now" | Replaces the earlier Railway choice |
 | Lint | Oxlint, with as many checks on as are beneficial | |
