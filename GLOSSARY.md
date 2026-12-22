@@ -18,6 +18,10 @@ _Avoid_: Account, person
 A **User** within one **Group**, with a single monthly income there.
 _Avoid_: Participant, contributor
 
+**Former Member**:
+A **Member** who left or was removed from a **Group**. Their records stay under their name, and they still count in the **Period** in which they left and earlier ones.
+_Avoid_: Deleted member, inactive member, ex-member
+
 **Owner**:
 The one **Member** who manages the **Group** and may act on behalf of other Members.
 _Avoid_: Admin, creator, manager
@@ -27,7 +31,7 @@ An emailed link that lets a **User** join a **Group** as a **Member**.
 _Avoid_: Invite, request, join link
 
 **Tenure**:
-How long a **Member** has belonged to a **Group**. It determines who becomes **Owner** if the current one leaves.
+How long a **Member** has belonged to a **Group** since they last joined. It determines who is suggested as the next **Owner** when the current one leaves.
 
 ### Time
 
@@ -40,7 +44,7 @@ The **Period** that contains today's date in Madrid.
 _Avoid_: Open period, active month
 
 **Open Period**:
-A **Period** the **Owner** has not archived. Several can be open at once, including past and future ones.
+The **Current Period**, or a past one the **Owner** has not archived. Several can be open at once.
 _Avoid_: Current period, pending month
 
 **Archive**:
@@ -69,11 +73,11 @@ The part of a **Budget Category**'s amount that a **Member** is responsible for 
 _Avoid_: Share, portion
 
 **Expense**:
-A record of actual spending in a **Budget Category**, paid by one **Member** on one calendar day.
+A record of actual spending in a **Budget Category**, paid by one **Member** on one calendar day, today or earlier.
 _Avoid_: Payment, transaction, bill
 
 **Transfer**:
-A one-time move of **Budget Quota** between two **Members** within one **Budget Category** and one **Period**, matching money that changed hands.
+A one-time move of **Budget Quota** between two **Members** within one **Budget Category** and one **Period**, matching money that has already changed hands.
 _Avoid_: Adjustment, quota move
 
 ### Savings

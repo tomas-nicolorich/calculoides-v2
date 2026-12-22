@@ -15,4 +15,6 @@ The deployed old app deletes a category's Transfers whenever someone saves that 
 
 Under [What a period is](05-what-a-period-is.md), every past month with unarchived records arrives as an open Period. Decide whether to archive them before or after the switch, or leave them open. The old dates are timestamps, so the migration must turn each into a calendar day in Madrid time.
 
+The new app refuses future dates. Before the move, list every Expense and Transfer dated after the switch day so Tomas can correct or delete each one. The import refuses to run while any remain (Tomas, 2026-12-22).
+
 Backups are decided: none for now, and no dumps to Tomas's machine (Tomas, 2026-12-22). Neon's own 6-hour restore is the only safety net, so the rollback plan can't rely on a dump.

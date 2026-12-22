@@ -28,7 +28,8 @@ One spec for the whole Calculoides rebuild, including moving the users and data 
 - [Neon backups, Postgres driver and receipt storage](issues/02-neon-driver-receipt-storage.md): no backups for now beyond Neon's own 6-hour restore; use `node-postgres` with a shared pool; receipts could live in a table in the same database for free.
 - [Importing Supabase passwords into Better Auth](issues/03-password-import.md): UUIDs and passwords carry over by copying the bcrypt hashes and overriding `password.verify`; each hash becomes scrypt at the next login. Still needs a rehearsal on real data.
 - [Feature inventory](issues/04-feature-inventory.md): six older features would be dropped by the current scope, Member Subset selection among them. The deployed old app also loses Transfers when a category is saved.
-- [What a period is](issues/05-what-a-period-is.md): one calendar month in Madrid time, with its own full budget; records count in the month of their date; the Owner archives ended months one at a time, and archived months refuse changes.
+- [What a period is](issues/05-what-a-period-is.md): one calendar month in Madrid time, with its own full budget; records count in the month of their date, which can't be in the future; the Owner archives ended months one at a time, and archived months refuse changes.
+- [What happens when a member leaves](issues/06-member-leaves.md): their records stay under their name and they keep their quotas for the month they leave; Contributions and access stop at once; a leaving Owner picks the next one; the last Member deletes the Group instead.
 
 ## Not yet specified
 
