@@ -9,4 +9,4 @@ Blocked by: 07
 
 How should inviting, pending invitations, the page behind an invitation link, ownership transfer, and renaming or deleting a Group look?
 
-Keep the current design. The screens from before the Next.js port are in the old repo's git history: `InviteMemberForm.tsx`, `InvitationList.tsx` and `AdminPanel.tsx`. Include where Members sits in the navigation.
+Keep the current design. The earlier screens are in the old repo's git history at `d435deb^`: `InviteMemberForm.tsx`, `InvitationList.tsx` and `AdminPanel.tsx`. Include where Members sits in the navigation.

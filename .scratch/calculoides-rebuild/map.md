@@ -24,16 +24,18 @@ One spec for the whole Calculoides rebuild, including moving the users and data 
 
 <!-- one line per resolved ticket: linked title, then the gist -->
 
+- [Neon backups, Postgres driver and receipt storage](issues/02-neon-driver-receipt-storage.md): Neon Free restores only the last 6 hours, so add a daily `pg_dump`; use `node-postgres` with a shared pool; receipts could live in a table in the same database for free.
 - [Importing Supabase passwords into Better Auth](issues/03-password-import.md): UUIDs and passwords carry over by copying the bcrypt hashes and overriding `password.verify`; each hash becomes scrypt at the next login. Still needs a rehearsal on real data.
+- [Feature inventory](issues/04-feature-inventory.md): six older features would be dropped by the current scope, Member Subset selection among them. The deployed old app also loses Transfers when a category is saved.
 
 ## Not yet specified
 
 - **Savings under the new period rule:** how the savings ceiling and the Projected Date behave once the period is settled, including the time zone bug in the target month.
 - **Income changes and history:** whether editing an income, or someone joining, changes quotas for months the group has not archived yet.
-- **Permissions as a whole:** one list of what an Owner and a Member may do, once the individual rules exist.
+- **Permissions as a whole:** one list of what an Owner and a Member may do, once the individual rules exist. The old code lets any Member make Transfers for others and change others' Contributions, against the glossary.
 - **Error and loading behaviour:** a shared rule for failed saves, empty states and cached data in TanStack Start.
 - **Tests and CI:** which old tests carry over, what runs end to end, and where CI runs while the repo has no remote.
-- **Old feature specs:** which of the 13 files in `openspec/specs/` still hold and feed the final spec. Depends on the feature inventory.
+- **Old feature specs:** which of the 13 files in `openspec/specs/` still hold and feed the final spec. The feature inventory lists the mismatches; the rule tickets may change more of them.
 - **Environments:** how local, preview and production get their database, auth URL and secrets. Depends on the stack test.
 - **Order of the build:** whether the brief's six steps still fit once the rules are settled.
 
