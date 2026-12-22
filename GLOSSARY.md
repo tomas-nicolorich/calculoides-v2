@@ -73,6 +73,10 @@ _Avoid_: Share, split ratio
 A named kind of planned spending, such as Rent or Groceries, with a target amount for each **Period**.
 _Avoid_: Budget, bucket, fund
 
+**Ending Category**:
+A **Budget Category** the **Owner** has deleted that stays in use until the **Current Period** ends, because it already has **Expenses** or **Transfers** there.
+_Avoid_: Deleted category, archived category
+
 **Member Subset**:
 The **Members** who alone are responsible for a **Budget Category**, when it doesn't apply to the whole **Group**.
 _Avoid_: Group, restricted list

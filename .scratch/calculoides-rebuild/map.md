@@ -34,6 +34,7 @@ One spec for the whole Calculoides rebuild, including moving the users and data 
 - [Signup, confirmation and password reset](issues/08-account-flows.md): emails must be confirmed before use; new passwords need 8 characters; a reset logs out every device; logins last 30 days; Users can change their email; the app stays on `calculoides.com` and sends from `no-reply@calculoides.com`.
 - [Oxlint exception list](issues/09-oxlint-exceptions.md): four categories plus 17 selected rules, all as errors; six rules off everywhere and five in tests; files stop at 500 lines and functions at 150; type-aware rules run on `oxlint-tsgolint`.
 - [Archive, undo and history rules](issues/10-archive-rules.md): an Archive saves a full snapshot of the month that every Member can read; the Owner can undo it at any time; a Settlement shows over or under quota, not who pays whom; Members can print a Monthly Plan and a Monthly Report.
+- [Deleting groups, categories and "Delete all"](issues/12-deleting.md): deletes are permanent and archived months refuse them; Members delete only their own Expenses and Transfers; a used category stays until the month ends; "Delete all" covers one open month; only the Owner deletes a Group, archives included.
 
 ## Not yet specified
 
