@@ -31,6 +31,7 @@ One spec for the whole Calculoides rebuild, including moving the users and data 
 - [What a period is](issues/05-what-a-period-is.md): one calendar month in Madrid time, with its own full budget; records count in the month of their date, which can't be in the future; the Owner archives ended months one at a time, and archived months refuse changes.
 - [What happens when a member leaves](issues/06-member-leaves.md): their records stay under their name and they keep their quotas for the month they leave; Contributions and access stop at once; a leaving Owner picks the next one; the last Member deletes the Group instead.
 - [Invitation rules](issues/07-invitation-rules.md): only the Owner invites; a link lasts 7 days and works only for the invited email; the Owner can cancel or resend it; signing up through it confirms the email; joining requires entering an income.
+- [Signup, confirmation and password reset](issues/08-account-flows.md): emails must be confirmed before use; new passwords need 8 characters; a reset logs out every device; logins last 30 days; Users can change their email; the app stays on `calculoides.com` and sends from `no-reply@calculoides.com`.
 
 ## Not yet specified
 
