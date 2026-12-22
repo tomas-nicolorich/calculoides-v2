@@ -93,6 +93,10 @@ _Avoid_: Payment, transaction, bill
 A one-time move of **Budget Quota** between two **Members** within one **Budget Category** and one **Period**, matching money that has already changed hands.
 _Avoid_: Adjustment, quota move
 
+**Record**:
+An **Expense** or a **Transfer**.
+_Avoid_: Entry, movement, transaction
+
 ### Savings
 
 **Savings Goal**:

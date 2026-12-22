@@ -22,7 +22,7 @@ One Members page holds everything about managing a Group. Desktop shows it as a 
 ### Navigation
 
 1. **Sidebar:** "Members" comes after Savings, and "Groups" stays below it.
-2. **Phone tab bar:** Members replaces Groups inside a Group. The logo and the group switcher still lead to the other Groups.
+2. **Phones:** Members is in the More tab's sheet, together with Groups. The logo and the group switcher still lead to the other Groups. [Archive and history screens](15-archive-history-screens.md) settled this later on 2026-12-22; Members first had its own tab.
 
 ### Members page
 
