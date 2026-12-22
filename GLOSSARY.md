@@ -27,7 +27,7 @@ The one **Member** who manages the **Group** and may act on behalf of other Memb
 _Avoid_: Admin, creator, manager
 
 **Invitation**:
-An emailed link that lets a **User** join a **Group** as a **Member**.
+The **Owner**'s offer to one email address to join a **Group** as a **Member**. Only a **User** with that email can accept or decline it.
 _Avoid_: Invite, request, join link
 
 **Tenure**:

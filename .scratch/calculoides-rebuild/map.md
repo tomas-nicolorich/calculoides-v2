@@ -30,6 +30,7 @@ One spec for the whole Calculoides rebuild, including moving the users and data 
 - [Feature inventory](issues/04-feature-inventory.md): six older features would be dropped by the current scope, Member Subset selection among them. The deployed old app also loses Transfers when a category is saved.
 - [What a period is](issues/05-what-a-period-is.md): one calendar month in Madrid time, with its own full budget; records count in the month of their date, which can't be in the future; the Owner archives ended months one at a time, and archived months refuse changes.
 - [What happens when a member leaves](issues/06-member-leaves.md): their records stay under their name and they keep their quotas for the month they leave; Contributions and access stop at once; a leaving Owner picks the next one; the last Member deletes the Group instead.
+- [Invitation rules](issues/07-invitation-rules.md): only the Owner invites; a link lasts 7 days and works only for the invited email; the Owner can cancel or resend it; signing up through it confirms the email; joining requires entering an income.
 
 ## Not yet specified
 
