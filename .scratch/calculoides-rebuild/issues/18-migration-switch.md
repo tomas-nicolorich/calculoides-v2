@@ -13,4 +13,4 @@ Starting point: freeze the old app, copy the data, compare each group's totals, 
 
 The deployed old app deletes a category's Transfers whenever someone saves that category, and never counts Transfers in balances (see the [Feature inventory](04-feature-inventory.md)). So Transfers may be missing, and the old totals may be wrong. Decide what the comparison uses as the correct figure. On 2026-12-22 Tomas chose to leave the deployed app as it is, so this can continue until the switch.
 
-Also decide the backup routine. Neon Free restores only the last 6 hours, and [Neon backups, Postgres driver and receipt storage](02-neon-driver-receipt-storage.md) suggests a daily `pg_dump` from Tomas's machine. If receipts stay, their files can't be in the daily dump, because of Neon's 5 GB monthly download limit (see [Receipts: keep or drop](13-receipts.md)).
+Backups are decided: none for now, and no dumps to Tomas's machine (Tomas, 2026-12-22). Neon's own 6-hour restore is the only safety net, so the rollback plan can't rely on a dump.

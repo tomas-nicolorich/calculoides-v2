@@ -24,7 +24,7 @@ One spec for the whole Calculoides rebuild, including moving the users and data 
 
 <!-- one line per resolved ticket: linked title, then the gist -->
 
-- [Neon backups, Postgres driver and receipt storage](issues/02-neon-driver-receipt-storage.md): Neon Free restores only the last 6 hours, so add a daily `pg_dump`; use `node-postgres` with a shared pool; receipts could live in a table in the same database for free.
+- [Neon backups, Postgres driver and receipt storage](issues/02-neon-driver-receipt-storage.md): no backups for now beyond Neon's own 6-hour restore; use `node-postgres` with a shared pool; receipts could live in a table in the same database for free.
 - [Importing Supabase passwords into Better Auth](issues/03-password-import.md): UUIDs and passwords carry over by copying the bcrypt hashes and overriding `password.verify`; each hash becomes scrypt at the next login. Still needs a rehearsal on real data.
 - [Feature inventory](issues/04-feature-inventory.md): six older features would be dropped by the current scope, Member Subset selection among them. The deployed old app also loses Transfers when a category is saved.
 
