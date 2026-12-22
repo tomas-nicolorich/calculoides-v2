@@ -16,7 +16,6 @@ One spec for the whole Calculoides rebuild, including moving the users and data 
 - **Glossary:** use the terms in [`GLOSSARY.md`](../../GLOSSARY.md), and update it when a ticket settles or changes a term.
 - **Users:** only Tomas's household uses the app, so planned downtime is fine.
 - **Features:** the seven items in the brief, plus everything usable today, plus printing the Monthly Plan and Monthly Report, which Tomas added in [Archive, undo and history rules](issues/10-archive-rules.md). Report any feature that would be dropped before dropping it.
-- **Receipts are conditional:** they need a free tier that works. Drop them at the first sign that they complicate the rest of the build.
 - **Design:** keep the current look and layout. Design only the screens that don't exist today.
 - **Research** stays on local `research/<name>` branches, because the repo has no remote.
 
@@ -50,5 +49,5 @@ One spec for the whole Calculoides rebuild, including moving the users and data 
 - **Other interface languages.**
 - **Social login.**
 - **Recurring expenses.**
-- **Reading amounts from receipt photos:** receipts are attachments only.
+- **Receipts:** attaching photos or PDFs to Expenses adds too much to the build, even though storage is free. See [Receipts: keep or drop](issues/13-receipts.md).
 - **A new design system:** Tomas will change it at a later date.
