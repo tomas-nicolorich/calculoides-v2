@@ -1,7 +1,7 @@
 # Sign up, confirm and log in
 
 Type: build
-Status: ready-for-agent
+Status: claimed
 Blocked by: 29
 
 Build step 1. Spec: "Accounts" and "Environments and deploys" in [the spec](../spec.md). Details: [Signup, confirmation and password reset](08-account-flows.md), [Local, preview and production environments](22-environments.md).
