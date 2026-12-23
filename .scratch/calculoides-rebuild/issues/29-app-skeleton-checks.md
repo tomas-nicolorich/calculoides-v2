@@ -1,7 +1,7 @@
 # App skeleton and checks
 
 Type: build
-Status: ready-for-agent
+Status: claimed
 Blocked by: none
 
 Build step 1. Spec: "Stack", "Modules" and "Testing Decisions" in [the spec](../spec.md). Details: [Stack test](01-stack-test.md), [Oxlint exception list](09-oxlint-exceptions.md), [Tests and CI](27-tests-ci.md).
