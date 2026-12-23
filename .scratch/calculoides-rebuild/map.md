@@ -37,6 +37,7 @@ One spec for the whole Calculoides rebuild, including moving the users and data 
 - [Invitation and members screens](issues/14-invitation-members-screens.md): one Members page for members, invitations and Group settings, split into tabs on phones only; on phones it is reached through the More tab; joining and entering an income share one card.
 - [Archive and history screens](issues/15-archive-history-screens.md): a History page lists every month, and each month's page has the archive, undo and print buttons; phone tabs become Dashboard, Records, Savings, History and More; the printed documents are plain tables.
 - [Mobile account menu](issues/16-mobile-account-menu.md): outside a Group, phones show two tabs, Groups and More; More opens the same sheet as inside a Group, with Profile, dark mode and Sign Out.
+- [Lost features to bring back](issues/19-lost-features.md): choosing a Member Subset, Reload and Retry, and error messages come back; a "See expenses" link replaces the list inside a category; switching Group keeps the section; join date and income stay out of the member list.
 
 ## Not yet specified
 
