@@ -180,15 +180,18 @@ test.describe('when emails cannot be sent', () => {
   });
 });
 
-test('using the app renews a login, in the browser too', async ({ page, app }) => {
-  await signUpAndConfirm(page, app.outbox, 'regular@example.com');
+test('using the app renews a login, in the browser too', async ({ page, app }, testInfo) => {
+  const email = `regular-${testInfo.repeatEachIndex}-${testInfo.retry}@example.com`;
+  await signUpAndConfirm(page, app.outbox, email);
   const database = new Client({ connectionString: app.databaseUrl });
   await database.connect();
-  const mine = `user_id = (select id from users where email = 'regular@example.com')`;
+  const mine = `user_id = (select id from users where email = '${email}')`;
   // As if ten days had passed since the last renewal.
   const age = `update sessions set expires_at = now() + interval '20 days' where ${mine}`;
   const fresh = `select 1 from sessions where ${mine} and expires_at > now() + interval '29 days'`;
 
+  // The list loads after the heading shows, and that request would renew the login itself.
+  await expect(page.getByText('You are not part of any groups yet.')).toBeVisible();
   await database.query(age);
   const response = await page.reload();
   // The cookie's 30 days are 2 592 000 seconds.
