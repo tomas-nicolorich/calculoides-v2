@@ -15,7 +15,7 @@ A person's account, which can belong to several **Groups**.
 _Avoid_: Account, person
 
 **Member**:
-A **User** within one **Group**, with a single monthly income there.
+A **User** within one **Group**, with one monthly income there for each **Period**.
 _Avoid_: Participant, contributor
 
 **Former Member**:
@@ -36,7 +36,7 @@ How long a **Member** has belonged to a **Group** since they last joined. It det
 ### Time
 
 **Period**:
-One calendar month of a **Group**'s finances. Each **Expense** and **Transfer** belongs to the Period that contains its date.
+One calendar month of a **Group**'s finances. Each **Expense** and **Transfer** belongs to the Period that contains its date. Each Period has its own **Members**, incomes and **Budget Category** amounts.
 _Avoid_: Cycle, everything not archived
 
 **Current Period**:
@@ -66,7 +66,7 @@ _Avoid_: Snapshot, closing report
 ### Budgets and expenses
 
 **Income Percentage**:
-A **Member**'s share of the **Group**'s total income.
+A **Member**'s share of the **Group**'s total income in one **Period**.
 _Avoid_: Share, split ratio
 
 **Budget Category**:

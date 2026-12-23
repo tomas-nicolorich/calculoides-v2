@@ -39,6 +39,7 @@ One spec for the whole Calculoides rebuild, including moving the users and data 
 - [Mobile account menu](issues/16-mobile-account-menu.md): outside a Group, phones show two tabs, Groups and More; More opens the same sheet as inside a Group, with Profile, dark mode and Sign Out.
 - [Lost features to bring back](issues/19-lost-features.md): choosing a Member Subset, Reload and Retry, and error messages come back; a "See expenses" link replaces the list inside a category; switching Group keeps the section; join date and income stay out of the member list.
 - [Category restrictions and transfers](issues/11-category-restrictions-transfers.md): a category saved with all Members selected also takes in later joiners, and a Member Subset never grows; anyone can pay an Expense in any category; a Transfer is recorded by its giver, its receiver or the Owner, and can't exceed the giver's quota.
+- [Income changes and open periods](issues/20-income-changes-open-periods.md): each Period keeps its own incomes, Members and category amounts; changes and joins apply from the Current Period; only the Owner can correct a past Open Period; undoing an Archive brings back that month's own figures.
 
 ## Not yet specified
 
