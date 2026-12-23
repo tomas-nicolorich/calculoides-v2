@@ -12,12 +12,48 @@ A developer clones the repo, starts the app with one command and sees a page tha
 
 ## Acceptance criteria
 
-- [ ] The app starts locally and shows a page that has read from a Postgres 19 container. Drizzle migrations create the database, and a seed command exists.
-- [ ] Node is pinned to 26, exact versions are pinned for release candidates, and the app uses the shared connection pool as the spec describes.
-- [ ] One settings module reads environment variables, and the app refuses to start without a required one.
-- [ ] Oxlint starts from the config in `assets/`, with type-aware rules on. Generated files are ignored, and only the settings module may read the environment.
-- [ ] Oxfmt, the type check and Fallow run on the whole project. Fallow blocks unused code, duplicated blocks, crossed module boundaries, excess complexity, and a second file that reads today's date or rounds money.
+- [x] The app starts locally and shows a page that has read from a Postgres 19 container. Drizzle migrations create the database, and a seed command exists.
+- [x] Node is pinned to 26, exact versions are pinned for release candidates, and the app uses the shared connection pool as the spec describes.
+- [x] One settings module reads environment variables, and the app refuses to start without a required one.
+- [x] Oxlint starts from the config in `assets/`, with type-aware rules on. Generated files are ignored, and only the settings module may read the environment.
+- [x] Oxfmt, the type check and Fallow run on the whole project. Fallow blocks unused code, duplicated blocks, crossed module boundaries, excess complexity, and a second file that reads today's date or rounds money.
 - [ ] A Fallow exception without a reason fails, and so does one that is no longer needed. This is shown with a deliberate example that is then removed.
-- [ ] `bun run check` runs the quick checks, one test of a pure function, one test on the Postgres container, the build, and one Chromium test against the production build.
-- [ ] A commit with a lint, format, type or Fallow error is refused, and the hook rewrites no files.
-- [ ] The time each quick check takes is written down in a comment on this ticket.
+- [x] `bun run check` runs the quick checks, one test of a pure function, one test on the Postgres container, the build, and one Chromium test against the production build.
+- [x] A commit with a lint, format, type or Fallow error is refused, and the hook rewrites no files.
+- [x] The time each quick check takes is written down in a comment on this ticket.
+
+## Comments
+
+### Check times (2026-12-23)
+
+31 files, Intel i3-1215U, three runs each.
+
+| Check | Seconds |
+|---|---|
+| Oxfmt (`check:format`) | 0.08 to 0.11 |
+| Oxlint, type-aware (`check:lint`) | 0.70 |
+| Type check (`check:types`) | 0.47 to 0.53 |
+| Fallow (`check:fallow`) | 0.49 to 0.50 |
+| All four (`check:quick`) | 1.8 to 1.9 |
+| Commit hook | 1.8 to 1.9 |
+| `bun run check`, one run | 6.9 |
+
+### Fallow exceptions: one gap
+
+Tried with deliberate examples in Fallow 3.59.1, then removed:
+
+| Exception | Without a reason | No longer needed |
+|---|---|---|
+| Project ban (`policy-violation`) | fails | fails |
+| Duplication (`code-duplication`) | not tried | fails |
+| Complexity (`complexity`) | fails | **passes** |
+
+Fallow never reports an unneeded `complexity` comment, so the sixth criterion stays unticked. No code has such a comment today. Two ways to close the gap, for Tomas to choose:
+
+1. Forbid `complexity` comments with a lint rule, and make complexity exceptions in `health.thresholdOverrides`, with `failOnStaleThresholdOverride: "stale"`. Fallow then fails an unneeded entry, but doesn't require its reason.
+2. Add a script that reruns Fallow without the comments and fails each comment that hid nothing.
+
+### Other limits found
+
+- Fallow applies the project bans only to files that something imports. An unimported file still fails as unused.
+- `createServerFn` can't be called outside TanStack Start's server, so the database test calls the function behind it (`src/server/groups.ts`), not the wrapper (`groups.functions.ts`).
