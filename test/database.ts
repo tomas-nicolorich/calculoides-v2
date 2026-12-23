@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { migrate } from 'drizzle-orm/node-postgres/migrator';
 import { Client, Pool } from 'pg';
-import { ensurePostgres, localDatabaseUrl } from '../scripts/postgres.ts';
+import { localDatabaseUrl } from '../scripts/postgres.ts';
 
 const migrationsFolder = fileURLToPath(new URL('../drizzle', import.meta.url));
 
@@ -16,9 +16,12 @@ export function newRunName(): string {
   return `test_${uniqueSuffix()}`;
 }
 
-/** A migrated database of its own inside the run. Returns its address. */
+/**
+ * A migrated database of its own inside the run. Returns its address. Postgres
+ * must be running: each runner's global setup starts it once, because workers
+ * would race to create the container.
+ */
 export async function createThrowawayDatabase(run: string): Promise<string> {
-  await ensurePostgres();
   const name = `${run}_${uniqueSuffix()}`;
   const server = new Client({ connectionString: localDatabaseUrl });
   await server.connect();
