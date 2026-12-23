@@ -62,7 +62,16 @@ export async function startApp(databaseUrl: string, outbox: string): Promise<Run
     errors += chunk.toString();
   });
   const stopped = once(app, 'exit');
-  await listening(app.stdout);
+  try {
+    await listening(app.stdout);
+  } catch (error) {
+    const state = app.exitCode === null ? 'is still running' : `exited with ${app.exitCode}`;
+    app.kill('SIGKILL');
+    await stopped;
+    throw new Error(`The app did not start on port ${port}, and ${state}.\n${errors}`, {
+      cause: error,
+    });
+  }
   return {
     url,
     databaseUrl,

@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { mkdtemp, rm } from 'node:fs/promises';
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test as base } from '@playwright/test';
@@ -11,7 +11,17 @@ import type { RunningApp } from './server.ts';
  * The production build, with a database, an email folder and a port of its own,
  * so that two worktrees can run the browser tests at the same time.
  */
-export const test = base.extend<object, { app: RunningApp }>({
+export const test = base.extend<{ appErrors: null }, { app: RunningApp }>({
+  /** Keeps what the app wrote to stderr next to a failed test's trace. */
+  appErrors: [
+    async ({ app }, provide, testInfo) => {
+      await provide(null);
+      if (testInfo.status !== testInfo.expectedStatus) {
+        await writeFile(testInfo.outputPath('app-errors.txt'), app.errors());
+      }
+    },
+    { auto: true },
+  ],
   app: [
     // oxlint-disable-next-line eslint/no-empty-pattern -- Playwright reads a fixture's needs from this pattern
     async ({}, provide) => {
