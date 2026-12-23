@@ -11,15 +11,15 @@ export const tooMany = {
 };
 
 /**
- * To empty the password fields and leave the rest as typed: they take `typing`
- * in their key, and a field with a new key starts empty.
+ * To empty the password fields and leave the rest as typed: they take
+ * `clearings` in their key, and a field with a new key starts empty.
  */
-export function usePasswordReset(): { typing: number; forgetPassword: () => void } {
-  const [typing, setTyping] = useState(0);
-  function forgetPassword(): void {
-    setTyping((before) => before + 1);
+export function useClearPasswords(): { clearings: number; clearPasswords: () => void } {
+  const [clearings, setClearings] = useState(0);
+  function clearPasswords(): void {
+    setClearings((before) => before + 1);
   }
-  return { typing, forgetPassword };
+  return { clearings, clearPasswords };
 }
 
 /** What was typed into the named field of the form that an event reports on. */

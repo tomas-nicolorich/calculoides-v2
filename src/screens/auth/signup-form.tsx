@@ -11,7 +11,7 @@ import {
   retryAction,
   tooMany,
   typed,
-  usePasswordReset,
+  useClearPasswords,
   useResend,
 } from './submission.ts';
 
@@ -71,7 +71,7 @@ export function SignupForm(): ReactElement {
   /** Why the last signup didn't go through. */
   const [failure, setFailure] = useState<string | null>(null);
   const [signedUp, setSignedUp] = useState<SignedUp | null>(null);
-  const { typing, forgetPassword } = usePasswordReset();
+  const { clearings, clearPasswords } = useClearPasswords();
 
   async function signUp(data: { name: string; email: string; password: string }): Promise<void> {
     setPending(true);
@@ -81,7 +81,7 @@ export function SignupForm(): ReactElement {
       if (outcome === 'check-email' || outcome === 'email-not-sent') {
         setSignedUp({ email: data.email, sent: outcome === 'check-email' });
       } else {
-        forgetPassword();
+        clearPasswords();
         setFailure(tooMany[outcome]);
       }
     } catch {
@@ -138,13 +138,13 @@ export function SignupForm(): ReactElement {
           autoComplete="email"
         />
         <PasswordField
-          key={`password-${typing}`}
+          key={`password-${clearings}`}
           autoComplete="new-password"
           minLength={8}
           maxLength={128}
         />
         <PasswordField
-          key={`repeated-${typing}`}
+          key={`repeated-${clearings}`}
           id="confirmPassword"
           label="Confirm Password"
           autoComplete="new-password"

@@ -11,7 +11,7 @@ import {
   retryAction,
   tooMany,
   typed,
-  usePasswordReset,
+  useClearPasswords,
   useResend,
 } from './submission.ts';
 
@@ -31,7 +31,7 @@ export function LoginForm(): ReactElement {
   const [pending, setPending] = useState(false);
   const [refusal, setRefusal] = useState<Refusal>(null);
   const { resending, error: resendError, forgetError, resend } = useResend();
-  const { typing, forgetPassword } = usePasswordReset();
+  const { clearings, clearPasswords } = useClearPasswords();
 
   async function logIn(email: string, password: string): Promise<void> {
     setPending(true);
@@ -46,7 +46,7 @@ export function LoginForm(): ReactElement {
         return;
       }
       if (outcome in tooMany) {
-        forgetPassword();
+        clearPasswords();
       }
       setRefusal(outcome === 'unconfirmed-email-not-sent' ? { notSentTo: email } : outcome);
     } catch {
@@ -73,7 +73,7 @@ export function LoginForm(): ReactElement {
           autoComplete="email"
           autoFocus
         />
-        <PasswordField key={typing} autoComplete="current-password" />
+        <PasswordField key={clearings} autoComplete="current-password" />
 
         <FormError message={typeof refusal === 'string' ? messages[refusal] : null} />
         {notSentTo !== null && (
@@ -84,7 +84,7 @@ export function LoginForm(): ReactElement {
                 () => {
                   setRefusal('unconfirmed');
                 },
-                forgetPassword,
+                clearPasswords,
               );
             })}
           >
