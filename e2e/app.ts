@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -27,5 +28,11 @@ export const test = base.extend<object, { app: RunningApp }>({
   ],
   baseURL: async ({ app }, provide) => {
     await provide(app.url);
+  },
+  // Vercel names the visitor's address in this header. Each test has one of its
+  // own, so that the tests sharing an app don't use up each other's limits.
+  // oxlint-disable-next-line eslint/no-empty-pattern -- Playwright reads a fixture's needs from this pattern
+  extraHTTPHeaders: async ({}, provide) => {
+    await provide({ 'x-vercel-forwarded-for': randomUUID() });
   },
 });
