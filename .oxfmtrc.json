@@ -1,0 +1,6 @@
+{
+  "singleQuote": true,
+  "printWidth": 100,
+  // Planning documents and generated files are not formatted.
+  "ignorePatterns": [".scratch/", "docs/", "GLOSSARY.md", "drizzle/", "src/routeTree.gen.ts"]
+}

@@ -1,0 +1,17 @@
+#!/bin/sh
+# Runs the quick checks on exactly what the commit will contain, by copying the
+# index to a temporary folder. It never rewrites a file in the work tree.
+set -eu
+
+root=$(git rev-parse --show-toplevel)
+copy=$(mktemp -d)
+trap 'rm -rf "$copy"' EXIT
+
+git checkout-index --all --prefix="$copy/"
+ln -s "$root/node_modules" "$copy/node_modules"
+
+# Git sets these for hooks, and they would point the checks back at the work tree.
+unset $(git rev-parse --local-env-vars)
+
+cd "$copy"
+bun run check:quick

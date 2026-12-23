@@ -1,0 +1,47 @@
+import { randomUUID } from 'node:crypto';
+import { fileURLToPath } from 'node:url';
+import { drizzle } from 'drizzle-orm/node-postgres';
+import { migrate } from 'drizzle-orm/node-postgres/migrator';
+import { Client, Pool } from 'pg';
+import { ensurePostgres, localDatabaseUrl } from '../scripts/postgres.ts';
+
+const migrationsFolder = fileURLToPath(new URL('../drizzle', import.meta.url));
+
+function uniqueSuffix(): string {
+  return randomUUID().replaceAll('-', '').slice(0, 16);
+}
+
+/** Names one test run, so that runs in other worktrees can't collide with it. */
+export function newRunName(): string {
+  return `test_${uniqueSuffix()}`;
+}
+
+/** A migrated database of its own inside the run. Returns its address. */
+export async function createThrowawayDatabase(run: string): Promise<string> {
+  await ensurePostgres();
+  const name = `${run}_${uniqueSuffix()}`;
+  const server = new Client({ connectionString: localDatabaseUrl });
+  await server.connect();
+  await server.query(`create database ${name}`);
+  await server.end();
+
+  const url = new URL(localDatabaseUrl);
+  url.pathname = `/${name}`;
+  const pool = new Pool({ connectionString: url.href });
+  await migrate(drizzle({ client: pool }), { migrationsFolder });
+  await pool.end();
+  return url.href;
+}
+
+export async function dropThrowawayDatabases(run: string): Promise<void> {
+  const server = new Client({ connectionString: localDatabaseUrl });
+  await server.connect();
+  const { rows } = await server.query<{ datname: string }>(
+    'select datname from pg_database where starts_with(datname, $1)',
+    [run],
+  );
+  await Promise.all(
+    rows.map(({ datname }) => server.query(`drop database ${datname} with (force)`)),
+  );
+  await server.end();
+}

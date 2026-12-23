@@ -1,0 +1,51 @@
+{
+  "name": "calculoides",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "prepare": "git config core.hooksPath .githooks || true",
+    "dev": "bun run db:up && bun run db:migrate && node --env-file=local.env node_modules/vite/bin/vite.js dev --port 3000 --strictPort",
+    "db:up": "node scripts/postgres-up.ts",
+    "db:generate": "node --env-file=local.env node_modules/drizzle-kit/bin.js generate",
+    "db:migrate": "node --env-file=local.env node_modules/drizzle-kit/bin.js migrate",
+    "db:seed": "bun run db:up && bun run db:migrate && node scripts/seed.ts",
+    "build": "vite build",
+    "check": "bun run check:quick && bun run test && bun run build && bun run test:browser",
+    "check:quick": "bun run check:format && bun run check:lint && bun run check:types && bun run check:fallow",
+    "check:format": "oxfmt --check .",
+    "check:lint": "oxlint --deny-warnings",
+    "check:types": "tsc --noEmit",
+    "check:fallow": "fallow --only dead-code,dupes --fail-on-issues --quiet && fallow health --complexity --fail-on-issues --quiet",
+    "test": "vitest run",
+    "test:browser": "playwright test"
+  },
+  "dependencies": {
+    "@tanstack/react-router": "1.171.0",
+    "@tanstack/react-start": "1.170.1",
+    "@vercel/functions": "4.0.7",
+    "drizzle-orm": "1.0.0-rc.6",
+    "nitro": "3.0.261221-rc",
+    "pg": "8.23.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "@types/node": "26.6.12",
+    "@types/pg": "8.23.1",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.4.0",
+    "drizzle-kit": "1.0.0-rc.6",
+    "fallow": "3.59.1",
+    "oxfmt": "0.84.0",
+    "oxlint": "1.99.0",
+    "oxlint-tsgolint": "7.1.2000",
+    "typescript": "7.1.2",
+    "vite": "8.4.5",
+    "vitest": "5.1.2"
+  },
+  "engines": {
+    "node": "26.x"
+  }
+}

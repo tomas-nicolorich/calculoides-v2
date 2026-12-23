@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "name": "calculoides",
+  "rules": [
+    {
+      "id": "one-clock",
+      "kind": "banned-call",
+      "callees": ["Date", "Date.now", "Temporal.Now.*"],
+      "exclude": ["src/calendar/today.ts", "**/*.test.ts", "**/*.test.tsx"],
+      "message": "Only src/calendar/today.ts reads today's date. Ask it.",
+      "severity": "error"
+    },
+    {
+      "id": "one-rounding",
+      "kind": "banned-call",
+      "callees": [
+        "Math.round",
+        "Math.floor",
+        "Math.ceil",
+        "Math.trunc",
+        "*.toFixed",
+        "*.toPrecision",
+        "Intl.NumberFormat"
+      ],
+      "exclude": ["src/money/money.ts"],
+      "message": "Only src/money/money.ts rounds and formats money. Ask it.",
+      "severity": "error"
+    }
+  ]
+}

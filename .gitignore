@@ -1,0 +1,9 @@
+node_modules
+.output
+.vercel
+.tanstack
+.nitro
+.fallow
+test-results
+playwright-report
+.env*
