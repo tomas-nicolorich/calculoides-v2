@@ -60,8 +60,12 @@ A printable summary of a **Period** before any spending: incomes, **Budget Categ
 _Avoid_: Snapshot, opening report
 
 **Monthly Report**:
-A printable summary of an archived **Period** with everything included: the **Monthly Plan**, **Expenses**, **Transfers** and **Settlements**.
+A printable summary of an archived **Period** with everything included: the **Monthly Plan**, **Expenses**, **Transfers**, **Settlements** and **Amounts Owed**.
 _Avoid_: Snapshot, closing report
+
+**Amount Owed**:
+What one **Member** should send another so that a **Period**'s spending in the **Budget Categories** marked for this follows the **Budget Quotas**. It is for reference: nobody records whether it was paid.
+_Avoid_: Debt, Settlement, Transfer
 
 ### Budgets and expenses
 

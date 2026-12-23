@@ -21,6 +21,7 @@ An Archive is a snapshot of one month that every Member can read and print, and 
    - Each Member's income, Income Percentage and Settlement, with total paid and total quota.
    - Each Budget Category's name, amount and Budget Quotas.
    - All Expenses and Transfers.
+   - The Amounts Owed, which the Monthly Report also prints. [Who pays whom](23-who-pays-whom.md) added this on 2026-12-23.
    - Savings Goals are not part of it.
 4. **Who sees it:** every current Member sees the whole history, including months before they joined. Only the Owner archives and undoes. Former Members see nothing.
 5. **What a Settlement means:** total paid minus total quota, shown as an amount over or under quota. It doesn't say who pays whom: when a Group spends less than its budget, every Member can be under quota.

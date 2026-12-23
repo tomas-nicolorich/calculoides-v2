@@ -42,6 +42,7 @@ One spec for the whole Calculoides rebuild, including moving the users and data 
 - [Income changes and open periods](issues/20-income-changes-open-periods.md): each Period keeps its own incomes, Members and category amounts; changes and joins apply from the Current Period; only the Owner can correct a past Open Period; undoing an Archive brings back that month's own figures.
 - [Savings under the period rule](issues/21-savings-periods.md): the ceiling is income minus Budget Quotas in the Current Period, covers a Member's Contributions to all goals together, and only warns; targets and projections are calendar months; months remaining leave out the current and target months.
 - [Local, preview and production environments](issues/22-environments.md): local uses a Postgres container and never sends email; no previews except one rehearsal before the switch; Tomas runs `bun run deploy`, which checks, migrates and deploys; secrets live in Vercel and the Bitwarden vault.
+- [Who pays whom](issues/23-who-pays-whom.md): a reference-only section adds up what each Member should send to whom across the categories marked for it; nobody owes more than their quotas; payments aren't tracked, and Settlements stay unchanged.
 
 ## Not yet specified
 
