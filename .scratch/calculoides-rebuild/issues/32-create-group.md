@@ -1,7 +1,7 @@
 # Create a Group
 
 Type: build
-Status: claimed
+Status: resolved
 Blocked by: 31
 
 Build step 1. Details: [Data model](17-data-model.md), [Mobile account menu](16-mobile-account-menu.md), [Archive and history screens](15-archive-history-screens.md) for the phone tabs, [Error and loading behaviour](26-error-loading.md).
