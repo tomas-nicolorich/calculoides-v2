@@ -1,0 +1,22 @@
+# Password reset and repeated signups
+
+Type: build
+Status: ready-for-agent
+Blocked by: 38
+
+Build step 3. Spec: "Accounts" in [the spec](../spec.md). Details: [Signup, confirmation and password reset](08-account-flows.md).
+
+## What to build
+
+A User who forgot their password gets back in from any device, and signing up twice never leaves an account with someone else's password.
+
+## Acceptance criteria
+
+- [ ] The reset link lasts 1 hour and works on a device that didn't request it.
+- [ ] A reset logs out every device, confirms the email, and then asks the User to log in.
+- [ ] The reset page always shows the same message, whether or not the account exists or the email could be sent. The app logs a failed email.
+- [ ] Signing up again before confirming replaces the name and password, and earlier confirmation links stop working.
+- [ ] Signing up with a confirmed account's email shows "Check your email". The email says the account exists and links to login and password reset.
+- [ ] Expired links show a page that offers a new one.
+- [ ] A User whose login expired returns to the same screen after logging in.
+- [ ] Browser journey 2 covers resetting a password and logging in again.
