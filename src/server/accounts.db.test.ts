@@ -1,7 +1,7 @@
 import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { Client } from 'pg';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { emailsTo, linkSentTo } from '../../test/outbox.ts';
 import { readSettings } from '../settings/settings.ts';
 import { currentUser, logIn, logOut, resendConfirmation, signUp } from './accounts.ts';
@@ -110,6 +110,16 @@ describe('signing up', () => {
     await expect(resendConfirmation('alan@example.com')).resolves.toBe('check-email');
     const { cookies } = await open(await linkSentTo(outbox, 'alan@example.com'));
     await expect(currentUser(cookies)).resolves.toMatchObject({ email: 'alan@example.com' });
+  });
+
+  it('calls only a failed send "not sent": any other failure is passed on', async () => {
+    await signUp({ name: 'Ada', email: 'broken@example.com', password });
+    await query('alter table users rename to users_away');
+    onTestFinished(async () => {
+      await query('alter table users_away rename to users');
+    });
+
+    await expect(resendConfirmation('broken@example.com')).rejects.toThrow(/users/u);
   });
 
   it('saves nothing when part of the signup fails', async () => {

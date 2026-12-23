@@ -40,6 +40,11 @@ async function saveToOutbox(outbox: string, email: Email, html: string): Promise
   );
 }
 
+/** An email that did not leave. The reason is in the log. */
+export class EmailNotSentError extends Error {
+  override name = 'EmailNotSentError';
+}
+
 /** Sends one email the way this environment does, and logs a failure before passing it on. */
 async function send(email: Email): Promise<void> {
   try {
@@ -51,7 +56,7 @@ async function send(email: Email): Promise<void> {
   } catch (error) {
     const reason = error instanceof Error ? error.message : String(error);
     process.stderr.write(`Could not send the "${email.subject}" email: ${reason}\n`);
-    throw error;
+    throw new EmailNotSentError(reason, { cause: error });
   }
 }
 
