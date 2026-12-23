@@ -54,7 +54,7 @@ Each Period has its own copy of its Members, incomes and Budget Categories, and 
 **Details**
 
 9. **Amounts** are whole cents in `integer` columns, up to about €21 million each.
-10. **IDs** are UUIDs, and all existing records keep theirs.
+10. **IDs** are UUIDs, and everything the [import](18-migration-switch.md) copies keeps its own.
 11. **Emails** are stored in lowercase.
 12. **Invitations:** the database stores only a hash of the link's token. "Expired" is worked out from the date. Cancelled and removed ones are deleted, and inviting a declined email again replaces the declined one. Accepted ones stay, so the link can lead the Member to the Group.
 13. **Contributions:** only customised amounts are stored. The rest follow incomes and are recalculated when someone leaves or an income changes. This clarifies point 4 of [What happens when a member leaves](06-member-leaves.md).

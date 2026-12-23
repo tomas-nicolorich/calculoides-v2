@@ -14,7 +14,7 @@ One spec for the whole Calculoides rebuild, including moving the users and data 
 - **Planning only,** with one exception: the stack test deploys a throwaway app, with its code in `~/Work/tries`.
 - **Skills:** `grilling` and `domain-modeling` for grilling tickets, `prototype` for prototype tickets, `research` for research tickets.
 - **Glossary:** use the terms in [`GLOSSARY.md`](../../GLOSSARY.md), and update it when a ticket settles or changes a term.
-- **Users:** only Tomas's household uses the app, so planned downtime is fine.
+- **Users:** one real Group plus a Demo Group, 9 Users in total, so planned downtime is fine.
 - **Features:** the seven items in the brief, plus everything usable today, plus printing the Monthly Plan and Monthly Report, which Tomas added in [Archive, undo and history rules](issues/10-archive-rules.md), plus a dashboard section for [Who pays whom](issues/23-who-pays-whom.md). Report any feature that would be dropped before dropping it.
 - **Design:** keep the current look and layout. Design only the screens that don't exist today.
 - **Research** stays on local `research/<name>` branches, because the repo has no remote.
@@ -44,6 +44,7 @@ One spec for the whole Calculoides rebuild, including moving the users and data 
 - [Local, preview and production environments](issues/22-environments.md): local uses a Postgres container and never sends email; no previews except one rehearsal before the switch; Tomas runs `bun run deploy`, which checks, migrates and deploys; secrets live in Vercel and the Bitwarden vault.
 - [Who pays whom](issues/23-who-pays-whom.md): a reference-only section adds up what each Member should send to whom across the categories marked for it; nobody owes more than their quotas; payments aren't tracked, and Settlements stay unchanged.
 - [Data model](issues/17-data-model.md): each Period has its own copy of Members, incomes and categories; an Archive also saves its results; the database checks how records fit together, and the app enforces open months, dates, the Transfer limit and permissions.
+- [Migration, switch and rollback](issues/18-migration-switch.md): the new app starts fresh in the month of the switch; Users, passwords, Groups, Members, categories and Savings Goals move, but no Expenses or Transfers; one rehearsal comes first; the old app stays paused for 30 days in case we go back.
 
 ## Not yet specified
 

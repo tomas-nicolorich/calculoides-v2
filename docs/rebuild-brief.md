@@ -29,7 +29,7 @@ switch.
 | ORM | Drizzle 1.0 RC, exact version pinned | Avoids migrating from 0.45 later. Something may still break before 1.0 |
 | Hosting | Vercel, "for now" | Replaces the earlier Railway choice |
 | Lint | Oxlint, with as many checks on as are beneficial | |
-| Data | Bring the existing users and their data | |
+| Data | Bring the existing users and their data, except Expenses and Transfers | Changed on 2026-12-23: Tomas wants a fresh start. See [Migration, switch and rollback](../.scratch/calculoides-rebuild/issues/18-migration-switch.md) |
 | Repo | New repo, local only for now | The old app stays live; no Next.js, Prisma or Supabase leftovers |
 | Scope | Restore missing features, "like inviting users and the like" | |
 
