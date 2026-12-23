@@ -102,6 +102,22 @@ test('the log of a failed login check holds no token', async ({ page, app }) => 
   expect(app.errors()).not.toContain('params:');
 });
 
+test('a page load that fails says so, and Retry loads the page', async ({ page, app }) => {
+  await signUpAndConfirm(page, app.outbox, 'outage@example.com');
+
+  // Nobody's login can be checked, as while the database is down.
+  await run(app.databaseUrl, 'alter table sessions rename to sessions_away');
+  await page.goto('/groups');
+  await expect(page.getByRole('alert')).toContainText("Couldn't load this page.");
+  await expect(page.locator('body')).not.toContainText(fromServer);
+  await run(app.databaseUrl, 'alter table sessions_away rename to sessions');
+
+  await page.getByRole('button', { name: 'Retry' }).click();
+
+  await expect(heading(page, 'My Groups')).toBeVisible();
+  await expect(page.getByRole('alert')).toBeHidden();
+});
+
 test('"Try again" says so when something other than the email fails', async ({ page, app }) => {
   await rm(app.outbox, { recursive: true, force: true });
   // A file where the folder belongs makes the local sender throw.
