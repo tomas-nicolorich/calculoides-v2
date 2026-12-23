@@ -4,7 +4,8 @@
   "type": "module",
   "scripts": {
     "prepare": "git config core.hooksPath .githooks || true",
-    "dev": "bun run db:up && bun run db:migrate && node --env-file=local.env node_modules/vite/bin/vite.js dev --port 3000 --strictPort",
+    "dev": "bun run db:up && bun run db:migrate && node --env-file=local.env --env-file=local-app.env node_modules/vite/bin/vite.js dev --port 3000 --strictPort",
+    "email:preview": "email dev --dir src/email/templates --port 3001",
     "db:up": "node scripts/postgres-up.ts",
     "db:generate": "node --env-file=local.env node_modules/drizzle-kit/bin.js generate",
     "db:migrate": "node --env-file=local.env node_modules/drizzle-kit/bin.js migrate",
@@ -20,17 +21,29 @@
     "test:browser": "playwright test"
   },
   "dependencies": {
+    "@better-auth/drizzle-adapter": "1.7.31",
     "@tanstack/react-router": "1.171.0",
     "@tanstack/react-start": "1.170.1",
     "@vercel/functions": "4.0.7",
+    "better-auth": "1.7.31",
+    "clsx": "2.1.1",
     "drizzle-orm": "1.0.0-rc.6",
+    "lucide-react": "1.96.0",
     "nitro": "3.0.261221-rc",
     "pg": "8.23.1",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "react-email": "6.11.21",
+    "resend": "6.51.1",
+    "tailwind-merge": "3.7.3"
   },
   "devDependencies": {
     "@playwright/test": "1.66.1",
+    "@react-email/ui": "6.11.21",
+    "@tailwindcss/vite": "4.3.5",
+    "@testing-library/dom": "10.4.2",
+    "@testing-library/jest-dom": "8.0.0",
+    "@testing-library/react": "16.3.3",
     "@types/node": "26.6.12",
     "@types/pg": "8.23.1",
     "@types/react": "19.3.4",
@@ -38,9 +51,11 @@
     "@vitejs/plugin-react": "6.4.0",
     "drizzle-kit": "1.0.0-rc.6",
     "fallow": "3.59.1",
+    "jsdom": "31.3.0",
     "oxfmt": "0.84.0",
     "oxlint": "1.99.0",
     "oxlint-tsgolint": "7.1.2000",
+    "tailwindcss": "4.3.5",
     "typescript": "7.1.2",
     "vite": "8.4.5",
     "vitest": "5.1.2"

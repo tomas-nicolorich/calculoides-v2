@@ -12,12 +12,14 @@ bun run dev        # http://localhost:3000, with Postgres 19 in a container
 bun run db:seed    # optional made-up data
 ```
 
+Nothing is emailed on your machine: each link is printed in the terminal of `bun run dev`, and the whole email is saved in `.emails/`. `bun run email:preview` shows the email templates on port 3001. The local addresses and made-up secrets are in `local.env` and `local-app.env`.
+
 ## Check
 
 ```sh
 bunx playwright install chromium   # once
 bun run check:quick                # format, lint, types, Fallow; also runs on each commit
-bun run check                      # plus tests, build and the browser test
+bun run check                      # plus tests, build and the browser tests
 ```
 
 After changing `src/database/schema.ts`, run `bun run db:generate`.

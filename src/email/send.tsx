@@ -1,0 +1,60 @@
+import { randomUUID } from 'node:crypto';
+import { mkdir, writeFile } from 'node:fs/promises';
+import { resolve } from 'node:path';
+import type { ReactElement } from 'react';
+import { render } from 'react-email';
+import { Resend } from 'resend';
+import { readSettings } from '../settings/settings.ts';
+import ConfirmEmail from './templates/confirm-email.tsx';
+
+const from = 'Calculoides <no-reply@calculoides.com>';
+
+interface Email {
+  to: string;
+  subject: string;
+  /** The link the email exists for, printed in the terminal locally. */
+  link: string;
+  content: ReactElement;
+}
+
+async function sendThroughResend(apiKey: string, email: Email, html: string): Promise<void> {
+  const { error } = await new Resend(apiKey).emails.send({
+    from,
+    to: email.to,
+    subject: email.subject,
+    html,
+  });
+  // The client reports a refusal in its result instead of throwing.
+  if (error !== null) {
+    throw new Error(`Resend refused it: ${error.message}`);
+  }
+}
+
+async function saveToOutbox(outbox: string, email: Email, html: string): Promise<void> {
+  await mkdir(outbox, { recursive: true });
+  const recipient = email.to.replaceAll(/[^a-z0-9@._+-]/giu, '_');
+  const file = resolve(outbox, `${recipient}-${randomUUID()}.html`);
+  await writeFile(file, html);
+  process.stdout.write(
+    `\nEmail to ${email.to}: ${email.subject}\n  Link: ${email.link}\n  Saved: ${file}\n\n`,
+  );
+}
+
+/** Sends one email the way this environment does, and logs a failure before passing it on. */
+async function send(email: Email): Promise<void> {
+  try {
+    const settings = readSettings().email;
+    const html = await render(email.content);
+    await ('resendApiKey' in settings
+      ? sendThroughResend(settings.resendApiKey, email, html)
+      : saveToOutbox(settings.outbox, email, html));
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : String(error);
+    process.stderr.write(`Could not send the "${email.subject}" email: ${reason}\n`);
+    throw error;
+  }
+}
+
+export function sendConfirmationEmail({ to, link }: { to: string; link: string }): Promise<void> {
+  return send({ to, link, subject: 'Confirm your email', content: <ConfirmEmail link={link} /> });
+}

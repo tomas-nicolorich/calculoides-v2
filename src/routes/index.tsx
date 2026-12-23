@@ -1,26 +1,10 @@
-import type { ReactElement } from 'react';
-import { createFileRoute } from '@tanstack/react-router';
-import { fetchGroups } from '../server/groups.functions.ts';
+import { createFileRoute, redirect } from '@tanstack/react-router';
+import { fetchCurrentUser } from '../server/accounts.functions.ts';
 
 export const Route = createFileRoute('/')({
-  loader: () => fetchGroups(),
-  component: Home,
+  beforeLoad: async () => {
+    const user = await fetchCurrentUser();
+    // oxlint-disable-next-line typescript/only-throw-error -- TanStack Router redirects by throwing this Response
+    throw redirect({ to: user === null ? '/login' : '/groups' });
+  },
 });
-
-function Home(): ReactElement {
-  const groups = Route.useLoaderData();
-  return (
-    <main>
-      <h1>Calculoides</h1>
-      {groups.length === 0 ? (
-        <p>No Groups yet.</p>
-      ) : (
-        <ul>
-          {groups.map((group) => (
-            <li key={group.id}>{group.name}</li>
-          ))}
-        </ul>
-      )}
-    </main>
-  );
-}

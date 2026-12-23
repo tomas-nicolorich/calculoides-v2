@@ -6,8 +6,10 @@ export default defineConfig({
       {
         test: {
           name: 'pure',
-          include: ['src/**/*.test.ts'],
+          include: ['src/**/*.test.ts', 'src/**/*.test.tsx'],
           exclude: ['src/**/*.db.test.ts'],
+          // Component tests choose jsdom in their first line.
+          setupFiles: ['test/components-setup.ts'],
         },
       },
       {

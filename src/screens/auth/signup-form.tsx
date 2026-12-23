@@ -1,0 +1,126 @@
+import { useState } from 'react';
+import type { ReactElement, SubmitEvent } from 'react';
+import { Link, useHydrated } from '@tanstack/react-router';
+import { submitSignup } from '../../server/accounts.functions.ts';
+import { Alert } from '../ui/alert.tsx';
+import { Button } from '../ui/button.tsx';
+import { AuthCard, AuthFooter, FormError, FormField, PasswordField } from './auth-card.tsx';
+import { retryAction, typed, useResend } from './submission.ts';
+
+/** The account that was just created, and whether its email left. */
+interface SignedUp {
+  email: string;
+  sent: boolean;
+}
+
+function BackToLogin(): ReactElement {
+  return (
+    <Link
+      to="/login"
+      className="block w-full text-center rounded-md border border-slate-200 dark:border-slate-800 h-10 leading-10 font-medium"
+    >
+      Back to Login
+    </Link>
+  );
+}
+
+function CheckYourEmail({ email }: { email: string }): ReactElement {
+  return (
+    <AuthCard title="Check your email" subtitle={`We've sent a confirmation link to ${email}.`}>
+      <BackToLogin />
+    </AuthCard>
+  );
+}
+
+function EmailNotSent({ email, onSent }: { email: string; onSent: () => void }): ReactElement {
+  const { resending, resend } = useResend();
+  return (
+    <AuthCard
+      title="We couldn't send the email"
+      subtitle={`Your account is waiting for the confirmation link to ${email}.`}
+    >
+      <div className="space-y-4">
+        <Alert action={retryAction(resending, () => void resend(email, onSent))}>
+          The confirmation email couldn&apos;t be sent.
+        </Alert>
+        <BackToLogin />
+      </div>
+    </AuthCard>
+  );
+}
+
+export function SignupForm(): ReactElement {
+  const hydrated = useHydrated();
+  const [pending, setPending] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [signedUp, setSignedUp] = useState<SignedUp | null>(null);
+
+  async function signUp(data: { name: string; email: string; password: string }): Promise<void> {
+    setPending(true);
+    setFailed(false);
+    try {
+      const outcome = await submitSignup({ data });
+      setSignedUp({ email: data.email, sent: outcome === 'check-email' });
+    } catch {
+      setFailed(true);
+    }
+    setPending(false);
+  }
+
+  function submit(event: SubmitEvent<HTMLFormElement>): void {
+    event.preventDefault();
+    void signUp({
+      name: typed(event, 'name'),
+      email: typed(event, 'email'),
+      password: typed(event, 'password'),
+    });
+  }
+
+  if (signedUp !== null) {
+    const { email, sent } = signedUp;
+    return sent ? (
+      <CheckYourEmail email={email} />
+    ) : (
+      <EmailNotSent
+        email={email}
+        onSent={() => {
+          setSignedUp({ email, sent: true });
+        }}
+      />
+    );
+  }
+
+  return (
+    <AuthCard title="Create an Account" subtitle="Start managing your group budget">
+      <form method="post" onSubmit={submit} className="space-y-4">
+        <FormField id="name" label="Name" type="text" placeholder="Your name" autoComplete="name" />
+        <FormField
+          id="email"
+          label="Email"
+          type="email"
+          placeholder="name@example.com"
+          autoComplete="email"
+        />
+        <PasswordField autoComplete="new-password" minLength={8} maxLength={128} />
+
+        <FormError message={failed ? 'Something went wrong. Please try again.' : null} />
+
+        <Button
+          type="submit"
+          variant="income"
+          className="w-full h-10 mt-6"
+          disabled={!hydrated || pending}
+        >
+          {pending ? 'Creating account...' : 'Sign Up'}
+        </Button>
+
+        <AuthFooter>
+          Already have an account?{' '}
+          <Link to="/login" className="text-brand-balance hover:underline font-medium">
+            Sign In
+          </Link>
+        </AuthFooter>
+      </form>
+    </AuthCard>
+  );
+}
