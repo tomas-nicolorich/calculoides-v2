@@ -7,11 +7,17 @@ import { test } from './app.ts';
 
 const password = 'correct horse battery';
 
-async function fillSignup(page: Page, email: string, secret = password): Promise<void> {
+async function fillSignup(
+  page: Page,
+  email: string,
+  secret = password,
+  repeated = secret,
+): Promise<void> {
   await page.goto('/signup');
   await page.getByLabel('Name').fill('Ada');
   await page.getByLabel('Email').fill(email);
   await page.getByLabel('Password', { exact: true }).fill(secret);
+  await page.getByLabel('Confirm Password', { exact: true }).fill(repeated);
   await page.getByRole('button', { name: 'Sign Up' }).click();
 }
 
@@ -105,6 +111,20 @@ test('signup asks for at least 8 characters', async ({ page, app }) => {
   );
   await expect(heading(page, 'Create an Account')).toBeVisible();
   expect(await emailsTo(app.outbox, 'short@example.com')).toHaveLength(0);
+});
+
+test('signup waits until both passwords match', async ({ page, app }) => {
+  await fillSignup(page, 'typo@example.com', password, 'correct horse batery');
+
+  await expect(page.getByRole('alert')).toHaveText('Passwords do not match');
+  await expect(heading(page, 'Create an Account')).toBeVisible();
+  expect(await emailsTo(app.outbox, 'typo@example.com')).toHaveLength(0);
+
+  // Correcting the first field clears the message too.
+  await page.getByLabel('Password', { exact: true }).fill('correct horse batery');
+  await expect(page.getByRole('alert')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Sign Up' }).click();
+  await expect(heading(page, 'Check your email')).toBeVisible();
 });
 
 test('a login with a wrong password or an unconfirmed email says why', async ({ page, app }) => {

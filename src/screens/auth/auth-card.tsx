@@ -58,14 +58,19 @@ export function FormField({ id, label, endAdornment, ...props }: FieldProps): Re
   );
 }
 
-type PasswordFieldProps = Omit<FieldProps, 'id' | 'label' | 'type' | 'endAdornment'>;
+type PasswordFieldProps = Omit<FieldProps, 'id' | 'label' | 'type' | 'endAdornment'> &
+  Partial<Pick<FieldProps, 'id' | 'label'>>;
 
-export function PasswordField(props: PasswordFieldProps): ReactElement {
+export function PasswordField({
+  id = 'password',
+  label = 'Password',
+  ...props
+}: PasswordFieldProps): ReactElement {
   const [visible, setVisible] = useState(false);
   return (
     <FormField
-      id="password"
-      label="Password"
+      id={id}
+      label={label}
       type={visible ? 'text' : 'password'}
       placeholder="••••••••"
       {...props}
@@ -73,7 +78,7 @@ export function PasswordField(props: PasswordFieldProps): ReactElement {
         <IconButton
           size="sm"
           hover="neutral"
-          aria-label={visible ? 'Hide password' : 'Show password'}
+          aria-label={`${visible ? 'Hide' : 'Show'} ${label.toLowerCase()}`}
           aria-pressed={visible}
           onClick={() => {
             setVisible(!visible);
