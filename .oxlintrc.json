@@ -57,6 +57,21 @@
     "import/no-cycle": "error",
     "react/no-danger": "error",
     "node/no-process-env": "error",
+    // The rule above sees only `process.env`. These close the other ways to the environment.
+    "eslint/no-restricted-imports": [
+      "error",
+      {
+        "paths": [
+          { "name": "node:process", "importNames": ["env", "default"] },
+          { "name": "process", "importNames": ["env", "default"] }
+        ]
+      }
+    ],
+    "eslint/no-restricted-properties": [
+      "error",
+      { "object": "process", "property": "env" },
+      { "object": "Bun", "property": "env" }
+    ],
     // A disable comment must name its rule.
     "unicorn/no-abusive-eslint-disable": "error",
 
@@ -90,7 +105,7 @@
     {
       // The one module that may read the environment.
       "files": ["src/settings/settings.ts"],
-      "rules": { "node/no-process-env": "off" }
+      "rules": { "node/no-process-env": "off", "eslint/no-restricted-properties": "off" }
     }
   ]
 }
