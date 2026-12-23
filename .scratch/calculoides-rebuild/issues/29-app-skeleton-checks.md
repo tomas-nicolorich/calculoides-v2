@@ -1,7 +1,7 @@
 # App skeleton and checks
 
 Type: build
-Status: claimed
+Status: resolved
 Blocked by: none
 
 Build step 1. Spec: "Stack", "Modules" and "Testing Decisions" in [the spec](../spec.md). Details: [Stack test](01-stack-test.md), [Oxlint exception list](09-oxlint-exceptions.md), [Tests and CI](27-tests-ci.md).
@@ -17,7 +17,7 @@ A developer clones the repo, starts the app with one command and sees a page tha
 - [x] One settings module reads environment variables, and the app refuses to start without a required one.
 - [x] Oxlint starts from the config in `assets/`, with type-aware rules on. Generated files are ignored, and only the settings module may read the environment.
 - [x] Oxfmt, the type check and Fallow run on the whole project. Fallow blocks unused code, duplicated blocks, crossed module boundaries, excess complexity, and a second file that reads today's date or rounds money.
-- [ ] A Fallow exception without a reason fails, and so does one that is no longer needed. This is shown with a deliberate example that is then removed.
+- [x] A Fallow exception without a reason fails, and so does one that is no longer needed. This is shown with a deliberate example that is then removed. Tomas changed this on 2026-12-23: complexity exceptions go only in Fallow's config file, and review checks their reasons.
 - [x] `bun run check` runs the quick checks, one test of a pure function, one test on the Postgres container, the build, and one Chromium test against the production build.
 - [x] A commit with a lint, format, type or Fallow error is refused, and the hook rewrites no files.
 - [x] The time each quick check takes is written down in a comment on this ticket.
@@ -38,7 +38,7 @@ A developer clones the repo, starts the app with one command and sees a page tha
 | Commit hook | 1.8 to 1.9 |
 | `bun run check`, one run | 6.9 |
 
-### Fallow exceptions: one gap
+### Fallow exceptions
 
 Tried with deliberate examples in Fallow 3.59.1, then removed:
 
@@ -48,10 +48,14 @@ Tried with deliberate examples in Fallow 3.59.1, then removed:
 | Duplication (`code-duplication`) | not tried | fails |
 | Complexity (`complexity`) | fails | **passes** |
 
-Fallow never reports an unneeded `complexity` comment, so the sixth criterion stays unticked. No code has such a comment today. Two ways to close the gap, for Tomas to choose:
+Fallow never reports an unneeded `complexity` comment. So, as Tomas decided, complexity exceptions go only in `health.thresholdOverrides` in `.fallowrc.jsonc`, and Oxlint refuses the comments. Tried with deliberate examples on a copy of the project:
 
-1. Forbid `complexity` comments with a lint rule, and make complexity exceptions in `health.thresholdOverrides`, with `failOnStaleThresholdOverride: "stale"`. Fallow then fails an unneeded entry, but doesn't require its reason.
-2. Add a script that reruns Fallow without the comments and fails each comment that hid nothing.
+- An entry that is needed passes. It fails once the function is simple again or gone.
+- An entry without a `reason` passes, so review has to ask for it.
+- Oxlint refuses comments that name `complexity` first or name no check. Fallow refuses a comment without a reason.
+- **Limit:** a comment that lists `complexity` after another check (`code-duplication, complexity`) still works and is never reported. Review has to catch it.
+
+Rejected: a script that reruns Fallow without the comments, because we would have to maintain it.
 
 ### Other limits found
 

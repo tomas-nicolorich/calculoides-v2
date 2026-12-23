@@ -72,6 +72,23 @@
       { "object": "process", "property": "env" },
       { "object": "Bun", "property": "env" }
     ],
+    // The first three terms are the defaults. Complexity exceptions go in .fallowrc.jsonc,
+    // and a comment that names no check (`--`) would allow complexity too.
+    "eslint/no-warning-comments": [
+      "error",
+      {
+        "terms": [
+          "todo",
+          "fixme",
+          "xxx",
+          "fallow-ignore-next-line complexity",
+          "fallow-ignore-file complexity",
+          "fallow-ignore-next-line --",
+          "fallow-ignore-file --",
+          "fallow-override-threshold"
+        ]
+      }
+    ],
     // A disable comment must name its rule.
     "unicorn/no-abusive-eslint-disable": "error",
 
