@@ -22,3 +22,12 @@ The new app refuses future dates. Before the move, list every Expense and Transf
 Backups are decided: none for now, and no dumps to Tomas's machine (Tomas, 2026-12-22). Neon's own 6-hour restore is the only safety net, so the rollback plan can't rely on a dump.
 
 Under [Local, preview and production environments](22-environments.md), one rehearsal runs the new app on Vercel against a Neon branch with a copy of the real data, and emails only Tomas. Decide when it runs, how the copy gets there, what it must prove, and when it is deleted.
+
+The schema in [Data model](17-data-model.md) is stricter than the old one, so the import has to:
+
+- Create a Period, with its Members, incomes and categories, for every month from the Group's first record to the switch. The database refuses records without it.
+- Point Transfers at Members, because the old ones point at `category_members`.
+- Give a name to any User without one: the old column allows that, and the new one doesn't.
+- Check for emails that differ only in case, and for amounts that are zero, negative or above the limit.
+
+Decide what the old Settlements become. The old app saved neither quotas per category nor Amounts Owed.

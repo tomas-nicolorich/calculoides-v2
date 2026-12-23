@@ -43,10 +43,10 @@ One spec for the whole Calculoides rebuild, including moving the users and data 
 - [Savings under the period rule](issues/21-savings-periods.md): the ceiling is income minus Budget Quotas in the Current Period, covers a Member's Contributions to all goals together, and only warns; targets and projections are calendar months; months remaining leave out the current and target months.
 - [Local, preview and production environments](issues/22-environments.md): local uses a Postgres container and never sends email; no previews except one rehearsal before the switch; Tomas runs `bun run deploy`, which checks, migrates and deploys; secrets live in Vercel and the Bitwarden vault.
 - [Who pays whom](issues/23-who-pays-whom.md): a reference-only section adds up what each Member should send to whom across the categories marked for it; nobody owes more than their quotas; payments aren't tracked, and Settlements stay unchanged.
+- [Data model](issues/17-data-model.md): each Period has its own copy of Members, incomes and categories; an Archive also saves its results; the database checks how records fit together, and the app enforces open months, dates, the Transfer limit and permissions.
 
 ## Not yet specified
 
-- **Permissions as a whole:** one list of what an Owner and a Member may do, once the individual rules exist. The old code lets any Member change others' Contributions, against the glossary.
 - **Error and loading behaviour:** a shared rule for failed saves, empty states and cached data in TanStack Start.
 - **Tests and CI:** which old tests carry over, what runs end to end, and whether anything beyond the checks in `bun run deploy` is needed while the repo has no remote.
 - **Old feature specs:** which of the 13 files in `openspec/specs/` still hold and feed the final spec. The feature inventory lists the mismatches; the rule tickets may change more of them.
