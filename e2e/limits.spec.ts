@@ -98,27 +98,27 @@ test.describe('the sixth confirmation email to one address in an hour', () => {
   });
 
   test('is refused on the login screen, which keeps the email', async ({ page }) => {
-    await fillSignup(page, 'stuck@example.com');
+    await fillSignup(page, 'refused@example.com');
     for (let attempt = 1; attempt <= 3; attempt += 1) {
       // oxlint-disable-next-line eslint/no-await-in-loop -- one click after another
       await press(page, 'Try again');
     }
     await page.goto('/login');
-    await typeLogin(page, 'stuck@example.com', password);
+    await typeLogin(page, 'refused@example.com', password);
     await press(page, 'Sign In');
     await expect(page.getByRole('alert')).toContainText("we couldn't send you a new link");
 
     await press(page, 'Try again');
 
     await expect(page.getByText(inAnHour)).toBeVisible();
-    await expect(page.getByLabel('Email')).toHaveValue('stuck@example.com');
+    await expect(page.getByLabel('Email')).toHaveValue('refused@example.com');
     await expect(page.getByLabel('Password', { exact: true })).toHaveValue('');
 
-    await typeLogin(page, 'stuck@example.com', password);
+    await typeLogin(page, 'refused@example.com', password);
     await press(page, 'Sign In');
 
     await expect(page.getByRole('alert')).toHaveText(inAnHour);
-    await expect(page.getByLabel('Email')).toHaveValue('stuck@example.com');
+    await expect(page.getByLabel('Email')).toHaveValue('refused@example.com');
     await expect(page.getByLabel('Password', { exact: true })).toHaveValue('');
   });
 });

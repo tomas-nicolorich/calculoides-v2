@@ -9,7 +9,8 @@ import type { RunningApp } from './server.ts';
 
 /**
  * The production build, with a database, an email folder and a port of its own,
- * so that two worktrees can run the browser tests at the same time.
+ * so that two worktrees can run the browser tests at the same time. The tests of
+ * one worker share it, so each test signs up with an email no other test uses.
  */
 export const test = base.extend<{ appErrors: null }, { app: RunningApp }>({
   /** Keeps what the app wrote to stderr next to a failed test's trace. */
