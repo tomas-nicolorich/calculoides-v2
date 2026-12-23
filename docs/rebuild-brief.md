@@ -153,6 +153,9 @@ rules contradict each other (`import/no-default-export` and
 
 ## Build plan (approved 2026-12-22, to be refined)
 
+Replaced on 2026-12-23 by the seven steps in
+[Order of the build](../.scratch/calculoides-rebuild/issues/28-build-order.md).
+
 Stop for Tomas's review after each step.
 
 1. **Foundation.** TanStack Start, Oxlint, Oxfmt, tests and CI. One small

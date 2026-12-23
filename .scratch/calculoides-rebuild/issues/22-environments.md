@@ -32,7 +32,7 @@ There are two permanent environments, local and production, plus one temporary r
 
 1. **Local database:** a seed script fills it. No real data goes there.
 2. **Previews:** none, except the rehearsal, which is deleted afterwards with its Neon branch and Resend key. [Migration, switch and rollback](18-migration-switch.md) decides its details.
-3. **Auth URL:** every environment sets `BETTER_AUTH_URL`, and the app refuses to start without it. This replaces the test app's `VERCEL_PROJECT_PRODUCTION_URL` and `VERCEL_URL`.
+3. **Auth URL:** every environment sets `BETTER_AUTH_URL`, and the app refuses to start without it. This replaces the test app's `VERCEL_PROJECT_PRODUCTION_URL` and `VERCEL_URL`. Until the switch, production uses its `vercel.app` address ([Order of the build](28-build-order.md)).
 4. **Deploys and migrations:** Tomas runs `bun run deploy` on his machine. It stops if there are uncommitted changes, if `main` doesn't match GitHub ([Tests and CI](27-tests-ci.md)) or if a check fails, runs the pending migrations on production, and deploys only if they succeed. Vercel's build never changes the database. The old version briefly runs on the new schema, which is fine because planned downtime is.
 5. **Local emails:** the app prints each link in the terminal and saves the full email as an HTML file in a folder git ignores. Tests can read the links from those files.
 6. **Email design:** the templates are React Email components in the repo, viewed in its local preview server, which needs no Resend key. Uploading templates to Resend's dashboard would need a Full Access key.

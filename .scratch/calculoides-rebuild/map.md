@@ -49,10 +49,11 @@ One spec for the whole Calculoides rebuild, including moving the users and data 
 - [Old feature specs](issues/25-old-feature-specs.md): 38 of the 71 old requirements stay, 21 change and 12 drop; months without records open in History; past months on the dashboard hide Who pays whom and the category buttons, except the Owner's "Correct amount"; the "Complete your profile" screen goes.
 - [Error and loading behaviour](issues/26-error-loading.md): screens show the data they have and refresh it in the background after 30 seconds; nothing shows as saved before the server confirms; failed dialogs stay open and can be retried without duplicates; the last save wins, and an Archive uses the data at the moment of confirming.
 - [Tests and CI](issues/27-tests-ci.md): `bun run check` covers format, lint, types, Fallow, tests on a real Postgres, the build and six browser journeys, and the quick checks run on every commit; the repo goes public, with only `main` and pull requests; deploys stay manual; Income Split rounds up.
+- [Order of the build](issues/28-build-order.md): seven steps, with a review after each: foundation, data, accounts and Groups, budget and records, Savings, History, then the switch; until then the new app runs at its `vercel.app` address with made-up data.
 
 ## Not yet specified
 
-Nothing for now: every remaining question has a ticket.
+Nothing: every ticket is resolved, and the spec can be written.
 
 ## Out of scope
 
