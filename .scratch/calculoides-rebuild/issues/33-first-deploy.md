@@ -2,7 +2,7 @@
 
 Type: build
 Status: ready-for-human
-Blocked by: 30, 32
+Blocked by: 30, 32, 68
 
 Build step 1. Details: [Local, preview and production environments](22-environments.md), [Tests and CI](27-tests-ci.md) point 14, [Stack test](01-stack-test.md).
 
