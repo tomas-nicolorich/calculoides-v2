@@ -12,6 +12,8 @@ bun run dev        # http://localhost:3000, with Postgres 19 in a container
 bun run db:seed    # optional made-up data
 ```
 
+After `bun run db:seed`, log in as `ada@example.com` with the password `local-password`. That User owns two made-up Groups. The seed runs only against the local database.
+
 Nothing is emailed on your machine: each link is printed in the terminal of `bun run dev`, and the whole email is saved in `.emails/`. `bun run email:preview` shows the email templates on port 3001. The local addresses and made-up secrets are in `local.env` and `local-app.env`.
 
 ## Check

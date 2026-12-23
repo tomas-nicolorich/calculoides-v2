@@ -40,7 +40,7 @@ A User creates a Group by name, sees it on My Groups and opens it, on desktop an
 
 - `myGroups` reads incomes from the Period of the current month only. Ticket 34 must create that Period before this read, or a new month shows €0.00.
 - `createGroup` writes the first Period itself.
-- `bun run db:seed` inserts Groups with no Member and no Period, against the rule that every Group has an Owner and Periods.
+- `bun run db:seed` (`scripts/seed-data.ts`) makes a User who can log in, with Groups that have an Owner, Members and a current Period. It adds Members itself until invitations exist (42, 43).
 
 **Accounts (39, 40)**
 
