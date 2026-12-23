@@ -8,20 +8,26 @@ type User = NonNullable<Awaited<ReturnType<typeof fetchCurrentUser>>>;
 export type ShownUser = Pick<User, 'name' | 'email'>;
 
 // Only the browser sets it: it is called from an effect, which the server never runs.
-let shown: User | null = null;
+let rememberedUser: User | null = null;
 
 export function rememberUser(user: User): void {
-  shown = user;
+  rememberedUser = user;
 }
 
-/** Without a connection, moving between screens keeps the User already on screen. */
+/**
+ * A check that fails, without a connection or on the server, says nothing about
+ * the login. Only an answer of "nobody" ends it. So moving between screens keeps
+ * the remembered User, and each screen shows what it has, with its own error and
+ * Retry (see "Error and loading behaviour"). Server functions check the login
+ * themselves, so this opens nothing.
+ */
 export async function askWhoIsLoggedIn(): Promise<User | null> {
   try {
     return await fetchCurrentUser();
   } catch (error) {
-    if (shown === null) {
+    if (rememberedUser === null) {
       throw error;
     }
-    return shown;
+    return rememberedUser;
   }
 }
