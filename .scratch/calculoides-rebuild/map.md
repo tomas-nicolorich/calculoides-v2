@@ -45,13 +45,11 @@ One spec for the whole Calculoides rebuild, including moving the users and data 
 - [Who pays whom](issues/23-who-pays-whom.md): a reference-only section adds up what each Member should send to whom across the categories marked for it; nobody owes more than their quotas; payments aren't tracked, and Settlements stay unchanged.
 - [Data model](issues/17-data-model.md): each Period has its own copy of Members, incomes and categories; an Archive also saves its results; the database checks how records fit together, and the app enforces open months, dates, the Transfer limit and permissions.
 - [Migration, switch and rollback](issues/18-migration-switch.md): the new app starts fresh in the month of the switch; Users, passwords, Groups, Members, categories and Savings Goals move, but no Expenses or Transfers; one rehearsal comes first; the old app stays paused for 30 days in case we go back.
+- [Permissions as a whole](issues/24-permissions.md): Members manage their own Expenses, Transfers, incomes and Contributions, and can create and edit any category or Savings Goal; only the Owner acts for others, deletes shared things, corrects past months, archives and runs the Group.
 
 ## Not yet specified
 
-- **Error and loading behaviour:** a shared rule for failed saves, empty states and cached data in TanStack Start.
-- **Tests and CI:** which old tests carry over, what runs end to end, and whether anything beyond the checks in `bun run deploy` is needed while the repo has no remote.
-- **Old feature specs:** which of the 13 files in `openspec/specs/` still hold and feed the final spec. The feature inventory lists the mismatches; the rule tickets may change more of them.
-- **Order of the build:** whether the brief's six steps still fit once the rules are settled.
+Nothing for now: every remaining question has a ticket.
 
 ## Out of scope
 
