@@ -20,3 +20,7 @@ A User who forgot their password gets back in from any device, and signing up tw
 - [ ] Expired links show a page that offers a new one.
 - [ ] A User whose login expired returns to the same screen after logging in.
 - [ ] Browser journey 2 covers resetting a password and logging in again.
+
+## Comments
+
+- From step 1: Better Auth only logs a failed send, so ticket 31 sends the confirmation email from the server function and waits for the result. Send the "account exists" email the same way and show the same message when it fails. Otherwise, while email is down, only a new address gets an error, and that reveals which emails have accounts.
