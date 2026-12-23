@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "prepare": "test ! -e .git || git config core.hooksPath .githooks",
-    "dev": "bun run db:up && bun run db:migrate && node --env-file=local.env --env-file=local-app.env node_modules/vite/bin/vite.js dev --port 3000 --strictPort",
+    "dev": "bun run db:up && bun run db:migrate && node --env-file=local.env --env-file=local-app.env scripts/dev.ts",
     "email:preview": "email dev --dir src/email/templates --port 3001",
     "db:up": "node scripts/postgres-up.ts",
     "db:generate": "node --env-file=local.env node_modules/drizzle-kit/bin.js generate",

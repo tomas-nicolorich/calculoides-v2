@@ -7,6 +7,8 @@
   // Nitro loads the plugin from a path in vite.config.ts, and TanStack Start
   // reads start.ts by its name.
   "dynamicallyLoaded": ["src/server/check-settings.ts", "src/start.ts"],
+  // Installed on the machine, and optional.
+  "ignoreBinaries": ["tailscale"],
   "rulePacks": ["fallow-bans.json"],
   "rules": {
     "unused-files": "error",
