@@ -222,6 +222,8 @@ describe('reading a Group', () => {
   });
 
   it('ignores Former Members in the member count and the total income', async () => {
+    // Only the current month's incomes count, so it must not change halfway through.
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2027-03-15T12:00:00Z') });
     const ada = await newUser('Ada');
     const id = await created(ada, 'Flat');
     await addMember(id, { name: 'Sam', incomeCents: 210_050 });
