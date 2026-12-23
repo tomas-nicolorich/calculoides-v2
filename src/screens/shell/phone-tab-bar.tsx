@@ -1,0 +1,117 @@
+import { useState } from 'react';
+import type { ReactElement } from 'react';
+import { Link } from '@tanstack/react-router';
+import { Ellipsis, LayoutDashboard, LogOut, Users } from 'lucide-react';
+import { ThemeToggle } from '../theme/theme-toggle.tsx';
+import { ResponsiveDialog } from '../ui/responsive-dialog.tsx';
+import { useCurrentGroupId } from './use-current-group.ts';
+import { useSignOut } from './use-sign-out.ts';
+
+const tabClass = 'flex flex-1 flex-col items-center gap-1 py-2 text-xs font-medium cursor-pointer';
+const activeTab = { className: 'text-brand-balance' };
+const inactiveTab = { className: 'text-slate-500 dark:text-slate-400' };
+const sheetRow =
+  'flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-medium text-slate-700 hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-800 cursor-pointer';
+
+interface SheetUser {
+  name: string;
+  email: string;
+}
+
+function MoreSheet({
+  user,
+  open,
+  inGroup,
+  onClose,
+}: {
+  user: SheetUser;
+  open: boolean;
+  inGroup: boolean;
+  onClose: () => void;
+}): ReactElement {
+  const { signOut, disabled, failed } = useSignOut();
+
+  return (
+    <ResponsiveDialog open={open} onOpenChange={onClose} title="More">
+      {inGroup && (
+        <>
+          <Link to="/groups" className={sheetRow} onClick={onClose}>
+            <Users size={20} aria-hidden="true" />
+            Groups
+          </Link>
+          <div className="my-2 h-px bg-slate-100 dark:bg-slate-800" />
+        </>
+      )}
+      <p className="px-3 py-2 text-xs text-slate-500 dark:text-slate-400 [overflow-wrap:anywhere]">
+        {user.name} · {user.email}
+      </p>
+      <ThemeToggle className="px-3 py-3" />
+      <button type="button" className={sheetRow} disabled={disabled} onClick={signOut}>
+        <LogOut size={20} aria-hidden="true" />
+        Sign Out
+      </button>
+      {failed && (
+        <p role="alert" className="px-3 text-xs text-brand-expense">
+          Couldn&apos;t sign out. Please try again.
+        </p>
+      )}
+    </ResponsiveDialog>
+  );
+}
+
+/** The phone menu: the tabs of the screens that exist, then More. CSS hides it on desktop. */
+export function PhoneTabBar({ user }: { user: SheetUser }): ReactElement {
+  const groupId = useCurrentGroupId();
+  const [open, setOpen] = useState(false);
+
+  return (
+    <>
+      <nav
+        aria-label="Tabs"
+        className="fixed inset-x-0 bottom-0 z-40 flex items-stretch border-t border-slate-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden dark:border-slate-800 dark:bg-slate-900/95"
+      >
+        {groupId === null ? (
+          <Link
+            to="/groups"
+            className={tabClass}
+            activeProps={activeTab}
+            inactiveProps={inactiveTab}
+          >
+            <Users size={20} aria-hidden="true" />
+            Groups
+          </Link>
+        ) : (
+          <Link
+            to="/dashboard/$groupId"
+            params={{ groupId }}
+            className={tabClass}
+            activeProps={activeTab}
+            inactiveProps={inactiveTab}
+          >
+            <LayoutDashboard size={20} aria-hidden="true" />
+            Dashboard
+          </Link>
+        )}
+        <button
+          type="button"
+          aria-haspopup="dialog"
+          className={`${tabClass} ${inactiveTab.className}`}
+          onClick={() => {
+            setOpen(true);
+          }}
+        >
+          <Ellipsis size={20} aria-hidden="true" />
+          More
+        </button>
+      </nav>
+      <MoreSheet
+        user={user}
+        open={open}
+        inGroup={groupId !== null}
+        onClose={() => {
+          setOpen(false);
+        }}
+      />
+    </>
+  );
+}

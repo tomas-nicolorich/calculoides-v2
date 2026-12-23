@@ -4,16 +4,7 @@ import type { Browser, Page } from '@playwright/test';
 import { Client } from 'pg';
 import { emailsTo, linkSentTo } from '../test/outbox.ts';
 import { test } from './app.ts';
-
-const password = 'correct horse battery';
-
-async function fillSignup(page: Page, email: string, secret = password): Promise<void> {
-  await page.goto('/signup');
-  await page.getByLabel('Name').fill('Ada');
-  await page.getByLabel('Email').fill(email);
-  await page.getByLabel('Password', { exact: true }).fill(secret);
-  await page.getByRole('button', { name: 'Sign Up' }).click();
-}
+import { fillSignup, heading, password, signUpAndConfirm } from './journey.ts';
 
 async function logIn(page: Page, email: string, secret = password): Promise<void> {
   await page.goto('/login');
@@ -22,22 +13,10 @@ async function logIn(page: Page, email: string, secret = password): Promise<void
   await page.getByRole('button', { name: 'Sign In' }).click();
 }
 
-function heading(page: Page, name: string): ReturnType<Page['getByRole']> {
-  return page.getByRole('heading', { name, exact: true });
-}
-
 /** A browser that has never seen the app: no cookies, nothing stored. */
 async function anotherDevice(browser: Browser, baseURL: string): Promise<Page> {
   const context = await browser.newContext({ baseURL });
   return context.newPage();
-}
-
-/** Signs up in this browser and opens the link in it, which logs in. */
-async function signUpAndConfirm(page: Page, outbox: string, email: string): Promise<void> {
-  await fillSignup(page, email);
-  await expect(heading(page, 'Check your email')).toBeVisible();
-  await page.goto(await linkSentTo(outbox, email));
-  await expect(heading(page, 'My Groups')).toBeVisible();
 }
 
 test('sign up, confirm on another device, sign out and log in again', async ({

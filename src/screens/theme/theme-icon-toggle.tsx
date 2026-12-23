@@ -1,13 +1,7 @@
 import type { ReactElement } from 'react';
 import { Moon, Sun } from 'lucide-react';
 import { IconButton } from '../ui/icon-button.tsx';
-
-// The class on <html> is the only state. It is set before React starts (see
-// theme-script.ts), so the icon comes from CSS and only a click changes it.
-function toggleTheme(): void {
-  const isDark = document.documentElement.classList.toggle('dark');
-  localStorage.setItem('theme', isDark ? 'dark' : 'light');
-}
+import { toggleTheme } from './toggle-theme.ts';
 
 export function ThemeIconToggle(): ReactElement {
   return (

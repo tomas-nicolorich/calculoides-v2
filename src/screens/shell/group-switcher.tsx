@@ -1,0 +1,71 @@
+import type { ReactElement } from 'react';
+import { Menu } from '@base-ui/react/menu';
+import { useQuery } from '@tanstack/react-query';
+import { Link, useParams } from '@tanstack/react-router';
+import { ChevronsUpDown } from 'lucide-react';
+import { myGroupsQuery } from '../groups/queries.ts';
+import { Skeleton } from '../ui/skeleton.tsx';
+
+const itemClass =
+  'flex items-center rounded-xl p-3 text-sm font-medium outline-none transition-colors hover:bg-slate-50 data-highlighted:bg-slate-50 dark:hover:bg-slate-800 dark:data-highlighted:bg-slate-800';
+const groupColour = 'text-slate-700 dark:text-slate-200';
+
+/** Lists the User's Groups. Choosing one keeps the section on screen. */
+export function GroupSwitcher(): ReactElement {
+  const { data: groups } = useQuery(myGroupsQuery);
+  const { groupId } = useParams({ strict: false });
+  const active = groups?.find((group) => group.id === groupId);
+  const noneLabel = groups?.length === 0 ? 'No groups yet' : 'Select a group';
+
+  return (
+    <Menu.Root>
+      <Menu.Trigger
+        aria-label="Switch group"
+        className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-sm font-medium text-slate-700 dark:text-slate-200 outline-none transition-colors hover:bg-slate-100 dark:hover:bg-slate-800 focus-visible:ring-2 focus-visible:ring-brand-balance cursor-pointer rail:justify-center rail:px-0"
+      >
+        <ChevronsUpDown size={18} aria-hidden="true" className="shrink-0 text-brand-balance" />
+        <span className="min-w-0 flex-1 truncate rail:hidden">
+          {groups === undefined ? <Skeleton className="h-4 w-24" /> : (active?.name ?? noneLabel)}
+        </span>
+      </Menu.Trigger>
+
+      <Menu.Portal>
+        <Menu.Positioner className="z-50 outline-none" sideOffset={8}>
+          <Menu.Popup className="w-64 max-h-(--available-height) overflow-y-auto rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-2 shadow-2xl outline-none">
+            {groups?.length === 0 && (
+              <p className="px-3 pt-3 text-sm text-slate-500 dark:text-slate-400">
+                You are not part of any groups yet.
+              </p>
+            )}
+            {groups?.length === 0 ? (
+              <Menu.LinkItem
+                closeOnClick
+                className={`${itemClass} text-brand-balance`}
+                render={<Link to="/groups" />}
+              >
+                Browse groups
+              </Menu.LinkItem>
+            ) : (
+              groups?.map((group) => (
+                <Menu.LinkItem
+                  key={group.id}
+                  closeOnClick
+                  className={`${itemClass} ${groupColour}`}
+                  render={
+                    // Inside a Group, `.` is the same section for the chosen one.
+                    <Link
+                      to={groupId === undefined ? '/dashboard/$groupId' : '.'}
+                      params={{ groupId: group.id }}
+                    />
+                  }
+                >
+                  <span className="truncate">{group.name}</span>
+                </Menu.LinkItem>
+              ))
+            )}
+          </Menu.Popup>
+        </Menu.Positioner>
+      </Menu.Portal>
+    </Menu.Root>
+  );
+}

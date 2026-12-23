@@ -18,6 +18,9 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* The collapsed sidebar. `data-rail` marks the sidebar and its tooltips. */
+@custom-variant rail (&:where([data-sidebar='collapsed'] [data-rail], [data-sidebar='collapsed'] [data-rail] *));
+
 @theme {
   --font-sans:
     'Geist', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial,

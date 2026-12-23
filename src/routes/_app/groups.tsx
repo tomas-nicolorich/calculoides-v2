@@ -1,4 +1,4 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { GroupsPlaceholder } from '../../screens/groups-placeholder.tsx';
+import { MyGroups } from '../../screens/groups/my-groups.tsx';
 
-export const Route = createFileRoute('/_app/groups')({ component: GroupsPlaceholder });
+export const Route = createFileRoute('/_app/groups')({ component: MyGroups });

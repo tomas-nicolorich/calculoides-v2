@@ -1,5 +1,6 @@
 import type { ReactElement } from 'react';
 import { createRootRoute, HeadContent, Outlet, ScriptOnce, Scripts } from '@tanstack/react-router';
+import { SIDEBAR_SCRIPT } from '../screens/shell/sidebar-state.ts';
 import styles from '../screens/styles.css?url';
 import { THEME_SCRIPT } from '../screens/theme/theme-script.ts';
 
@@ -21,10 +22,11 @@ export const Route = createRootRoute({
 
 function Document(): ReactElement {
   return (
-    // The theme script gives <html> a class that the server didn't render.
+    // The head scripts give <html> a class and an attribute that the server didn't render.
     <html lang="en" suppressHydrationWarning>
       <head>
         <ScriptOnce>{THEME_SCRIPT}</ScriptOnce>
+        <ScriptOnce>{SIDEBAR_SCRIPT}</ScriptOnce>
         <HeadContent />
       </head>
       <body className="font-sans bg-background text-foreground antialiased">

@@ -2,16 +2,7 @@ import { createServerFn, createServerOnlyFn } from '@tanstack/react-start';
 import { getRequestHeaders } from '@tanstack/react-start/server';
 import { currentUser, logIn, logOut, resendConfirmation, signUp } from './accounts.ts';
 import { handleAuthRequest } from './auth.ts';
-
-/** One text field of whatever a browser sent. */
-function textField(input: unknown, name: string): string {
-  const value: unknown =
-    typeof input === 'object' && input !== null ? Reflect.get(input, name) : undefined;
-  if (typeof value !== 'string' || value.trim() === '') {
-    throw new Error(`${name} is missing.`);
-  }
-  return value;
-}
+import { textField } from './input.ts';
 
 // Each validator copies only the fields it names, so a browser can't add others.
 
