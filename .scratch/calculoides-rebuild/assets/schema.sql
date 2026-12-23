@@ -190,6 +190,7 @@ create table settlements (
   member_id uuid not null,
   paid_cents integer not null check (paid_cents >= 0),
   quota_cents integer not null, -- after Transfers, so it can be negative
+  income_percentage numeric(4, 1) not null check (income_percentage between 0 and 100), -- one decimal, as shown
   primary key (group_id, month, member_id),
   foreign key (group_id, month, member_id) references period_members on delete cascade
 );

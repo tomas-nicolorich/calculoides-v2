@@ -11,7 +11,7 @@ How do the data and users move, and how do we go back if something is wrong?
 
 Starting point: freeze the old app, copy the data, compare each group's totals, open the new app. Downtime is fine. Decide how the old app is frozen, which totals must match given that the period rule may change them, how Tomas reviews the category restrictions, how the domain moves, how long the old app and its database stay available, and what happens to data entered in the new app if we roll back.
 
-The deployed old app deletes a category's Transfers whenever someone saves that category, and never counts Transfers in balances (see the [Feature inventory](04-feature-inventory.md)). So Transfers may be missing, and the old totals may be wrong. Decide what the comparison uses as the correct figure. On 2026-12-22 Tomas chose to leave the deployed app as it is, so this can continue until the switch.
+The deployed old app deletes a category's Transfers whenever someone saves that category, and leaves Transfers out of Remaining Balance and the savings ceiling (see the [Feature inventory](04-feature-inventory.md)). So Transfers may be missing, and the old totals may be wrong. Decide what the comparison uses as the correct figure. On 2026-12-22 Tomas chose to leave the deployed app as it is, so this can continue until the switch.
 
 Under [What a period is](05-what-a-period-is.md), every past month with unarchived records arrives as an open Period. Decide whether to archive them before or after the switch, or leave them open. The old dates are timestamps, so the migration must turn each into a calendar day in Madrid time.
 

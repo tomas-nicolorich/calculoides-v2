@@ -31,7 +31,7 @@ Each Period has its own copy of its Members, incomes and Budget Categories, and 
 1. **What a Period copies:** each Member's income, and each category's name, icon, amount, selection and "Show who owes whom" setting. `categories` holds only an ID, so a category can be followed across months.
 2. **Creating a month:** the first request in a new month copies the month before, without Former Members and Ending Categories. It also fills in any months nobody opened. This runs before any other change to the Group.
 3. **A record's month** is a column the database works out from its date.
-4. **Archive:** the Period gets an archive date, and the results are saved: Settlements, Budget Quotas before Transfers, and Amounts Owed. A later fix to the calculation can't change an archived month. Undo clears the date and deletes the results.
+4. **Archive:** the Period gets an archive date, and the results are saved: Settlements with each Member's Income Percentage, Budget Quotas before Transfers, and Amounts Owed. A later fix to the calculation can't change an archived month. Undo clears the date and deletes the results. [Old feature specs](25-old-feature-specs.md) found that the percentage was missing, and it was added on 2026-12-23.
 
 **Who enforces what**
 

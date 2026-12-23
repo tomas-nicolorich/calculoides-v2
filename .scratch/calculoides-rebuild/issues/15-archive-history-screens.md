@@ -30,7 +30,7 @@ A History page lists every month, and each month has its own page for archiving,
 
 ### History
 
-8. **List:** the Current Period first, then the past months. Each row has the month's spending against the budget and a badge: "Current", "To archive" or "Archived". On desktop, archived months also show each Member's Settlement. A month without Expenses or Transfers says "No records" and doesn't open.
+8. **List:** the Current Period first, then the past months. Each row has the month's spending against the budget and a badge: "Current", "To archive" or "Archived". On desktop, archived months also show each Member's Settlement. A month without Expenses or Transfers says "No records", and it opens like any other. It first didn't open, but then nobody could print a Monthly Plan before the first Expense. Tomas changed this on 2026-12-23, in [Old feature specs](25-old-feature-specs.md).
 9. **Month page:** budget, spent and unspent; Settlements ("Balances so far" while the month is open); Budget Categories, which expand to each Member's figures; all Expenses; all Transfers. The buttons sit at the top.
 10. **Archiving, Owner only:** the Current Period's page has no Archive button. On a past month, a dialog shows each Member's paid amount, quota and Settlement, the number and total of Expenses, and the number of Transfers. It says that records can't change afterwards and that the Archive can be undone at any time.
 11. **Undoing, Owner only:** "Undo Archive" on the month page, plus "Undo" in the message shown right after archiving. A dialog says that the Settlements are deleted, the Expenses and Transfers stay, and printed reports may no longer match.

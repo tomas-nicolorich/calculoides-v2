@@ -25,7 +25,7 @@ Each Period keeps its own incomes, Members, categories and category amounts, and
 
 **Corrections and undo**
 
-5. **Correcting a past Open Period:** only the Owner can do it. With that month selected, they can correct a Member's income or a category's amount, for that month alone. This includes a Former Member's income in a month that still counts them. An archived Period has to be undone first.
+5. **Correcting a past Open Period:** only the Owner can do it. With that month selected, they can correct a Member's income or a category's amount, for that month alone. This includes a Former Member's income in a month that still counts them. An archived Period has to be undone first. On a past Open Period, the dashboard hides New Category, Edit and Delete for everyone and gives the Owner a "Correct amount" action ([Old feature specs](25-old-feature-specs.md)).
 6. **Undoing an Archive:** the Period gets back its own incomes, Members, categories and amounts, whatever has changed since. Archiving it again without changes gives the same Settlements.
 
 **Who, and what happens to Transfers**

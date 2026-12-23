@@ -32,6 +32,6 @@ Full inventory by screen, with audit items and spec mismatches: `git show resear
 **Faults in the deployed version.** GitHub's latest production deployment is `main` at `8d1cf05` (checked 2026-12-22). `develop` fixes both faults:
 
 - Saving a Budget Category deletes its member links, which also deletes its Transfers.
-- Transfers never change a Member's balance on the dashboard or savings page.
+- Transfers never change a Member's Remaining Balance on the dashboard or the savings ceiling. The category cards do count them ([Old feature specs](25-old-feature-specs.md) corrected this on 2026-12-23).
 
 **Specs:** 5 match the code, 6 mostly match, and `app-navigation-shell` and `client-data-cache` don't.

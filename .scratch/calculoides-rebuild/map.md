@@ -46,6 +46,7 @@ One spec for the whole Calculoides rebuild, including moving the users and data 
 - [Data model](issues/17-data-model.md): each Period has its own copy of Members, incomes and categories; an Archive also saves its results; the database checks how records fit together, and the app enforces open months, dates, the Transfer limit and permissions.
 - [Migration, switch and rollback](issues/18-migration-switch.md): the new app starts fresh in the month of the switch; Users, passwords, Groups, Members, categories and Savings Goals move, but no Expenses or Transfers; one rehearsal comes first; the old app stays paused for 30 days in case we go back.
 - [Permissions as a whole](issues/24-permissions.md): Members manage their own Expenses, Transfers, incomes and Contributions, and can create and edit any category or Savings Goal; only the Owner acts for others, deletes shared things, corrects past months, archives and runs the Group.
+- [Old feature specs](issues/25-old-feature-specs.md): 38 of the 71 old requirements stay, 21 change and 12 drop; months without records open in History; past months on the dashboard hide Who pays whom and the category buttons, except the Owner's "Correct amount"; the "Complete your profile" screen goes.
 
 ## Not yet specified
 

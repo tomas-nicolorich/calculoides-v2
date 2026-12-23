@@ -50,7 +50,7 @@ B sends A €316, and C sends A €324.
 
 **Where it shows**
 
-8. The dashboard shows the Current Period, and each past Period's page shows its own figures. Nothing carries over to the next month.
+8. The dashboard shows the section for the Current Period only, and hides it when a past month is selected ([Old feature specs](25-old-feature-specs.md)). Each past Period's page in History shows its own figures. Nothing carries over to the next month.
 9. An Archive keeps the figures, and the Monthly Report prints them. The Monthly Plan leaves them out.
 10. Every Member sees all the payments, with their own first. The section is hidden when no category is marked, and says "Nobody owes anything" when everything is even. It carries the note "Based on the categories marked for this. The app doesn't track these payments."
 
