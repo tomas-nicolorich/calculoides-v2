@@ -21,4 +21,5 @@ An agent writes the deploy command and an exact checklist. Tomas creates the fin
 - [ ] After deploying, it confirms that the login page loads and the app reaches its database. If not, it says so and shows how to return to the previous version, without doing it.
 - [ ] Secrets are Vercel Secrets with a copy in the vault. Production has its own auth secret, and its auth address is the `vercel.app` one.
 - [ ] On the live app, Tomas signs up, confirms through a real email and creates a Group.
+- [ ] On the live app, the eleventh wrong password for one email is refused, even when each try sends a different made-up `x-vercel-forwarded-for` header (see [the attempt limits](68-attempt-limits.md)).
 - [ ] Tomas approves step 1.

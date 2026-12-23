@@ -1,7 +1,7 @@
 # Limit login, signup and email attempts
 
 Type: build
-Status: claimed
+Status: resolved
 Blocked by: 31
 
 Build step 1. Added on 2026-12-23 after the step 1 review. Tomas agreed that the first deploy waits for it. Details: [Signup, confirmation and password reset](08-account-flows.md), [Sign up, confirm and log in](31-signup-confirm-login.md).
