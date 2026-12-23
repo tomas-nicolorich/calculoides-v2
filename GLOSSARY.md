@@ -100,7 +100,7 @@ _Avoid_: Entry, movement, transaction
 ### Savings
 
 **Savings Goal**:
-An amount the **Group** wants to save by a specific date. Its balance carries over from one **Period** to the next.
+An amount the **Group** wants to save by a specific month. Its balance carries over from one **Period** to the next.
 _Avoid_: Goal, fund, pot
 
 **Contribution**:
@@ -116,9 +116,9 @@ The balance already saved toward a **Savings Goal**, as the **Members** entered 
 _Avoid_: Starting amount, saved so far
 
 **Target Date**:
-The date by which the **Group** wants to reach a **Savings Goal**.
+The calendar month by which the **Group** wants to reach a **Savings Goal**.
 _Avoid_: Due date, deadline
 
 **Projected Date**:
-The date on which the **Group** will reach a **Savings Goal** at its current total of **Contributions**.
+The calendar month in which the **Group** will reach a **Savings Goal** at its current total of **Contributions**.
 _Avoid_: Estimated date, completion date, forecast date

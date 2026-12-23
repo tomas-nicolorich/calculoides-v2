@@ -20,3 +20,5 @@ Under [Income changes and open periods](20-income-changes-open-periods.md), each
 The new app refuses future dates. Before the move, list every Expense and Transfer dated after the switch day so Tomas can correct or delete each one. The import refuses to run while any remain (Tomas, 2026-12-22).
 
 Backups are decided: none for now, and no dumps to Tomas's machine (Tomas, 2026-12-22). Neon's own 6-hour restore is the only safety net, so the rollback plan can't rely on a dump.
+
+Under [Local, preview and production environments](22-environments.md), one rehearsal runs the new app on Vercel against a Neon branch with a copy of the real data, and emails only Tomas. Decide when it runs, how the copy gets there, what it must prove, and when it is deleted.

@@ -40,12 +40,14 @@ One spec for the whole Calculoides rebuild, including moving the users and data 
 - [Lost features to bring back](issues/19-lost-features.md): choosing a Member Subset, Reload and Retry, and error messages come back; a "See expenses" link replaces the list inside a category; switching Group keeps the section; join date and income stay out of the member list.
 - [Category restrictions and transfers](issues/11-category-restrictions-transfers.md): a category saved with all Members selected also takes in later joiners, and a Member Subset never grows; anyone can pay an Expense in any category; a Transfer is recorded by its giver, its receiver or the Owner, and can't exceed the giver's quota.
 - [Income changes and open periods](issues/20-income-changes-open-periods.md): each Period keeps its own incomes, Members and category amounts; changes and joins apply from the Current Period; only the Owner can correct a past Open Period; undoing an Archive brings back that month's own figures.
+- [Savings under the period rule](issues/21-savings-periods.md): the ceiling is income minus Budget Quotas in the Current Period, covers a Member's Contributions to all goals together, and only warns; targets and projections are calendar months; months remaining leave out the current and target months.
+- [Local, preview and production environments](issues/22-environments.md): local uses a Postgres container and never sends email; no previews except one rehearsal before the switch; Tomas runs `bun run deploy`, which checks, migrates and deploys; secrets live in Vercel and the Bitwarden vault.
 
 ## Not yet specified
 
 - **Permissions as a whole:** one list of what an Owner and a Member may do, once the individual rules exist. The old code lets any Member change others' Contributions, against the glossary.
 - **Error and loading behaviour:** a shared rule for failed saves, empty states and cached data in TanStack Start.
-- **Tests and CI:** which old tests carry over, what runs end to end, and where CI runs while the repo has no remote.
+- **Tests and CI:** which old tests carry over, what runs end to end, and whether anything beyond the checks in `bun run deploy` is needed while the repo has no remote.
 - **Old feature specs:** which of the 13 files in `openspec/specs/` still hold and feed the final spec. The feature inventory lists the mismatches; the rule tickets may change more of them.
 - **Order of the build:** whether the brief's six steps still fit once the rules are settled.
 
