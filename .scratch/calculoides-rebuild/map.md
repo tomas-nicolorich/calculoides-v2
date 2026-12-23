@@ -17,7 +17,7 @@ One spec for the whole Calculoides rebuild, including moving the users and data 
 - **Users:** one real Group plus a Demo Group, 9 Users in total, so planned downtime is fine.
 - **Features:** the seven items in the brief, plus everything usable today, plus printing the Monthly Plan and Monthly Report, which Tomas added in [Archive, undo and history rules](issues/10-archive-rules.md), plus a dashboard section for [Who pays whom](issues/23-who-pays-whom.md). Report any feature that would be dropped before dropping it.
 - **Design:** keep the current look and layout. Design only the screens that don't exist today.
-- **Research** stays on local `research/<name>` branches, because the repo has no remote.
+- **Research** stays on local `research/<name>` branches, until the repo is published. Publish them with it, because tickets link to them.
 
 ## Decisions so far
 
@@ -48,6 +48,7 @@ One spec for the whole Calculoides rebuild, including moving the users and data 
 - [Permissions as a whole](issues/24-permissions.md): Members manage their own Expenses, Transfers, incomes and Contributions, and can create and edit any category or Savings Goal; only the Owner acts for others, deletes shared things, corrects past months, archives and runs the Group.
 - [Old feature specs](issues/25-old-feature-specs.md): 38 of the 71 old requirements stay, 21 change and 12 drop; months without records open in History; past months on the dashboard hide Who pays whom and the category buttons, except the Owner's "Correct amount"; the "Complete your profile" screen goes.
 - [Error and loading behaviour](issues/26-error-loading.md): screens show the data they have and refresh it in the background after 30 seconds; nothing shows as saved before the server confirms; failed dialogs stay open and can be retried without duplicates; the last save wins, and an Archive uses the data at the moment of confirming.
+- [Tests and CI](issues/27-tests-ci.md): `bun run check` covers format, lint, types, Fallow, tests on a real Postgres, the build and six browser journeys, and the quick checks run on every commit; the repo goes public, with only `main` and pull requests; deploys stay manual; Income Split rounds up.
 
 ## Not yet specified
 

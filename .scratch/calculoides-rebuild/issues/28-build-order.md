@@ -16,3 +16,5 @@ Decide the order, what each step delivers that can be checked on its own, and wh
 - **First Period:** creating a Group must also create its first Period, because every record needs one.
 - **Shared parts:** every screen uses the shared components, the theme and the app's navigation, so they come early.
 - **History links:** the month selector and the archive notices link to History, but the brief builds the money screens in step 4 and History in step 5.
+
+[Tests and CI](27-tests-ci.md) puts publishing the repo in the first step, after a scan of its history. Decide when the commit hook, the GitHub workflow and each browser journey start, because each journey needs its screens.

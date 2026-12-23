@@ -22,7 +22,7 @@ The Current Period sets the savings ceiling, and both month counts start next mo
 
 **Counting months**
 
-4. **Months remaining:** the count leaves out the Current Period and the target month. The Current Amount is assumed to include this month's saving already, and the money is ready when the target month starts. In December, a goal that needs €1,000 more by June asks for €200 a month from January to May.
+4. **Months remaining:** the count leaves out the Current Period and the target month. The Current Amount is assumed to include this month's saving already, and the money is ready when the target month starts. In December, a goal that needs €1,000 more by June asks for €200 a month from January to May. The monthly total rounds up to the next cent ([Tests and CI](27-tests-ci.md)).
 5. **Target Date and Projected Date** are calendar months, without a day. The Projected Date is the month of the last Contribution needed, counting from next month: May in the example above.
 6. **On Track or delayed:** a goal is On Track if its Projected Date is the target month or earlier. After that, it shows how many months late it is. Income Split aims to finish one month early, so one slightly low month doesn't make a goal late.
 7. **Time zone:** "this month" is the Current Period, so it follows Madrid. Storing the target as a plain month removes the old time zone bug.
