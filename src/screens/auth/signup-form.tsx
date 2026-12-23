@@ -49,8 +49,15 @@ function EmailNotSent({ email, onSent }: { email: string; onSent: () => void }):
   );
 }
 
+/** Whether the second password differs. An empty one is not a mistake yet. */
+function passwordsDiffer(event: { currentTarget: HTMLFormElement }): boolean {
+  const repeated = typed(event, 'confirmPassword');
+  return repeated !== '' && repeated !== typed(event, 'password');
+}
+
 export function SignupForm(): ReactElement {
   const hydrated = useHydrated();
+  const [mismatch, setMismatch] = useState(false);
   const [pending, setPending] = useState(false);
   const [failed, setFailed] = useState(false);
   const [signedUp, setSignedUp] = useState<SignedUp | null>(null);
@@ -69,6 +76,12 @@ export function SignupForm(): ReactElement {
 
   function submit(event: SubmitEvent<HTMLFormElement>): void {
     event.preventDefault();
+    // Checked again here, because the fields may have been filled before the page was interactive.
+    const differ = passwordsDiffer(event);
+    setMismatch(differ);
+    if (differ) {
+      return;
+    }
     void signUp({
       name: typed(event, 'name'),
       email: typed(event, 'email'),
@@ -92,7 +105,14 @@ export function SignupForm(): ReactElement {
 
   return (
     <AuthCard title="Create an Account" subtitle="Start managing your group budget">
-      <form method="post" onSubmit={submit} className="space-y-4">
+      <form
+        method="post"
+        onSubmit={submit}
+        onChange={(event) => {
+          setMismatch(passwordsDiffer(event));
+        }}
+        className="space-y-4"
+      >
         <FormField id="name" label="Name" type="text" placeholder="Your name" autoComplete="name" />
         <FormField
           id="email"
@@ -102,7 +122,9 @@ export function SignupForm(): ReactElement {
           autoComplete="email"
         />
         <PasswordField autoComplete="new-password" minLength={8} maxLength={128} />
+        <PasswordField id="confirmPassword" label="Confirm Password" autoComplete="new-password" />
 
+        <FormError message={mismatch ? 'Passwords do not match' : null} />
         <FormError message={failed ? 'Something went wrong. Please try again.' : null} />
 
         <Button

@@ -1,9 +1,8 @@
 import { useState } from 'react';
-import type { SubmitEvent } from 'react';
 import { requestConfirmation } from '../../server/accounts.functions.ts';
 
-/** What was typed into the named field of a submitted form. */
-export function typed(event: SubmitEvent<HTMLFormElement>, name: string): string {
+/** What was typed into the named field of the form that an event reports on. */
+export function typed(event: { currentTarget: HTMLFormElement }, name: string): string {
   const value = new FormData(event.currentTarget).get(name);
   return typeof value === 'string' ? value : '';
 }

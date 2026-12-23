@@ -9,11 +9,17 @@ export function heading(page: Page, name: string): ReturnType<Page['getByRole']>
   return page.getByRole('heading', { name, exact: true });
 }
 
-export async function fillSignup(page: Page, email: string, secret = password): Promise<void> {
+export async function fillSignup(
+  page: Page,
+  email: string,
+  secret = password,
+  repeated = secret,
+): Promise<void> {
   await page.goto('/signup');
   await page.getByLabel('Name').fill('Ada');
   await page.getByLabel('Email').fill(email);
   await page.getByLabel('Password', { exact: true }).fill(secret);
+  await page.getByLabel('Confirm Password', { exact: true }).fill(repeated);
   await page.getByRole('button', { name: 'Sign Up' }).click();
 }
 

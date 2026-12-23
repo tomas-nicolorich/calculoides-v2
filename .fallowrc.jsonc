@@ -34,7 +34,16 @@
     "css-dead-surface": "off",
     "css-broken-reference": "off",
   },
-  "health": { "maxCyclomatic": 20, "maxCognitive": 15 },
+  "health": {
+    "maxCyclomatic": 20,
+    "maxCognitive": 15,
+    // The only place for complexity exceptions, because Fallow never reports an
+    // unneeded comment. Name the file and the function, and write a `reason`:
+    // Fallow doesn't ask for it, so review does.
+    "thresholdOverrides": [],
+    "failOnStaleThresholdOverride": "stale",
+    "inlineThresholdOverrides": false,
+  },
   // Tests may repeat themselves.
   "duplicates": { "ignore": ["**/*.test.ts", "**/*.test.tsx", "e2e/**", "test/**"] },
   // The spec's module table. A zone allows only what it lists, and the first

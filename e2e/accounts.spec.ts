@@ -86,6 +86,20 @@ test('signup asks for at least 8 characters', async ({ page, app }) => {
   expect(await emailsTo(app.outbox, 'short@example.com')).toHaveLength(0);
 });
 
+test('signup waits until both passwords match', async ({ page, app }) => {
+  await fillSignup(page, 'typo@example.com', password, 'correct horse batery');
+
+  await expect(page.getByRole('alert')).toHaveText('Passwords do not match');
+  await expect(heading(page, 'Create an Account')).toBeVisible();
+  expect(await emailsTo(app.outbox, 'typo@example.com')).toHaveLength(0);
+
+  // Correcting the first field clears the message too.
+  await page.getByLabel('Password', { exact: true }).fill('correct horse batery');
+  await expect(page.getByRole('alert')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Sign Up' }).click();
+  await expect(heading(page, 'Check your email')).toBeVisible();
+});
+
 test('a login with a wrong password or an unconfirmed email says why', async ({ page, app }) => {
   await fillSignup(page, 'later@example.com');
   await expect(heading(page, 'Check your email')).toBeVisible();

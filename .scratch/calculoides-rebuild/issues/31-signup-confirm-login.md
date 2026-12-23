@@ -12,7 +12,7 @@ A visitor signs up, opens the confirmation link from the email, is logged in, an
 
 ## Acceptance criteria
 
-- [x] Signup asks for name, email and password, and then shows "Check your email". New passwords need at least 8 characters.
+- [x] Signup asks for name, email, password and the password again, and then shows "Check your email". (Tomas added the second password on 2026-12-23.) New passwords need at least 8 characters.
 - [x] The confirmation link works on any device, lasts 24 hours and logs the User in.
 - [x] A login with an unconfirmed email is refused, says why and sends a new link.
 - [x] Logins last 30 days and renew with use. Protected screens lead to the login page when nobody is logged in, and `/` leads to Groups or the login page.
