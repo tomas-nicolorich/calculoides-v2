@@ -1,0 +1,188 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "683d3b98-f500-4186-86ac-894c70e32580",
+  "prevIds": [
+    "a92660dd-d8bb-42ee-98c0-e4fc5a45428f"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "attempts"
+      ],
+      "writes": [
+        "s|tbl|public.attempts",
+        "n|tbl|public.attempts",
+        "e|tbl|public.attempts",
+        "n|rel|public.attempts",
+        "n|type|public.attempts",
+        "n|rel|public.attempts_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "attempts",
+        "attempts_key_idx"
+      ],
+      "writes": [
+        "s|idx|public.attempts_key_idx",
+        "n|idx|public.attempts_key_idx",
+        "e|idx|public.attempts_key_idx",
+        "n|rel|public.attempts_key_idx"
+      ],
+      "reads": [
+        "n|tbl|public.attempts",
+        "n|sch|public",
+        "n|col|public.attempts.key"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "attempts",
+        "attempts_expires_at_idx"
+      ],
+      "writes": [
+        "s|idx|public.attempts_expires_at_idx",
+        "n|idx|public.attempts_expires_at_idx",
+        "e|idx|public.attempts_expires_at_idx",
+        "n|rel|public.attempts_expires_at_idx"
+      ],
+      "reads": [
+        "n|tbl|public.attempts",
+        "n|sch|public",
+        "n|col|public.attempts.expires_at"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "attempts",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "attempts",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "attempts",
+        "name": "key",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "attempts",
+        "name": "expires_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "attempts",
+        "name": "attempts_key_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "key",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "attempts",
+        "name": "attempts_expires_at_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "expires_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "attempts",
+        "name": "attempts_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    }
+  ]
+}

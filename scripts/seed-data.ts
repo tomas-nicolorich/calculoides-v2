@@ -1,6 +1,7 @@
 // Made-up data for a developer's own database. It needs the app's settings in
 // the environment, as `bun run db:seed` provides them, and goes through the
 // app's own code wherever the app can already do the thing.
+import { randomUUID } from 'node:crypto';
 import { and, eq } from 'drizzle-orm';
 import { currentMonth } from '../src/calendar/today.ts';
 import { database } from '../src/database/database.ts';
@@ -54,7 +55,9 @@ function refuseUnlessLocal(): void {
 
 /** The ID of a confirmed User, who is signed up unless they already are. */
 async function confirmedUser({ name, email }: { name: string; email: string }): Promise<string> {
-  await signUp({ name, email, password: seedLogin.password });
+  // An address of its own, so that seeding never uses up the developer's signups.
+  const ownAddress = new Headers({ 'x-vercel-forwarded-for': randomUUID() });
+  await signUp({ name, email, password: seedLogin.password }, ownAddress);
   const [user] = await database
     .update(users)
     .set({ emailVerified: true })

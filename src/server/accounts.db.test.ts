@@ -3,9 +3,21 @@ import { join } from 'node:path';
 import { Client } from 'pg';
 import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { emailsTo, linkSentTo } from '../../test/outbox.ts';
+import { visitor } from '../../test/visitor.ts';
 import { readSettings } from '../settings/settings.ts';
-import { currentUser, logIn, logOut, resendConfirmation, signUp } from './accounts.ts';
+import * as accounts from './accounts.ts';
 import { handleAuthRequest } from './auth.ts';
+
+const { currentUser, logOut, resendConfirmation } = accounts;
+
+// Each call comes from an address of its own, so that no limit by address is met here.
+function signUp(input: Parameters<typeof accounts.signUp>[0]): ReturnType<typeof accounts.signUp> {
+  return accounts.signUp(input, visitor());
+}
+
+function logIn(input: Parameters<typeof accounts.logIn>[0]): ReturnType<typeof accounts.logIn> {
+  return accounts.logIn(input, visitor());
+}
 
 const password = 'correct horse battery';
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/u;

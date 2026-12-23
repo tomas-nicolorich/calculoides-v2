@@ -6,9 +6,17 @@ import { Alert } from '../ui/alert.tsx';
 import { Button } from '../ui/button.tsx';
 import { FormError } from '../ui/form.tsx';
 import { AuthCard, AuthFooter, FormField, PasswordField } from './auth-card.tsx';
-import { generalError, retryAction, typed, useResend } from './submission.ts';
+import {
+  generalError,
+  retryAction,
+  tooMany,
+  typed,
+  usePasswordReset,
+  useResend,
+} from './submission.ts';
 
 const messages = {
+  ...tooMany,
   'wrong-credentials': 'Incorrect email or password. Double-check and try again.',
   unconfirmed: "Your email isn't confirmed yet. We've sent you a new link.",
   failed: generalError,
@@ -23,6 +31,7 @@ export function LoginForm(): ReactElement {
   const [pending, setPending] = useState(false);
   const [refusal, setRefusal] = useState<Refusal>(null);
   const { resending, error: resendError, forgetError, resend } = useResend();
+  const { typing, forgetPassword } = usePasswordReset();
 
   async function logIn(email: string, password: string): Promise<void> {
     setPending(true);
@@ -35,6 +44,9 @@ export function LoginForm(): ReactElement {
         // progress while Groups loads.
         await navigate({ to: '/groups' });
         return;
+      }
+      if (outcome in tooMany) {
+        forgetPassword();
       }
       setRefusal(outcome === 'unconfirmed-email-not-sent' ? { notSentTo: email } : outcome);
     } catch {
@@ -61,15 +73,19 @@ export function LoginForm(): ReactElement {
           autoComplete="email"
           autoFocus
         />
-        <PasswordField autoComplete="current-password" />
+        <PasswordField key={typing} autoComplete="current-password" />
 
         <FormError message={typeof refusal === 'string' ? messages[refusal] : null} />
         {notSentTo !== null && (
           <Alert
             action={retryAction(resending, () => {
-              void resend(notSentTo, () => {
-                setRefusal('unconfirmed');
-              });
+              void resend(
+                notSentTo,
+                () => {
+                  setRefusal('unconfirmed');
+                },
+                forgetPassword,
+              );
             })}
           >
             Your email isn&apos;t confirmed yet, and we couldn&apos;t send you a new link.

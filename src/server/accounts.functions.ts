@@ -12,7 +12,7 @@ export const submitSignup = createServerFn({ method: 'POST' })
     email: textField(input, 'email'),
     password: passwordField(input),
   }))
-  .handler(({ data }) => signUp(data));
+  .handler(({ data }) => signUp(data, getRequestHeaders()));
 
 export const submitLogin = createServerFn({ method: 'POST' })
   .validator((input: { email: string; password: string }) => ({

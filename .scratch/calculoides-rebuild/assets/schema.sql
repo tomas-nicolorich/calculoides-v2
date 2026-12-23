@@ -53,6 +53,18 @@ create table verifications (
 );
 create index on verifications (identifier);
 
+-- Attempt limits ----------------------------------------------------------------
+
+-- One row for each login, signup or confirmation email that still counts towards
+-- a limit. Every new attempt first deletes the expired rows.
+create table attempts (
+  id uuid primary key default gen_random_uuid(),
+  key text not null, -- SHA-256 hash of the limit, and the email and network address it is for
+  expires_at timestamptz not null
+);
+create index on attempts (key);
+create index on attempts (expires_at);
+
 -- Groups and people -----------------------------------------------------------
 
 create table groups (

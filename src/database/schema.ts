@@ -110,6 +110,21 @@ export const verifications = pgTable(
   (table) => [index('verifications_identifier_idx').on(table.identifier)],
 );
 
+// One row for each attempt that still counts towards a limit (server/attempts.ts).
+export const attempts = pgTable(
+  'attempts',
+  {
+    id: id(),
+    // A SHA-256 hash of which limit it is, and for which email and network address.
+    key: text().notNull(),
+    expiresAt: instant('expires_at').notNull(),
+  },
+  (table) => [
+    index('attempts_key_idx').on(table.key),
+    index('attempts_expires_at_idx').on(table.expiresAt),
+  ],
+);
+
 export const groups = pgTable(
   'groups',
   {

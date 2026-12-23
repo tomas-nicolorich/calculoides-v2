@@ -6,7 +6,14 @@ import { Alert } from '../ui/alert.tsx';
 import { Button } from '../ui/button.tsx';
 import { FormError } from '../ui/form.tsx';
 import { AuthCard, AuthFooter, FormField, PasswordField } from './auth-card.tsx';
-import { generalError, retryAction, typed, useResend } from './submission.ts';
+import {
+  generalError,
+  retryAction,
+  tooMany,
+  typed,
+  usePasswordReset,
+  useResend,
+} from './submission.ts';
 
 /** The account that was just created, and whether its email left. */
 interface SignedUp {
@@ -61,17 +68,24 @@ export function SignupForm(): ReactElement {
   const hydrated = useHydrated();
   const [mismatch, setMismatch] = useState(false);
   const [pending, setPending] = useState(false);
-  const [failed, setFailed] = useState(false);
+  /** Why the last signup didn't go through. */
+  const [failure, setFailure] = useState<string | null>(null);
   const [signedUp, setSignedUp] = useState<SignedUp | null>(null);
+  const { typing, forgetPassword } = usePasswordReset();
 
   async function signUp(data: { name: string; email: string; password: string }): Promise<void> {
     setPending(true);
-    setFailed(false);
+    setFailure(null);
     try {
       const outcome = await submitSignup({ data });
-      setSignedUp({ email: data.email, sent: outcome === 'check-email' });
+      if (outcome === 'check-email' || outcome === 'email-not-sent') {
+        setSignedUp({ email: data.email, sent: outcome === 'check-email' });
+      } else {
+        forgetPassword();
+        setFailure(tooMany[outcome]);
+      }
     } catch {
-      setFailed(true);
+      setFailure(generalError);
     }
     setPending(false);
   }
@@ -123,11 +137,21 @@ export function SignupForm(): ReactElement {
           placeholder="name@example.com"
           autoComplete="email"
         />
-        <PasswordField autoComplete="new-password" minLength={8} maxLength={128} />
-        <PasswordField id="confirmPassword" label="Confirm Password" autoComplete="new-password" />
+        <PasswordField
+          key={`password-${typing}`}
+          autoComplete="new-password"
+          minLength={8}
+          maxLength={128}
+        />
+        <PasswordField
+          key={`repeated-${typing}`}
+          id="confirmPassword"
+          label="Confirm Password"
+          autoComplete="new-password"
+        />
 
         <FormError message={mismatch ? 'Passwords do not match' : null} />
-        <FormError message={failed ? generalError : null} />
+        <FormError message={failure} />
 
         <Button
           type="submit"
