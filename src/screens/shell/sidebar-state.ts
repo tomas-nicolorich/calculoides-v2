@@ -9,7 +9,9 @@ export const SIDEBAR_SCRIPT = `(function () {
     if (localStorage.getItem("${STORAGE_KEY}") === "true") {
       document.documentElement.setAttribute("data-sidebar", "collapsed");
     }
-  } catch (e) {}
+  } catch (e) {
+    /* The browser blocks storage: the sidebar starts open. */
+  }
 })();`;
 
 export function toggleSidebar(): void {

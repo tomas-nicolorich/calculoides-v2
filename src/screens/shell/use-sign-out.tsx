@@ -1,6 +1,25 @@
 import { useState } from 'react';
+import type { ReactElement } from 'react';
 import { useHydrated, useNavigate } from '@tanstack/react-router';
 import { submitLogout } from '../../server/accounts.functions.ts';
+import { cn } from '../ui/cn.ts';
+import { FormError } from '../ui/form.tsx';
+
+/** Under a menu's Sign Out button. The menu lines it up with its own rows. */
+export function SignOutError({
+  failed,
+  className,
+}: {
+  failed: boolean;
+  className: string;
+}): ReactElement {
+  return (
+    <FormError
+      message={failed ? "Couldn't sign out. Please try again." : null}
+      className={cn('text-left text-xs', className)}
+    />
+  );
+}
 
 export function useSignOut(): { signOut: () => void; disabled: boolean; failed: boolean } {
   const hydrated = useHydrated();

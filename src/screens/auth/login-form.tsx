@@ -4,7 +4,8 @@ import { Link, useHydrated, useNavigate } from '@tanstack/react-router';
 import { submitLogin } from '../../server/accounts.functions.ts';
 import { Alert } from '../ui/alert.tsx';
 import { Button } from '../ui/button.tsx';
-import { AuthCard, AuthFooter, FormError, FormField, PasswordField } from './auth-card.tsx';
+import { FormError } from '../ui/form.tsx';
+import { AuthCard, AuthFooter, FormField, PasswordField } from './auth-card.tsx';
 import { retryAction, typed, useResend } from './submission.ts';
 
 const messages = {
@@ -80,7 +81,7 @@ export function LoginForm(): ReactElement {
           className="w-full h-10 mt-6"
           disabled={!hydrated || pending}
         >
-          {pending ? 'Signing in...' : 'Sign In'}
+          {pending ? 'Signing in…' : 'Sign In'}
         </Button>
 
         <AuthFooter>

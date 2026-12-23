@@ -1,8 +1,9 @@
-// The parts every auth screen shares: the card, a labelled field and the error line.
+// The parts every auth screen shares: the card, its fields and its footer.
 import { useState } from 'react';
 import type { ComponentProps, ReactElement, ReactNode } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
 import { Card } from '../ui/card.tsx';
+import { Field } from '../ui/form.tsx';
 import { IconButton } from '../ui/icon-button.tsx';
 import { Input } from '../ui/input.tsx';
 
@@ -40,10 +41,7 @@ interface FieldProps extends ComponentProps<'input'> {
 export function FormField({ id, label, endAdornment, ...props }: FieldProps): ReactElement {
   const padding = endAdornment === undefined ? '' : ' pr-10';
   return (
-    <div className="space-y-2">
-      <label htmlFor={id} className="block text-sm font-medium text-slate-700 dark:text-slate-300">
-        {label}
-      </label>
+    <Field id={id} label={label}>
       <div className="relative">
         <Input
           id={id}
@@ -54,7 +52,7 @@ export function FormField({ id, label, endAdornment, ...props }: FieldProps): Re
         />
         {endAdornment}
       </div>
-    </div>
+    </Field>
   );
 }
 
@@ -89,17 +87,6 @@ export function PasswordField({
         </IconButton>
       }
     />
-  );
-}
-
-export function FormError({ message }: { message: string | null }): ReactElement | null {
-  if (message === null) {
-    return null;
-  }
-  return (
-    <p role="alert" className="text-sm text-brand-expense text-center">
-      {message}
-    </p>
   );
 }
 

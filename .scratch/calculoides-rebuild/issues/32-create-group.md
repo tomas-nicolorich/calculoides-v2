@@ -45,4 +45,4 @@ A User creates a Group by name, sees it on My Groups and opens it, on desktop an
 **Accounts (39, 40)**
 
 - An expired login leads to `/login` from `screens/query-client.ts` and `routes/_app.tsx`. Returning to the same screen (39) needs both to pass the address on.
-- Sign Out is `shell/use-sign-out.ts`. Profile (40) goes into the sidebar and the More sheet.
+- Sign Out is `shell/use-sign-out.tsx`. Profile (40) goes into the sidebar and the More sheet.

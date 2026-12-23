@@ -4,6 +4,9 @@ import { fetchCurrentUser } from '../../server/accounts.functions.ts';
 
 type User = NonNullable<Awaited<ReturnType<typeof fetchCurrentUser>>>;
 
+/** What the menus show of the User. */
+export type ShownUser = Pick<User, 'name' | 'email'>;
+
 // Only the browser sets it: it is called from an effect, which the server never runs.
 let shown: User | null = null;
 

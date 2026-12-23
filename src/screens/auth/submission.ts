@@ -34,5 +34,5 @@ export function retryAction(
   resending: boolean,
   onClick: () => void,
 ): { label: string; onClick: () => void; disabled: boolean } {
-  return { label: resending ? 'Sending...' : 'Try again', onClick, disabled: resending };
+  return { label: resending ? 'Sending…' : 'Try again', onClick, disabled: resending };
 }

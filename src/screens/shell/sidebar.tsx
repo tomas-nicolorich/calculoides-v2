@@ -8,7 +8,7 @@ import { Logo } from '../ui/logo.tsx';
 import { GroupSwitcher } from './group-switcher.tsx';
 import { toggleSidebar } from './sidebar-state.ts';
 import { useCurrentGroupId } from './use-current-group.ts';
-import { useSignOut } from './use-sign-out.ts';
+import { SignOutError, useSignOut } from './use-sign-out.tsx';
 
 const rowClass =
   'flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition-colors rail:justify-center rail:px-0';
@@ -120,11 +120,7 @@ export function Sidebar(): ReactElement {
           <LogOut size={18} aria-hidden="true" />
           <span className="rail:sr-only">Sign Out</span>
         </button>
-        {failed && (
-          <p role="alert" className="px-2 text-xs text-brand-expense">
-            Couldn&apos;t sign out. Please try again.
-          </p>
-        )}
+        <SignOutError failed={failed} className="px-2" />
       </div>
     </aside>
   );

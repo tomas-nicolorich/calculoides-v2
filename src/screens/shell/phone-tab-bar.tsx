@@ -4,8 +4,9 @@ import { Link } from '@tanstack/react-router';
 import { Ellipsis, LayoutDashboard, LogOut, Users } from 'lucide-react';
 import { ThemeToggle } from '../theme/theme-toggle.tsx';
 import { ResponsiveDialog } from '../ui/responsive-dialog.tsx';
+import type { ShownUser } from './logged-in-user.ts';
 import { useCurrentGroupId } from './use-current-group.ts';
-import { useSignOut } from './use-sign-out.ts';
+import { SignOutError, useSignOut } from './use-sign-out.tsx';
 
 const tabClass = 'flex flex-1 flex-col items-center gap-1 py-2 text-xs font-medium cursor-pointer';
 const activeTab = { className: 'text-brand-balance' };
@@ -13,18 +14,13 @@ const inactiveTab = { className: 'text-slate-500 dark:text-slate-400' };
 const sheetRow =
   'flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-medium text-slate-700 hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-800 cursor-pointer';
 
-interface SheetUser {
-  name: string;
-  email: string;
-}
-
 function MoreSheet({
   user,
   open,
   inGroup,
   onClose,
 }: {
-  user: SheetUser;
+  user: ShownUser;
   open: boolean;
   inGroup: boolean;
   onClose: () => void;
@@ -50,17 +46,13 @@ function MoreSheet({
         <LogOut size={20} aria-hidden="true" />
         Sign Out
       </button>
-      {failed && (
-        <p role="alert" className="px-3 text-xs text-brand-expense">
-          Couldn&apos;t sign out. Please try again.
-        </p>
-      )}
+      <SignOutError failed={failed} className="px-3" />
     </ResponsiveDialog>
   );
 }
 
 /** The phone menu: the tabs of the screens that exist, then More. CSS hides it on desktop. */
-export function PhoneTabBar({ user }: { user: SheetUser }): ReactElement {
+export function PhoneTabBar({ user }: { user: ShownUser }): ReactElement {
   const groupId = useCurrentGroupId();
   const [open, setOpen] = useState(false);
 

@@ -4,7 +4,8 @@ import { Link, useHydrated } from '@tanstack/react-router';
 import { submitSignup } from '../../server/accounts.functions.ts';
 import { Alert } from '../ui/alert.tsx';
 import { Button } from '../ui/button.tsx';
-import { AuthCard, AuthFooter, FormError, FormField, PasswordField } from './auth-card.tsx';
+import { FormError } from '../ui/form.tsx';
+import { AuthCard, AuthFooter, FormField, PasswordField } from './auth-card.tsx';
 import { retryAction, typed, useResend } from './submission.ts';
 
 /** The account that was just created, and whether its email left. */
@@ -133,7 +134,7 @@ export function SignupForm(): ReactElement {
           className="w-full h-10 mt-6"
           disabled={!hydrated || pending}
         >
-          {pending ? 'Creating account...' : 'Sign Up'}
+          {pending ? 'Creating account…' : 'Sign Up'}
         </Button>
 
         <AuthFooter>

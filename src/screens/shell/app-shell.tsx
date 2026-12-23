@@ -1,4 +1,5 @@
 import type { ReactElement, ReactNode } from 'react';
+import type { ShownUser } from './logged-in-user.ts';
 import { PhoneTabBar } from './phone-tab-bar.tsx';
 import { PhoneTopBar } from './phone-top-bar.tsx';
 import { Sidebar } from './sidebar.tsx';
@@ -11,7 +12,7 @@ export function AppShell({
   user,
   children,
 }: {
-  user: { name: string; email: string };
+  user: ShownUser;
   children: ReactNode;
 }): ReactElement {
   return (

@@ -9,12 +9,12 @@ import { createGroup, myGroups, openGroup } from './groups.ts';
 
 const loggedOut = new Headers();
 
-let people = 0;
+let userCount = 0;
 
 /** A new User, logged in. */
-function person(name: string): Promise<Headers> {
-  people += 1;
-  return signedIn(name, `person-${people}@example.com`);
+function newUser(name: string): Promise<Headers> {
+  userCount += 1;
+  return signedIn(name, `user-${userCount}@example.com`);
 }
 
 async function userIdOf(headers: Headers): Promise<string> {
@@ -102,7 +102,7 @@ describe('creating a Group', () => {
   it("creates the Period for Madrid's month, which can be ahead of UTC's", async () => {
     // Before logging in, so that the login has not expired by then.
     vi.useFakeTimers({ toFake: ['Date'], now: new Date('2027-02-28T23:30:00Z') });
-    const ada = await person('Ada');
+    const ada = await newUser('Ada');
 
     const id = await created(ada, 'Night owls');
 
@@ -113,7 +113,7 @@ describe('creating a Group', () => {
   });
 
   it('refuses a name that is empty once trimmed, and an ID that is no UUID', async () => {
-    const ada = await person('Ada');
+    const ada = await newUser('Ada');
 
     await expect(createGroup(ada, { id: randomUUID(), name: '   ' })).rejects.toThrow(/name/u);
     await expect(createGroup(ada, { id: 'nonsense', name: 'Flat' })).rejects.toThrow(/UUID/u);
@@ -122,7 +122,7 @@ describe('creating a Group', () => {
   });
 
   it('saves nothing when a step halfway through fails, and works when tried again', async () => {
-    const ada = await person('Ada');
+    const ada = await newUser('Ada');
     const id = randomUUID();
     // The last insert of the creation fails.
     await database.execute(
@@ -149,7 +149,7 @@ describe('creating a Group', () => {
 
 describe('creating again with the same ID', () => {
   it('keeps one Group, under the name sent last', async () => {
-    const ada = await person('Ada');
+    const ada = await newUser('Ada');
     const id = await created(ada, 'Flat');
 
     await expect(createGroup(ada, { id, name: 'Flat' })).resolves.toBe('created');
@@ -163,7 +163,7 @@ describe('creating again with the same ID', () => {
   });
 
   it('keeps one Group when both requests arrive at once', async () => {
-    const ada = await person('Ada');
+    const ada = await newUser('Ada');
     const id = randomUUID();
 
     await expect(
@@ -178,8 +178,8 @@ describe('creating again with the same ID', () => {
   });
 
   it("refuses another User's ID and shows them nothing of that Group", async () => {
-    const ada = await person('Ada');
-    const eve = await person('Eve');
+    const ada = await newUser('Ada');
+    const eve = await newUser('Eve');
     const id = await created(ada, 'Private');
 
     await expect(createGroup(eve, { id, name: 'Mine now' })).resolves.toBe('refused');
@@ -193,15 +193,15 @@ describe('creating again with the same ID', () => {
 
 describe('reading a Group', () => {
   it('gives a Member its name', async () => {
-    const ada = await person('Ada');
+    const ada = await newUser('Ada');
     const id = await created(ada, 'Flat');
 
     await expect(openGroup(ada, id)).resolves.toStrictEqual({ id, name: 'Flat' });
   });
 
   it('gives an outsider nothing, like a Group that does not exist', async () => {
-    const ada = await person('Ada');
-    const eve = await person('Eve');
+    const ada = await newUser('Ada');
+    const eve = await newUser('Eve');
     const id = await created(ada, 'Flat');
 
     await expect(openGroup(eve, id)).resolves.toBeNull();
@@ -211,7 +211,7 @@ describe('reading a Group', () => {
   });
 
   it('is refused to someone who is not logged in', async () => {
-    const ada = await person('Ada');
+    const ada = await newUser('Ada');
     const id = await created(ada, 'Flat');
 
     await expect(openGroup(loggedOut, id)).rejects.toThrow('Not logged in.');
@@ -222,7 +222,7 @@ describe('reading a Group', () => {
   });
 
   it('ignores Former Members in the member count and the total income', async () => {
-    const ada = await person('Ada');
+    const ada = await newUser('Ada');
     const id = await created(ada, 'Flat');
     await addMember(id, { name: 'Sam', incomeCents: 210_050 });
     await addMember(id, { name: 'Gone', incomeCents: 999_900, leftAt: new Date() });
@@ -234,8 +234,8 @@ describe('reading a Group', () => {
   });
 
   it('shows a Member who is not the Owner their role', async () => {
-    const ada = await person('Ada');
-    const sam = await person('Sam');
+    const ada = await newUser('Ada');
+    const sam = await newUser('Sam');
     const id = await created(ada, 'Flat');
     await database.insert(members).values({ groupId: id, userId: await userIdOf(sam) });
 
@@ -243,7 +243,7 @@ describe('reading a Group', () => {
   });
 
   it('gives a Former Member nothing', async () => {
-    const ada = await person('Ada');
+    const ada = await newUser('Ada');
     const id = await created(ada, 'Flat');
     await database.update(members).set({ isOwner: false, leftAt: new Date() });
 

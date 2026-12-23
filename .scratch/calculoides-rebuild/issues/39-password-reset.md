@@ -24,3 +24,5 @@ A User who forgot their password gets back in from any device, and signing up tw
 ## Comments
 
 - From step 1: Better Auth only logs a failed send, so ticket 31 sends the confirmation email from the server function and waits for the result. Send the "account exists" email the same way and show the same message when it fails. Otherwise, while email is down, only a new address gets an error, and that reveals which emails have accounts.
+- From step 1: the page for links that don't work must also cover a reopened, already used link. Better Auth sends a confirmed User who reopens one on without `?error=`, so someone not logged in reaches `/login` with no explanation.
+- From step 1: "Try again" (`requestConfirmation`) can reveal an unconfirmed account while email is down. Only such an account gets an email, so only it can get "couldn't send", and a slow send gives it away too.
