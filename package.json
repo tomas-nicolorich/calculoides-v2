@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "prepare": "git config core.hooksPath .githooks || true",
+    "prepare": "test ! -e .git || git config core.hooksPath .githooks",
     "dev": "bun run db:up && bun run db:migrate && node --env-file=local.env --env-file=local-app.env node_modules/vite/bin/vite.js dev --port 3000 --strictPort",
     "email:preview": "email dev --dir src/email/templates --port 3001",
     "db:up": "node scripts/postgres-up.ts",
