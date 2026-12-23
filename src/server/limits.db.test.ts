@@ -94,10 +94,12 @@ describe('wrong passwords for one email from one network address', () => {
 
   it('are still 10 when they all arrive at once', async () => {
     const attacker = visitor();
+    // Off a multiple of the pool's 5 connections, so that a race can't land on 10 by luck.
+    await inTurn(3, () => wrongLogin('hammered@example.com', attacker));
 
     const answers = await atOnce(30, () => wrongLogin('hammered@example.com', attacker));
 
-    expect(tally(answers)).toStrictEqual({ 'wrong-credentials': 10, 'too-many-for-minutes': 20 });
+    expect(tally(answers)).toStrictEqual({ 'wrong-credentials': 7, 'too-many-for-minutes': 23 });
   });
 });
 
@@ -169,12 +171,13 @@ describe('what is stored', () => {
 describe('wrong passwords from one network address, all emails together', () => {
   it('are refused after 50, also when they arrive at once', async () => {
     const attacker = visitor();
+    await inTurn(3, () => wrongLogin('first-try@example.com', attacker));
 
     const answers = await atOnce(70, (index) =>
       wrongLogin(`sprayed-${index % 14}@example.com`, attacker),
     );
 
-    expect(tally(answers)).toStrictEqual({ 'wrong-credentials': 50, 'too-many-for-minutes': 20 });
+    expect(tally(answers)).toStrictEqual({ 'wrong-credentials': 47, 'too-many-for-minutes': 23 });
     await expect(wrongLogin('one-more@example.com', attacker)).resolves.toBe(
       'too-many-for-minutes',
     );
@@ -207,10 +210,11 @@ describe('signups from one network address', () => {
 
   it('are still 10 when they all arrive at once', async () => {
     const crowd = visitor();
+    await inTurn(3, () => signUpAs('early-bird@example.com', crowd));
 
     const answers = await atOnce(25, (index) => signUpAs(`rush-${index}@example.com`, crowd));
 
-    expect(tally(answers)).toStrictEqual({ 'check-email': 10, 'too-many-for-an-hour': 15 });
+    expect(tally(answers)).toStrictEqual({ 'check-email': 7, 'too-many-for-an-hour': 18 });
   });
 
   it('are answered the same whether or not the email has an account', async () => {

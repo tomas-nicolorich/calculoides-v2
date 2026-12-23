@@ -61,6 +61,9 @@ export async function countAttempt(...counts: Count[]): Promise<Attempt | Refusa
     .toSorted((a, b) => a.key.localeCompare(b.key));
 
   return database.transaction(async (transaction) => {
+    // Every count is looked at even after a full one, so that the hash order of
+    // an email can't make its refusal quicker than another's.
+    let refusal: Refusal | null = null;
     for (const {
       key,
       limit: { most, seconds },
@@ -74,8 +77,11 @@ export async function countAttempt(...counts: Count[]): Promise<Attempt | Refusa
         and(eq(attempts.key, key), gt(attempts.expiresAt, currentInstant())),
       );
       if (used >= most) {
-        return seconds >= HOUR ? 'too-many-for-an-hour' : 'too-many-for-minutes';
+        refusal = seconds >= HOUR ? 'too-many-for-an-hour' : 'too-many-for-minutes';
       }
+    }
+    if (refusal !== null) {
+      return refusal;
     }
     const added = await transaction
       .insert(attempts)
