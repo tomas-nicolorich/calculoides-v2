@@ -20,3 +20,10 @@ The Owner invites someone by email and keeps track of every Invitation on the Me
 - [ ] If the email fails, the Invitation stays, marked "Not sent", and the Owner can resend it.
 - [ ] The database stores only a hash of the link's token.
 - [ ] Other Members don't see Invitations, and the permissions test covers this. A new Owner can manage the ones already sent.
+
+## Comments
+
+- From ticket 68, limiting the emails of this ticket (`countAttempt` in `src/server/attempts.ts`):
+  - Anyone can create a Group and invite any address, so limit both the User who sends and the address that receives, across all Groups. Sending and resending count alike, and failed sends stay counted.
+  - Count before saving or changing the Invitation, so that a refusal leaves the list as it was. Tomas hasn't agreed any numbers.
+  - The message is `tooMany` in `src/screens/auth/submission.ts`. Move it somewhere shared when this screen needs it.
