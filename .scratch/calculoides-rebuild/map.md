@@ -15,7 +15,7 @@ One spec for the whole Calculoides rebuild, including moving the users and data 
 - **Skills:** `grilling` and `domain-modeling` for grilling tickets, `prototype` for prototype tickets, `research` for research tickets.
 - **Glossary:** use the terms in [`GLOSSARY.md`](../../GLOSSARY.md), and update it when a ticket settles or changes a term.
 - **Users:** only Tomas's household uses the app, so planned downtime is fine.
-- **Features:** the seven items in the brief, plus everything usable today, plus printing the Monthly Plan and Monthly Report, which Tomas added in [Archive, undo and history rules](issues/10-archive-rules.md). Report any feature that would be dropped before dropping it.
+- **Features:** the seven items in the brief, plus everything usable today, plus printing the Monthly Plan and Monthly Report, which Tomas added in [Archive, undo and history rules](issues/10-archive-rules.md), plus a dashboard section for [Who pays whom](issues/23-who-pays-whom.md). Report any feature that would be dropped before dropping it.
 - **Design:** keep the current look and layout. Design only the screens that don't exist today.
 - **Research** stays on local `research/<name>` branches, because the repo has no remote.
 
@@ -38,10 +38,11 @@ One spec for the whole Calculoides rebuild, including moving the users and data 
 - [Archive and history screens](issues/15-archive-history-screens.md): a History page lists every month, and each month's page has the archive, undo and print buttons; phone tabs become Dashboard, Records, Savings, History and More; the printed documents are plain tables.
 - [Mobile account menu](issues/16-mobile-account-menu.md): outside a Group, phones show two tabs, Groups and More; More opens the same sheet as inside a Group, with Profile, dark mode and Sign Out.
 - [Lost features to bring back](issues/19-lost-features.md): choosing a Member Subset, Reload and Retry, and error messages come back; a "See expenses" link replaces the list inside a category; switching Group keeps the section; join date and income stay out of the member list.
+- [Category restrictions and transfers](issues/11-category-restrictions-transfers.md): a category saved with all Members selected also takes in later joiners, and a Member Subset never grows; anyone can pay an Expense in any category; a Transfer is recorded by its giver, its receiver or the Owner, and can't exceed the giver's quota.
 
 ## Not yet specified
 
-- **Permissions as a whole:** one list of what an Owner and a Member may do, once the individual rules exist. The old code lets any Member make Transfers for others and change others' Contributions, against the glossary.
+- **Permissions as a whole:** one list of what an Owner and a Member may do, once the individual rules exist. The old code lets any Member change others' Contributions, against the glossary.
 - **Error and loading behaviour:** a shared rule for failed saves, empty states and cached data in TanStack Start.
 - **Tests and CI:** which old tests carry over, what runs end to end, and where CI runs while the repo has no remote.
 - **Old feature specs:** which of the 13 files in `openspec/specs/` still hold and feed the final spec. The feature inventory lists the mismatches; the rule tickets may change more of them.

@@ -78,7 +78,7 @@ A **Budget Category** the **Owner** has deleted that stays in use until the **Cu
 _Avoid_: Deleted category, archived category
 
 **Member Subset**:
-The **Members** who alone are responsible for a **Budget Category**, when it doesn't apply to the whole **Group**.
+The **Members** who alone are responsible for a **Budget Category**, when it doesn't apply to the whole **Group**. People who join the Group later are not added to it.
 _Avoid_: Group, restricted list
 
 **Budget Quota**:
@@ -90,7 +90,7 @@ A record of actual spending in a **Budget Category**, paid by one **Member** on 
 _Avoid_: Payment, transaction, bill
 
 **Transfer**:
-A one-time move of **Budget Quota** between two **Members** within one **Budget Category** and one **Period**, matching money that has already changed hands.
+A one-time move of **Budget Quota** between two **Members** within one **Budget Category** and one **Period**, matching money that has already changed hands. The giver's quota goes down and the receiver's goes up.
 _Avoid_: Adjustment, quota move
 
 **Record**:
