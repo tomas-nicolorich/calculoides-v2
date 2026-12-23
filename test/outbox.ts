@@ -1,9 +1,21 @@
 import { readdir, readFile, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 
+/** The names in the folder. The sender makes it with the first email, so none until then. */
+async function savedIn(outbox: string): Promise<string[]> {
+  try {
+    return await readdir(outbox);
+  } catch (error) {
+    if (error instanceof Error && 'code' in error && error.code === 'ENOENT') {
+      return [];
+    }
+    throw error;
+  }
+}
+
 /** The files the local email sender saved for one address, oldest first. */
 export async function emailsTo(outbox: string, address: string): Promise<string[]> {
-  const names = await readdir(outbox).catch(() => []);
+  const names = await savedIn(outbox);
   const files = await Promise.all(
     names
       .filter((name) => name.startsWith(`${address}-`))

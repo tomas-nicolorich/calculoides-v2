@@ -1,4 +1,5 @@
 import { APIError } from 'better-auth';
+import { EmailNotSentError } from '../email/send.tsx';
 import { auth } from './auth.ts';
 
 /** Where the confirmation link lands, logged in. */
@@ -19,15 +20,19 @@ interface CurrentUser {
 
 /**
  * Sends a new confirmation link, and nothing at all to an email without an
- * account or with a confirmed one. The sender logs a failure.
+ * account or with a confirmed one. The sender logs a failed send, the one
+ * failure that is an outcome here.
  */
 export async function resendConfirmation(email: string): Promise<EmailOutcome> {
   try {
     // Without headers there is no session, and Better Auth then waits for the sender.
     await auth.api.sendVerificationEmail({ body: { email, callbackURL: afterConfirming } });
     return 'check-email';
-  } catch {
-    return 'email-not-sent';
+  } catch (error) {
+    if (error instanceof EmailNotSentError) {
+      return 'email-not-sent';
+    }
+    throw error;
   }
 }
 

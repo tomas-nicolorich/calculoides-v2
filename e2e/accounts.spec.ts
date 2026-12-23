@@ -86,6 +86,19 @@ test('signup asks for at least 8 characters', async ({ page, app }) => {
   expect(await emailsTo(app.outbox, 'short@example.com')).toHaveLength(0);
 });
 
+test('a password may be any 8 characters, spaces too', async ({ page, app }) => {
+  const spaces = ' '.repeat(8);
+  await fillSignup(page, 'spaces@example.com', spaces);
+  await expect(heading(page, 'Check your email')).toBeVisible();
+  await page.goto(await linkSentTo(app.outbox, 'spaces@example.com'));
+  await page.getByRole('button', { name: 'Sign Out' }).click();
+  await expect(heading(page, 'Sign In')).toBeVisible();
+
+  await logIn(page, 'spaces@example.com', spaces);
+
+  await expect(heading(page, 'My Groups')).toBeVisible();
+});
+
 test('signup waits until both passwords match', async ({ page, app }) => {
   await fillSignup(page, 'typo@example.com', password, 'correct horse batery');
 

@@ -12,7 +12,8 @@ async function leaveIfLoggedOut(): Promise<void> {
       window.location.assign('/login');
     }
   } catch {
-    // Offline: the screen keeps its message and its Retry.
+    // Without a connection, or with the server failing, nothing says the login
+    // ended. So the screen stays, with its message and its Retry.
   }
 }
 

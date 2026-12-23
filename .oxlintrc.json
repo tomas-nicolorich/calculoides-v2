@@ -67,10 +67,17 @@
         ]
       }
     ],
+    // The last three round money. Fallow bans them too, but misses `(a / b).toFixed()`.
     "eslint/no-restricted-properties": [
       "error",
       { "object": "process", "property": "env" },
-      { "object": "Bun", "property": "env" }
+      { "object": "Bun", "property": "env" },
+      { "property": "toFixed", "message": "Only src/money/money.ts rounds money. Ask it." },
+      { "property": "toPrecision", "message": "Only src/money/money.ts rounds money. Ask it." },
+      {
+        "property": "toLocaleString",
+        "message": "Ask src/money/money.ts for money. Format a date with toLocaleDateString."
+      }
     ],
     // The first three terms are the defaults. Complexity exceptions go in .fallowrc.jsonc,
     // and a comment that names no check (`--`) would allow complexity too.
@@ -120,9 +127,17 @@
       "rules": { "import/no-default-export": "off" }
     },
     {
-      // The one module that may read the environment.
+      // The one module that may read the environment. The money bans stay.
       "files": ["src/settings/settings.ts"],
-      "rules": { "node/no-process-env": "off", "eslint/no-restricted-properties": "off" }
+      "rules": {
+        "node/no-process-env": "off",
+        "eslint/no-restricted-properties": [
+          "error",
+          { "property": "toFixed" },
+          { "property": "toPrecision" },
+          { "property": "toLocaleString" }
+        ]
+      }
     }
   ]
 }

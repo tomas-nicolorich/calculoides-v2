@@ -4,13 +4,14 @@ import { Link, useHydrated, useNavigate } from '@tanstack/react-router';
 import { submitLogin } from '../../server/accounts.functions.ts';
 import { Alert } from '../ui/alert.tsx';
 import { Button } from '../ui/button.tsx';
-import { AuthCard, AuthFooter, FormError, FormField, PasswordField } from './auth-card.tsx';
-import { retryAction, typed, useResend } from './submission.ts';
+import { FormError } from '../ui/form.tsx';
+import { AuthCard, AuthFooter, FormField, PasswordField } from './auth-card.tsx';
+import { generalError, retryAction, typed, useResend } from './submission.ts';
 
 const messages = {
   'wrong-credentials': 'Incorrect email or password. Double-check and try again.',
   unconfirmed: "Your email isn't confirmed yet. We've sent you a new link.",
-  failed: 'Something went wrong. Please try again.',
+  failed: generalError,
 };
 
 /** Why the last login was refused. */
@@ -21,11 +22,12 @@ export function LoginForm(): ReactElement {
   const navigate = useNavigate();
   const [pending, setPending] = useState(false);
   const [refusal, setRefusal] = useState<Refusal>(null);
-  const { resending, resend } = useResend();
+  const { resending, error: resendError, forgetError, resend } = useResend();
 
   async function logIn(email: string, password: string): Promise<void> {
     setPending(true);
     setRefusal(null);
+    forgetError();
     try {
       const outcome = await submitLogin({ data: { email, password } });
       if (outcome === 'logged-in') {
@@ -73,6 +75,7 @@ export function LoginForm(): ReactElement {
             Your email isn&apos;t confirmed yet, and we couldn&apos;t send you a new link.
           </Alert>
         )}
+        <FormError message={resendError} />
 
         <Button
           type="submit"
@@ -80,7 +83,7 @@ export function LoginForm(): ReactElement {
           className="w-full h-10 mt-6"
           disabled={!hydrated || pending}
         >
-          {pending ? 'Signing in...' : 'Sign In'}
+          {pending ? 'Signing in…' : 'Sign In'}
         </Button>
 
         <AuthFooter>

@@ -2,7 +2,7 @@ import type { ReactElement } from 'react';
 import { Menu } from '@base-ui/react/menu';
 import { useQuery } from '@tanstack/react-query';
 import { Link, useParams } from '@tanstack/react-router';
-import { ChevronsUpDown } from 'lucide-react';
+import { ChevronsUpDown, RefreshCw } from 'lucide-react';
 import { myGroupsQuery } from '../groups/queries.ts';
 import { Skeleton } from '../ui/skeleton.tsx';
 
@@ -10,12 +10,38 @@ const itemClass =
   'flex items-center rounded-xl p-3 text-sm font-medium outline-none transition-colors hover:bg-slate-50 data-highlighted:bg-slate-50 dark:hover:bg-slate-800 dark:data-highlighted:bg-slate-800';
 const groupColour = 'text-slate-700 dark:text-slate-200';
 
+/**
+ * Stands in for the switcher when the Groups didn't load. A polite `<output>`,
+ * because a screen that lists Groups already raises the alarm.
+ */
+function SwitcherError({ onRetry }: { onRetry: () => void }): ReactElement {
+  return (
+    <output className="flex items-center gap-2 px-3 py-2 text-xs text-brand-expense rail:justify-center rail:px-0">
+      <span className="min-w-0 flex-1 rail:sr-only">Couldn&apos;t load your Groups.</span>
+      <button
+        type="button"
+        onClick={onRetry}
+        className="shrink-0 font-semibold text-brand-balance hover:underline focus-visible:ring-2 focus-visible:ring-brand-balance cursor-pointer"
+      >
+        {/* The collapsed sidebar has room for an icon only. */}
+        <RefreshCw size={18} aria-hidden="true" className="hidden rail:block" />
+        <span className="rail:sr-only">Retry</span>
+      </button>
+    </output>
+  );
+}
+
 /** Lists the User's Groups. Choosing one keeps the section on screen. */
 export function GroupSwitcher(): ReactElement {
-  const { data: groups } = useQuery(myGroupsQuery);
+  const { data: groups, isError, refetch } = useQuery(myGroupsQuery);
   const { groupId } = useParams({ strict: false });
   const active = groups?.find((group) => group.id === groupId);
   const noneLabel = groups?.length === 0 ? 'No groups yet' : 'Select a group';
+
+  // Older Groups stay listed after a failed reload.
+  if (groups === undefined && isError) {
+    return <SwitcherError onRetry={() => void refetch()} />;
+  }
 
   return (
     <Menu.Root>

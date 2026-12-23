@@ -5,9 +5,9 @@
     {
       "id": "one-clock",
       "kind": "banned-call",
-      "callees": ["Date", "Date.now", "Temporal.Now.*"],
+      "callees": ["Date", "Date.now", "Temporal.Now.*", "Intl.DateTimeFormat"],
       "exclude": ["src/calendar/today.ts", "**/*.test.ts", "**/*.test.tsx"],
-      "message": "Only src/calendar/today.ts reads today's date. Ask it.",
+      "message": "Only src/calendar/today.ts reads today's date. Ask it. A formatter's format() reads it too, so format a date you have with toLocaleDateString.",
       "severity": "error"
     },
     {

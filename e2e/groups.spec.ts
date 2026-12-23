@@ -147,7 +147,8 @@ test('a failed load offers Retry, and older data stays on screen', async ({ page
   await expect(page.getByText('You are not part of any groups yet.')).toBeHidden();
 
   await page.unroute(serverFunctions);
-  await page.getByRole('button', { name: 'Retry' }).click();
+  // The page's Retry: the Group switcher has one of its own.
+  await page.getByRole('main').getByRole('button', { name: 'Retry' }).click();
   await expect(card(page, 'Kept')).toBeVisible();
   await expect(page.getByRole('alert')).toBeHidden();
 
@@ -161,6 +162,21 @@ test('a failed load offers Retry, and older data stays on screen', async ({ page
   await page.unroute(serverFunctions);
   await page.getByRole('button', { name: 'Retry' }).click();
   await expect(page.getByRole('alert')).toBeHidden();
+});
+
+test('the Group switcher offers Retry when its first load fails', async ({ page, app }) => {
+  await signUpAndConfirm(page, app.outbox, 'switchless@example.com');
+  await createGroup(page, 'Lost');
+  await page.route(serverFunctions, (route) => route.abort());
+  await page.reload();
+  const sidebar = page.locator('aside');
+  await expect(sidebar).toContainText("Couldn't load your Groups.");
+
+  await page.unroute(serverFunctions);
+  await sidebar.getByRole('button', { name: 'Retry' }).click();
+
+  await expect(sidebar).not.toContainText("Couldn't load your Groups.");
+  await expect(page.getByRole('button', { name: 'Switch group' })).toHaveText('Select a group');
 });
 
 test('moving between screens without a connection still offers Retry', async ({ page, app }) => {
@@ -272,7 +288,9 @@ test("nobody but its Members can read a Group, on screen or from the server's fu
     // oxlint-disable-next-line eslint/no-await-in-loop -- two requests, one after another
     const anonymous = await replay(stranger.request, request);
     expect(anonymous).not.toContain('Secret hideout');
-    expect(anonymous).toContain('Not logged in.');
+    // A failure like any other to the browser: the reason stays in the server's log.
+    expect(anonymous).toContain('Something went wrong on the server.');
+    expect(app.errors()).toContain('Not logged in.');
   }
 
   for (const address of [String(groupPath), `/dashboard/${randomUUID()}`, '/dashboard/nonsense']) {

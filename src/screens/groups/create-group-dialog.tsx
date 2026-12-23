@@ -3,6 +3,7 @@ import type { ReactElement, SubmitEvent } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { submitNewGroup } from '../../server/groups.functions.ts';
 import { Button } from '../ui/button.tsx';
+import { Field, FormError } from '../ui/form.tsx';
 import { Input } from '../ui/input.tsx';
 import { ResponsiveDialog } from '../ui/responsive-dialog.tsx';
 import { groupsKey } from './queries.ts';
@@ -59,13 +60,7 @@ export function CreateGroupDialog({
       hideCloseButton
     >
       <form onSubmit={submit} className="space-y-4">
-        <div className="space-y-2">
-          <label
-            htmlFor="group-name"
-            className="block text-sm font-medium text-slate-700 dark:text-slate-300"
-          >
-            Group Name
-          </label>
+        <Field id="group-name" label="Group Name">
           <Input
             id="group-name"
             value={name}
@@ -78,13 +73,9 @@ export function CreateGroupDialog({
             autoComplete="off"
             readOnly={save.isPending}
           />
-        </div>
+        </Field>
 
-        {failure !== null && (
-          <p role="alert" className="text-sm text-brand-expense">
-            {failure}
-          </p>
-        )}
+        <FormError message={failure} className="text-left" />
 
         <div className="flex gap-3">
           <Button variant="outline" className="flex-1" disabled={save.isPending} onClick={onClose}>

@@ -9,18 +9,32 @@ const IMAGE = 'docker.io/library/postgres:19';
 
 const localFile = parseEnv(readFileSync(new URL('../local.env', import.meta.url), 'utf8'));
 
-export const localDatabaseUrl = String(localFile.DATABASE_URL);
+function readLocalDatabaseUrl(): string {
+  const url = localFile.DATABASE_URL;
+  if (url === undefined || url === '') {
+    throw new Error('local.env has no DATABASE_URL.');
+  }
+  return url;
+}
 
-function docker(...args: string[]): boolean {
-  return spawnSync('docker', args, { stdio: 'ignore' }).status === 0;
+export const localDatabaseUrl = readLocalDatabaseUrl();
+
+/** Runs Docker. Returns why it failed, or nothing if it worked. */
+function docker(...args: string[]): string | null {
+  const { status, stderr, error } = spawnSync('docker', args, {
+    encoding: 'utf8',
+    stdio: ['ignore', 'ignore', 'pipe'],
+  });
+  // `error` is set when Docker could not be run at all.
+  return status === 0 ? null : (error?.message ?? stderr.trim());
 }
 
 function startContainer(): void {
-  if (docker('start', CONTAINER)) {
+  if (docker('start', CONTAINER) === null) {
     return;
   }
   const { port, pathname } = new URL(localDatabaseUrl);
-  const created = docker(
+  const notCreated = docker(
     'run',
     '--detach',
     `--name=${CONTAINER}`,
@@ -29,31 +43,39 @@ function startContainer(): void {
     `--env=POSTGRES_DB=${pathname.slice(1)}`,
     IMAGE,
   );
+  if (notCreated === null) {
+    return;
+  }
   // Another worktree may have created it in the meantime.
-  if (!created && !docker('start', CONTAINER)) {
-    throw new Error(`Could not start the container ${CONTAINER}. Try: docker start ${CONTAINER}`);
+  const notStarted = docker('start', CONTAINER);
+  if (notStarted !== null) {
+    throw new Error(`Could not start the container ${CONTAINER}.\n${notCreated}\n${notStarted}`);
   }
 }
 
-async function accepts(url: string): Promise<boolean> {
+/** Why Postgres can't be reached, or nothing if it can. */
+async function connectionFailure(url: string): Promise<Error | null> {
   const client = new Client({ connectionString: url });
   try {
     await client.connect();
     await client.end();
-    return true;
-  } catch {
-    return false;
+    return null;
+  } catch (error) {
+    return error instanceof Error ? error : new Error(String(error));
   }
 }
 
 /** Starts the shared local Postgres container, if needed, and waits until it answers. */
 export async function ensurePostgres(attempts = 100): Promise<void> {
   startContainer();
-  if (await accepts(localDatabaseUrl)) {
+  const failure = await connectionFailure(localDatabaseUrl);
+  if (failure === null) {
     return;
   }
   if (attempts === 0) {
-    throw new Error(`Postgres in ${CONTAINER} did not answer.`);
+    throw new Error(`Postgres in ${CONTAINER} did not answer: ${failure.message}`, {
+      cause: failure,
+    });
   }
   await sleep(300);
   await ensurePostgres(attempts - 1);

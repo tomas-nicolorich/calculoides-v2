@@ -2,7 +2,7 @@ import { createServerFn, createServerOnlyFn } from '@tanstack/react-start';
 import { getRequestHeaders } from '@tanstack/react-start/server';
 import { currentUser, logIn, logOut, resendConfirmation, signUp } from './accounts.ts';
 import { handleAuthRequest } from './auth.ts';
-import { textField } from './input.ts';
+import { passwordField, textField } from './input.ts';
 
 // Each validator copies only the fields it names, so a browser can't add others.
 
@@ -10,14 +10,14 @@ export const submitSignup = createServerFn({ method: 'POST' })
   .validator((input: { name: string; email: string; password: string }) => ({
     name: textField(input, 'name'),
     email: textField(input, 'email'),
-    password: textField(input, 'password'),
+    password: passwordField(input),
   }))
   .handler(({ data }) => signUp(data));
 
 export const submitLogin = createServerFn({ method: 'POST' })
   .validator((input: { email: string; password: string }) => ({
     email: textField(input, 'email'),
-    password: textField(input, 'password'),
+    password: passwordField(input),
   }))
   .handler(({ data }) => logIn(data, getRequestHeaders()));
 

@@ -4,8 +4,9 @@ import { Link, useHydrated } from '@tanstack/react-router';
 import { submitSignup } from '../../server/accounts.functions.ts';
 import { Alert } from '../ui/alert.tsx';
 import { Button } from '../ui/button.tsx';
-import { AuthCard, AuthFooter, FormError, FormField, PasswordField } from './auth-card.tsx';
-import { retryAction, typed, useResend } from './submission.ts';
+import { FormError } from '../ui/form.tsx';
+import { AuthCard, AuthFooter, FormField, PasswordField } from './auth-card.tsx';
+import { generalError, retryAction, typed, useResend } from './submission.ts';
 
 /** The account that was just created, and whether its email left. */
 interface SignedUp {
@@ -33,7 +34,7 @@ function CheckYourEmail({ email }: { email: string }): ReactElement {
 }
 
 function EmailNotSent({ email, onSent }: { email: string; onSent: () => void }): ReactElement {
-  const { resending, resend } = useResend();
+  const { resending, error, resend } = useResend();
   return (
     <AuthCard
       title="We couldn't send the email"
@@ -43,6 +44,7 @@ function EmailNotSent({ email, onSent }: { email: string; onSent: () => void }):
         <Alert action={retryAction(resending, () => void resend(email, onSent))}>
           The confirmation email couldn&apos;t be sent.
         </Alert>
+        <FormError message={error} />
         <BackToLogin />
       </div>
     </AuthCard>
@@ -125,7 +127,7 @@ export function SignupForm(): ReactElement {
         <PasswordField id="confirmPassword" label="Confirm Password" autoComplete="new-password" />
 
         <FormError message={mismatch ? 'Passwords do not match' : null} />
-        <FormError message={failed ? 'Something went wrong. Please try again.' : null} />
+        <FormError message={failed ? generalError : null} />
 
         <Button
           type="submit"
@@ -133,7 +135,7 @@ export function SignupForm(): ReactElement {
           className="w-full h-10 mt-6"
           disabled={!hydrated || pending}
         >
-          {pending ? 'Creating account...' : 'Sign Up'}
+          {pending ? 'Creating account…' : 'Sign Up'}
         </Button>
 
         <AuthFooter>

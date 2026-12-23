@@ -4,6 +4,7 @@ import { tanstackStartCookies } from 'better-auth/tanstack-start';
 import { authTables, database } from '../database/database.ts';
 import { sendConfirmationEmail } from '../email/send.tsx';
 import { readSettings } from '../settings/settings.ts';
+import { logFailure } from './errors.ts';
 
 const HOUR = 60 * 60;
 const DAY = 24 * HOUR;
@@ -20,6 +21,13 @@ export const auth = betterAuth({
     transaction: true,
   }),
   advanced: { database: { generateId: 'uuid' } },
+  // Better Auth logs the errors it meets, values and all. Its other details are dropped.
+  logger: {
+    log: (level, message, ...details) => {
+      const errors = details.filter((detail) => detail instanceof Error);
+      logFailure(`Better Auth ${level}: ${message}`, ...errors);
+    },
+  },
   emailAndPassword: { enabled: true, requireEmailVerification: true },
   emailVerification: {
     // Better Auth only logs a failure of the emails it sends by itself, so the
