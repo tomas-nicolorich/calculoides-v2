@@ -222,7 +222,7 @@ A new Calculoides at the same address, with the same look, in which:
 ### Stack
 
 - **App:** TypeScript, TanStack Start on Nitro, deployed to Vercel in Frankfurt on Node 26. Bun runs installs and scripts. The app must pin its Node version, because Nitro otherwise picks Vercel's beta Bun runtime.
-- **Database:** Postgres 19 on Neon in Frankfurt, through Drizzle 1.0 RC with an exact pinned version. The app uses `node-postgres` with one shared pool on the pooled address, and `sslmode=verify-full`. Migrations use the direct address.
+- **Database:** Postgres 19 on Neon in Frankfurt, through Drizzle 1.0 RC with an exact pinned version. The app uses `node-postgres` with one shared pool on the pooled address, a small second one only for the lock on a User's account, and `sslmode=verify-full`. Migrations use the direct address.
 - **Drizzle and Better Auth traps:** pass the pool as `drizzle({ client: pool })`, because rc.6 silently ignores `drizzle(pool)`. Use Better Auth's Drizzle adapter from its `relations-v2` entry, with `transaction: true`, which is off by default.
 - **Auth:** Better Auth inside the app, with its tables in the same database and UUIDs as IDs.
 - **Versions:** the latest release, or the LTS line where one exists.
