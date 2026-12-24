@@ -70,39 +70,47 @@ export async function makeGroup(input: NewGroup): Promise<MadeGroup> {
     memberIds[member.name] = id;
     // oxlint-disable-next-line eslint/no-await-in-loop -- one after another, in the order given
     const userId = await userFor(member);
-    // oxlint-disable-next-line eslint/no-await-in-loop
+    // oxlint-disable-next-line eslint/no-await-in-loop -- one statement each, or they would all join at the same instant and lose their order
     await database
       .insert(members)
       .values({ id, groupId, userId, isOwner: position === 0, leftAt: member.leftAt });
-    // oxlint-disable-next-line eslint/no-await-in-loop
+    // oxlint-disable-next-line eslint/no-await-in-loop -- it points at the Member just added
     await database
       .insert(periodMembers)
       .values({ groupId, month, memberId: id, incomeCents: member.incomeCents });
   }
 
-  const categoryIds: Record<string, string> = {};
-  for (const { selected, ...category } of input.categories ?? []) {
-    const categoryId = randomUUID();
-    categoryIds[category.name] = categoryId;
-    // oxlint-disable-next-line eslint/no-await-in-loop
-    await database.insert(categories).values({ id: categoryId, groupId });
-    // oxlint-disable-next-line eslint/no-await-in-loop
-    await database.insert(periodCategories).values({
-      ...category,
-      groupId,
-      month,
-      categoryId,
-      appliesToEveryone: selected === undefined,
-    });
-    for (const name of selected ?? []) {
-      // oxlint-disable-next-line eslint/no-await-in-loop
-      await database
-        .insert(periodCategoryMembers)
-        .values({ groupId, month, categoryId, memberId: memberIds[name] ?? '' });
-    }
-  }
-
+  const categoryIds = await addCategories(groupId, month, input.categories ?? [], memberIds);
   return { groupId, memberIds, categoryIds };
+}
+
+/** Adds the categories to the month. Returns their IDs by name. */
+async function addCategories(
+  groupId: string,
+  month: string,
+  added: NewCategory[],
+  memberIds: Record<string, string>,
+): Promise<Record<string, string>> {
+  if (added.length === 0) {
+    return {};
+  }
+  const rows = added.map(({ selected, ...category }) => ({
+    ...category,
+    groupId,
+    month,
+    categoryId: randomUUID(),
+    appliesToEveryone: selected === undefined,
+    selected: selected ?? [],
+  }));
+  await database.insert(categories).values(rows.map((row) => ({ id: row.categoryId, groupId })));
+  await database.insert(periodCategories).values(rows);
+  const selections = rows.flatMap(({ categoryId, selected }) =>
+    selected.map((name) => ({ groupId, month, categoryId, memberId: memberIds[name] ?? '' })),
+  );
+  if (selections.length > 0) {
+    await database.insert(periodCategoryMembers).values(selections);
+  }
+  return Object.fromEntries(rows.map((row) => [row.name, row.categoryId]));
 }
 
 /** The months the Group has a Period for, oldest first. */

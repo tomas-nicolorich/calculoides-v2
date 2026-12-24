@@ -3,10 +3,9 @@
 import { and, asc, eq, gte } from 'drizzle-orm';
 import { isDay, monthOf } from '../calendar/months.ts';
 import { today } from '../calendar/today.ts';
-import { database } from '../database/database.ts';
+import { database, type Transaction } from '../database/database.ts';
 import { groups, periods } from '../database/schema.ts';
 import { createMissingPeriods } from './create.ts';
-import type { Transaction } from './create.ts';
 
 type PeriodWrite<Result> =
   | { outcome: 'written'; result: Result }

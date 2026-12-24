@@ -14,7 +14,10 @@ interface AmountOwed {
   amount: number;
 }
 
-/** A Member's payments minus their parts: above 0 they receive, below 0 they send. */
+/**
+ * What a Member counts as having paid, minus their part: above 0 they receive,
+ * below 0 they send.
+ */
 interface Difference {
   id: string;
   cents: number;
@@ -22,16 +25,16 @@ interface Difference {
 
 const byId = (a: string, b: string): number => (a < b ? -1 : Number(a > b));
 
-/** Each Member's payments and parts in one category. */
-function categoryShares(category: PeriodCategory, period: Period) {
+/** What each Member counts as having paid in one category, and their part. */
+function paidAndParts(category: PeriodCategory, period: Period) {
   const { spent, paid, quotas } = categoryFigures(category, period);
-  // What the quotas cover. Payments and parts both add up to exactly this.
+  // What the quotas cover. Both results add up to exactly this.
   const covered = Math.min(spent, category.amount);
   // Over budget, the extra stays with whoever paid, in proportion to what each paid.
-  const payments = splitByWeight(covered, period.members, ({ id }) => paid.get(id) ?? 0);
+  const countedPaid = splitByWeight(covered, period.members, ({ id }) => paid.get(id) ?? 0);
   // Under budget, every part shrinks in proportion to what was spent.
   const parts = splitByWeight(covered, period.members, ({ id }) => quotas.get(id) ?? 0);
-  return { payments, parts };
+  return { countedPaid, parts };
 }
 
 /**
@@ -44,14 +47,14 @@ function hasQuotas(category: PeriodCategory, period: Period): boolean {
 
 /** Each Member's difference across the marked categories, by ID. They add up to 0. */
 function differencesOf(period: MarkedPeriod): Difference[] {
-  const shares = period.categories
+  const counted = period.categories
     .filter((category) => category.showsAmountsOwed && hasQuotas(category, period))
-    .map((category) => categoryShares(category, period));
+    .map((category) => paidAndParts(category, period));
   return period.members
     .map(({ id }) => ({
       id,
-      cents: shares.reduce(
-        (sum, { payments, parts }) => sum + (payments.get(id) ?? 0) - (parts.get(id) ?? 0),
+      cents: counted.reduce(
+        (sum, { countedPaid, parts }) => sum + (countedPaid.get(id) ?? 0) - (parts.get(id) ?? 0),
         0,
       ),
     }))

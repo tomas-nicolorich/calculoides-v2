@@ -223,10 +223,10 @@ interface InAPeriod {
   month: AnyPgColumn;
 }
 
-const toPeriodMember = (name: string, { groupId: group, month: of }: InAPeriod, to: AnyPgColumn) =>
+const toPeriodMember = (name: string, table: InAPeriod, memberColumn: AnyPgColumn) =>
   foreignKey({
     name,
-    columns: [group, of, to],
+    columns: [table.groupId, table.month, memberColumn],
     foreignColumns: [periodMembers.groupId, periodMembers.month, periodMembers.memberId],
   });
 

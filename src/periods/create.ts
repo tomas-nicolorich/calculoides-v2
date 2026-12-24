@@ -3,7 +3,7 @@
 import { and, desc, eq, getColumns, inArray, isNull, lt, max } from 'drizzle-orm';
 import { monthsAfter } from '../calendar/months.ts';
 import { currentMonth } from '../calendar/today.ts';
-import { database } from '../database/database.ts';
+import { database, type Transaction } from '../database/database.ts';
 import {
   groups,
   members,
@@ -12,8 +12,6 @@ import {
   periodMembers,
   periods,
 } from '../database/schema.ts';
-
-export type Transaction = Parameters<Parameters<typeof database.transaction>[0]>[0];
 
 /**
  * What a new month takes from the one before: everyone but Former Members, with

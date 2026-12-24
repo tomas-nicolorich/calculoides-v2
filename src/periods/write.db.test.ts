@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { makeGroup, monthsOf, periodOf } from '../../test/groups.ts';
 import { blockWrites, untilWaiting } from '../../test/locks.ts';
 import { currentInstant } from '../calendar/today.ts';
-import { database } from '../database/database.ts';
+import { database, type Transaction } from '../database/database.ts';
 import {
   categories,
   expenses,
@@ -14,7 +14,6 @@ import {
   transfers,
 } from '../database/schema.ts';
 import { createMissingPeriods } from './create.ts';
-import type { Transaction } from './create.ts';
 import { writeToPeriods } from './write.ts';
 
 const march = '2026-03-01';

@@ -121,6 +121,15 @@ describe('the Projected Date', () => {
     });
   });
 
+  // 1 cent a month for €1,200 takes 120,000 months, which is 10,000 years.
+  it('counts past the year 9999', () => {
+    expect(forecastOf(120_000, 1, '2027-05-01')).toEqual({
+      status: 'late',
+      projectedMonth: '12026-12-01',
+      monthsLate: 119_995,
+    });
+  });
+
   it('is never when nothing is being saved', () => {
     expect(forecastOf(100_000, 0, '2027-05-01')).toEqual({ status: 'never' });
     expect(goalFigures(goalOf(100_000, '2027-05-01'), [], december).forecast).toEqual({
