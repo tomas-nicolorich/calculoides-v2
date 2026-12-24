@@ -308,17 +308,19 @@ describe('a category that is skipped', () => {
     expect(withSecondBill(marked('water', 80_000, []))).toEqual(rentAlone);
   });
 
-  it('has nobody responsible with an income, while others in the Group have one', () => {
-    expect(withSecondBill(marked('water', 80_000, ['c']))).toEqual(rentAlone);
-  });
-
-  it('has an amount of €0, which is not an error', () => {
-    expect(withSecondBill(marked('water', 0))).toEqual(rentAlone);
-  });
-
-  // `c`, the only one responsible, has no income, yet `b` once gave `a` €50.
-  it('has nobody with a quota, whatever its Transfers left', () => {
+  it('has an amount of €0, whatever its Transfers left', () => {
     const transfers = [{ ...transfer('b', 'a', 5000), categoryId: 'water' }];
-    expect(withSecondBill(marked('water', 80_000, ['c']), { transfers })).toEqual(rentAlone);
+    expect(withSecondBill(marked('water', 0))).toEqual(rentAlone);
+    expect(withSecondBill(marked('water', 0), { transfers })).toEqual(rentAlone);
+  });
+});
+
+describe('a category whose responsible Members have no income', () => {
+  // `c` owes the €400 that `b` paid for water, and `b` owes `a` €500 of the rent.
+  it('counts, also while others in the Group have one', () => {
+    expect(withSecondBill(marked('water', 80_000, ['c']))).toEqual([
+      sends('b', 'a', 10_000),
+      sends('c', 'a', 40_000),
+    ]);
   });
 });

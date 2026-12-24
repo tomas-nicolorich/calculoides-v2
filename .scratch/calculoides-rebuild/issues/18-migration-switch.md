@@ -53,7 +53,7 @@ The new app starts fresh: people, Groups, Budget Categories and Savings Goals mo
 **How the import runs**
 
 7. **Import:** one script on Tomas's machine reads Supabase and writes to Neon directly, without saving a file. It writes to an empty database in one transaction, so a failure leaves nothing behind. The rehearsal and the switch use the same script.
-8. **Comparison:** a second script checks the new database against the old one, never against the old screens. Members, incomes, category amounts, and each Savings Goal's target, Current Amount and Contributions must match to the cent. Each Member's Budget Quotas must match the old `develop` calculation, run without Transfers and with the answers from point 4. A Group where nobody has an income is the one intended difference: its old quotas are €0, and its new ones are equal. Any other difference stops the switch.
+8. **Comparison:** a second script checks the new database against the old one, never against the old screens. Members, incomes, category amounts, and each Savings Goal's target, Current Amount and Contributions must match to the cent. Each Member's Budget Quotas must match the old `develop` calculation, run without Transfers and with the answers from point 4. A category where no responsible Member has an income is the one intended difference: its old quotas are €0, and its new ones are equal. Any other difference stops the switch.
 
 **Rehearsal**
 

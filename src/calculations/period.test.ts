@@ -130,10 +130,10 @@ describe('Budget Quotas', () => {
     expect(budgetQuotas(categoryOf(10_000, []), members)).toEqual(mapOf({ a: 0, b: 0, c: 0 }));
   });
 
-  it('are €0 for everyone when only Members outside the category have an income', () => {
+  it('are equal when only Members outside the category have an income', () => {
     const members = membersOf({ a: 0, b: 0, c: 200_000 });
-    expect(budgetQuotas(categoryOf(100_000, ['a', 'b']), members)).toEqual(
-      mapOf({ a: 0, b: 0, c: 0 }),
+    expect(budgetQuotas(categoryOf(10_000, ['a', 'b']), members)).toEqual(
+      mapOf({ a: 5000, b: 5000, c: 0 }),
     );
   });
 
