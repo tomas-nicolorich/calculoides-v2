@@ -1,4 +1,5 @@
 // The only file that reads today's date.
+import { monthOf } from './months.ts';
 
 // `en-CA` writes a date as 2026-03-15.
 const madridDate = new Intl.DateTimeFormat('en-CA', {
@@ -18,7 +19,12 @@ export function secondsFromNow(seconds: number): Date {
   return new Date(Date.now() + seconds * 1000);
 }
 
+/** Today in Madrid, for example `2026-03-15`. */
+export function today(): string {
+  return madridDate.format(new Date());
+}
+
 /** The month that holds today in Madrid, as its first day, for example `2026-03-01`. */
 export function currentMonth(): string {
-  return `${madridDate.format(new Date()).slice(0, 7)}-01`;
+  return monthOf(today());
 }

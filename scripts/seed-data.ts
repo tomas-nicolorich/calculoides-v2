@@ -2,15 +2,15 @@
 // the environment, as `bun run db:seed` provides them, and goes through the
 // app's own code wherever the app can already do the thing.
 import { randomUUID } from 'node:crypto';
-import { and, eq } from 'drizzle-orm';
-import { currentMonth } from '../src/calendar/today.ts';
+import { eq } from 'drizzle-orm';
 import { database } from '../src/database/database.ts';
-import { members, periodMembers, periods, users } from '../src/database/schema.ts';
+import { users } from '../src/database/schema.ts';
 import { logOut, signUp } from '../src/server/accounts.ts';
 import { auth } from '../src/server/auth.ts';
 import { createGroup } from '../src/server/groups.ts';
 import { readSettings } from '../src/settings/settings.ts';
 import { localDatabaseUrl } from './postgres.ts';
+import { addMember } from './seed-members.ts';
 
 /** Who to log in as. README.md says the same. */
 export const seedLogin = { name: 'Ada', email: 'ada@example.com', password: 'local-password' };
@@ -82,26 +82,6 @@ async function loggedInHeaders(): Promise<Headers> {
   return new Headers({ cookie });
 }
 
-/** Puts a User into the Group and its current Period. No screen invites anyone yet. */
-async function addMember(groupId: string, userId: string, incomeCents: number): Promise<void> {
-  const month = currentMonth();
-  await database.insert(members).values({ groupId, userId }).onConflictDoNothing();
-  const [member] = await database
-    .select({ id: members.id })
-    .from(members)
-    .where(and(eq(members.groupId, groupId), eq(members.userId, userId)));
-  if (member === undefined) {
-    throw new Error('The Member was not saved.');
-  }
-  await database
-    .insert(periodMembers)
-    .values({ groupId, month, memberId: member.id, incomeCents })
-    .onConflictDoUpdate({
-      target: [periodMembers.groupId, periodMembers.month, periodMembers.memberId],
-      set: { incomeCents },
-    });
-}
-
 async function seedGroup(
   headers: Headers,
   ownerId: string,
@@ -111,11 +91,6 @@ async function seedGroup(
   if ((await createGroup(headers, { id, name })) === 'refused') {
     throw new Error(`Another User has the Group ${id}.`);
   }
-  // A Group seeded in an earlier month has no Period for this one.
-  await database
-    .insert(periods)
-    .values({ groupId: id, month: currentMonth() })
-    .onConflictDoNothing();
   await addMember(id, ownerId, group.ownerIncomeCents);
   for (const { person, incomeCents } of group.others) {
     // One after another, so that they join in this order.

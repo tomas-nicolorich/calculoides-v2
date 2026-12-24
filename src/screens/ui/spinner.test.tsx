@@ -34,7 +34,7 @@ describe('PageSpinner', () => {
     const { container } = render(<PageSpinner />);
 
     expect(container.firstElementChild).toHaveClass(
-      'min-h-screen',
+      'min-h-dvh',
       'flex',
       'items-center',
       'justify-center',

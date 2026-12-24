@@ -6,6 +6,7 @@ import type { AnyPgColumn } from 'drizzle-orm/pg-core';
 import { currentMonth } from '../calendar/today.ts';
 import { database } from '../database/database.ts';
 import { groups, members, periodMembers, periods, users } from '../database/schema.ts';
+import { createMissingPeriods } from '../periods/create.ts';
 import { currentUser } from './accounts.ts';
 
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iu;
@@ -96,6 +97,11 @@ export async function createGroup(
 /** The User's Groups, oldest first. */
 export async function myGroups(headers: Headers): Promise<GroupSummary[]> {
   const userId = await signedInUserId(headers);
+  const memberships = await database
+    .select({ groupId: members.groupId })
+    .from(members)
+    .where(currentMembership(members, userId));
+  const month = await createMissingPeriods(memberships.map((membership) => membership.groupId));
   const mine = alias(members, 'mine');
   const rows = await database
     .select({
@@ -115,7 +121,7 @@ export async function myGroups(headers: Headers): Promise<GroupSummary[]> {
       and(
         eq(periodMembers.groupId, groups.id),
         eq(periodMembers.memberId, members.id),
-        eq(periodMembers.month, currentMonth()),
+        eq(periodMembers.month, month),
       ),
     )
     .where(currentMembership(mine, userId))
@@ -151,5 +157,9 @@ export async function openGroup(
     .from(groups)
     .innerJoin(members, eq(members.groupId, groups.id))
     .where(and(eq(groups.id, groupId), currentMembership(members, userId)));
-  return group ?? null;
+  if (group === undefined) {
+    return null;
+  }
+  await createMissingPeriods([group.id]);
+  return group;
 }

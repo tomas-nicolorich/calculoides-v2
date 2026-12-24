@@ -21,3 +21,5 @@ export const authTables = { users, sessions, accounts, verifications };
 
 // Drizzle rc.6 silently ignores `drizzle(pool)`, so pass it as `client`.
 export const database = drizzle({ client: pool, relations: defineRelations(authTables) });
+
+export type Transaction = Parameters<Parameters<typeof database.transaction>[0]>[0];

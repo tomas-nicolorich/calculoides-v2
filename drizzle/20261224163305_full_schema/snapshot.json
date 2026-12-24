@@ -1,0 +1,3189 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "78764dfb-e937-4fc2-8853-1b4fea8e77a7",
+  "prevIds": [
+    "683d3b98-f500-4186-86ac-894c70e32580"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "invitation_status"
+      ],
+      "writes": [
+        "s|enum|public.invitation_status",
+        "n|enum|public.invitation_status",
+        "e|enum|public.invitation_status",
+        "n|type|public.invitation_status"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "archived_amounts_owed"
+      ],
+      "writes": [
+        "s|tbl|public.archived_amounts_owed",
+        "n|tbl|public.archived_amounts_owed",
+        "e|tbl|public.archived_amounts_owed",
+        "n|rel|public.archived_amounts_owed",
+        "n|type|public.archived_amounts_owed",
+        "n|rel|public.archived_amounts_owed_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "archived_quotas"
+      ],
+      "writes": [
+        "s|tbl|public.archived_quotas",
+        "n|tbl|public.archived_quotas",
+        "e|tbl|public.archived_quotas",
+        "n|rel|public.archived_quotas",
+        "n|type|public.archived_quotas",
+        "n|rel|public.archived_quotas_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "categories"
+      ],
+      "writes": [
+        "s|tbl|public.categories",
+        "n|tbl|public.categories",
+        "e|tbl|public.categories",
+        "n|rel|public.categories",
+        "n|type|public.categories",
+        "n|rel|public.categories_pkey",
+        "n|rel|public.categories_group_id_id_key"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "custom_contributions"
+      ],
+      "writes": [
+        "s|tbl|public.custom_contributions",
+        "n|tbl|public.custom_contributions",
+        "e|tbl|public.custom_contributions",
+        "n|rel|public.custom_contributions",
+        "n|type|public.custom_contributions",
+        "n|rel|public.custom_contributions_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "expenses"
+      ],
+      "writes": [
+        "s|tbl|public.expenses",
+        "n|tbl|public.expenses",
+        "e|tbl|public.expenses",
+        "n|rel|public.expenses",
+        "n|type|public.expenses",
+        "n|rel|public.expenses_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "invitations"
+      ],
+      "writes": [
+        "s|tbl|public.invitations",
+        "n|tbl|public.invitations",
+        "e|tbl|public.invitations",
+        "n|rel|public.invitations",
+        "n|type|public.invitations",
+        "n|rel|public.invitations_pkey",
+        "n|rel|public.invitations_token_hash_key"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|enum|public.invitation_status"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "period_categories"
+      ],
+      "writes": [
+        "s|tbl|public.period_categories",
+        "n|tbl|public.period_categories",
+        "e|tbl|public.period_categories",
+        "n|rel|public.period_categories",
+        "n|type|public.period_categories",
+        "n|rel|public.period_categories_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "period_category_members"
+      ],
+      "writes": [
+        "s|tbl|public.period_category_members",
+        "n|tbl|public.period_category_members",
+        "e|tbl|public.period_category_members",
+        "n|rel|public.period_category_members",
+        "n|type|public.period_category_members",
+        "n|rel|public.period_category_members_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "savings_goals"
+      ],
+      "writes": [
+        "s|tbl|public.savings_goals",
+        "n|tbl|public.savings_goals",
+        "e|tbl|public.savings_goals",
+        "n|rel|public.savings_goals",
+        "n|type|public.savings_goals",
+        "n|rel|public.savings_goals_pkey",
+        "n|rel|public.savings_goals_group_id_id_key"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "settlements"
+      ],
+      "writes": [
+        "s|tbl|public.settlements",
+        "n|tbl|public.settlements",
+        "e|tbl|public.settlements",
+        "n|rel|public.settlements",
+        "n|type|public.settlements",
+        "n|rel|public.settlements_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "transfers"
+      ],
+      "writes": [
+        "s|tbl|public.transfers",
+        "n|tbl|public.transfers",
+        "e|tbl|public.transfers",
+        "n|rel|public.transfers",
+        "n|type|public.transfers",
+        "n|rel|public.transfers_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "custom_contributions",
+        "custom_contributions_group_id_member_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.custom_contributions_group_id_member_id_idx",
+        "n|idx|public.custom_contributions_group_id_member_id_idx",
+        "e|idx|public.custom_contributions_group_id_member_id_idx",
+        "n|rel|public.custom_contributions_group_id_member_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.custom_contributions",
+        "n|sch|public",
+        "n|col|public.custom_contributions.group_id",
+        "n|col|public.custom_contributions.member_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "expenses",
+        "expenses_group_id_month_category_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.expenses_group_id_month_category_id_idx",
+        "n|idx|public.expenses_group_id_month_category_id_idx",
+        "e|idx|public.expenses_group_id_month_category_id_idx",
+        "n|rel|public.expenses_group_id_month_category_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.expenses",
+        "n|sch|public",
+        "n|col|public.expenses.group_id",
+        "n|col|public.expenses.month",
+        "n|col|public.expenses.category_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "expenses",
+        "expenses_group_id_date_idx"
+      ],
+      "writes": [
+        "s|idx|public.expenses_group_id_date_idx",
+        "n|idx|public.expenses_group_id_date_idx",
+        "e|idx|public.expenses_group_id_date_idx",
+        "n|rel|public.expenses_group_id_date_idx"
+      ],
+      "reads": [
+        "n|tbl|public.expenses",
+        "n|sch|public",
+        "n|col|public.expenses.group_id",
+        "n|col|public.expenses.date"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "invitations",
+        "invitations_one_per_email"
+      ],
+      "writes": [
+        "s|idx|public.invitations_one_per_email",
+        "n|idx|public.invitations_one_per_email",
+        "e|idx|public.invitations_one_per_email",
+        "n|rel|public.invitations_one_per_email"
+      ],
+      "reads": [
+        "n|tbl|public.invitations",
+        "n|sch|public",
+        "n|col|public.invitations.group_id",
+        "n|col|public.invitations.email"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "invitations",
+        "invitations_email_idx"
+      ],
+      "writes": [
+        "s|idx|public.invitations_email_idx",
+        "n|idx|public.invitations_email_idx",
+        "e|idx|public.invitations_email_idx",
+        "n|rel|public.invitations_email_idx"
+      ],
+      "reads": [
+        "n|tbl|public.invitations",
+        "n|sch|public",
+        "n|col|public.invitations.email"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "transfers",
+        "transfers_group_id_month_category_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.transfers_group_id_month_category_id_idx",
+        "n|idx|public.transfers_group_id_month_category_id_idx",
+        "e|idx|public.transfers_group_id_month_category_id_idx",
+        "n|rel|public.transfers_group_id_month_category_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.transfers",
+        "n|sch|public",
+        "n|col|public.transfers.group_id",
+        "n|col|public.transfers.month",
+        "n|col|public.transfers.category_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "transfers",
+        "transfers_group_id_date_idx"
+      ],
+      "writes": [
+        "s|idx|public.transfers_group_id_date_idx",
+        "n|idx|public.transfers_group_id_date_idx",
+        "e|idx|public.transfers_group_id_date_idx",
+        "n|rel|public.transfers_group_id_date_idx"
+      ],
+      "reads": [
+        "n|tbl|public.transfers",
+        "n|sch|public",
+        "n|col|public.transfers.group_id",
+        "n|col|public.transfers.date"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "archived_amounts_owed"
+      ],
+      "writes": [
+        "s|fk|public.archived_amounts_owed.archived_amounts_owed_group_id_month_from_member_id_fkey",
+        "n|fk|public.archived_amounts_owed.archived_amounts_owed_group_id_month_from_member_id_fkey",
+        "e|fk|public.archived_amounts_owed.archived_amounts_owed_group_id_month_from_member_id_fkey",
+        "n|con|public.archived_amounts_owed.archived_amounts_owed_group_id_month_from_member_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.archived_amounts_owed",
+        "n|sch|public",
+        "n|tbl|public.period_members",
+        "n|sch|public",
+        "n|col|public.archived_amounts_owed.group_id",
+        "n|col|public.archived_amounts_owed.month",
+        "n|col|public.archived_amounts_owed.from_member_id",
+        "n|col|public.period_members.group_id",
+        "n|col|public.period_members.month",
+        "n|col|public.period_members.member_id",
+        "e|uniqueness|public.period_members.group_id.member_id.month"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "archived_amounts_owed"
+      ],
+      "writes": [
+        "s|fk|public.archived_amounts_owed.archived_amounts_owed_group_id_month_to_member_id_fkey",
+        "n|fk|public.archived_amounts_owed.archived_amounts_owed_group_id_month_to_member_id_fkey",
+        "e|fk|public.archived_amounts_owed.archived_amounts_owed_group_id_month_to_member_id_fkey",
+        "n|con|public.archived_amounts_owed.archived_amounts_owed_group_id_month_to_member_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.archived_amounts_owed",
+        "n|sch|public",
+        "n|tbl|public.period_members",
+        "n|sch|public",
+        "n|col|public.archived_amounts_owed.group_id",
+        "n|col|public.archived_amounts_owed.month",
+        "n|col|public.archived_amounts_owed.to_member_id",
+        "n|col|public.period_members.group_id",
+        "n|col|public.period_members.month",
+        "n|col|public.period_members.member_id",
+        "e|uniqueness|public.period_members.group_id.member_id.month"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "archived_quotas"
+      ],
+      "writes": [
+        "s|fk|public.archived_quotas.archived_quotas_group_id_month_category_id_fkey",
+        "n|fk|public.archived_quotas.archived_quotas_group_id_month_category_id_fkey",
+        "e|fk|public.archived_quotas.archived_quotas_group_id_month_category_id_fkey",
+        "n|con|public.archived_quotas.archived_quotas_group_id_month_category_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.archived_quotas",
+        "n|sch|public",
+        "n|tbl|public.period_categories",
+        "n|sch|public",
+        "n|col|public.archived_quotas.group_id",
+        "n|col|public.archived_quotas.month",
+        "n|col|public.archived_quotas.category_id",
+        "n|col|public.period_categories.group_id",
+        "n|col|public.period_categories.month",
+        "n|col|public.period_categories.category_id",
+        "e|uniqueness|public.period_categories.category_id.group_id.month"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "archived_quotas"
+      ],
+      "writes": [
+        "s|fk|public.archived_quotas.archived_quotas_group_id_month_member_id_fkey",
+        "n|fk|public.archived_quotas.archived_quotas_group_id_month_member_id_fkey",
+        "e|fk|public.archived_quotas.archived_quotas_group_id_month_member_id_fkey",
+        "n|con|public.archived_quotas.archived_quotas_group_id_month_member_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.archived_quotas",
+        "n|sch|public",
+        "n|tbl|public.period_members",
+        "n|sch|public",
+        "n|col|public.archived_quotas.group_id",
+        "n|col|public.archived_quotas.month",
+        "n|col|public.archived_quotas.member_id",
+        "n|col|public.period_members.group_id",
+        "n|col|public.period_members.month",
+        "n|col|public.period_members.member_id",
+        "e|uniqueness|public.period_members.group_id.member_id.month"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "categories"
+      ],
+      "writes": [
+        "s|fk|public.categories.categories_group_id_fkey",
+        "n|fk|public.categories.categories_group_id_fkey",
+        "e|fk|public.categories.categories_group_id_fkey",
+        "n|con|public.categories.categories_group_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.categories",
+        "n|sch|public",
+        "n|tbl|public.groups",
+        "n|sch|public",
+        "n|col|public.categories.group_id",
+        "n|col|public.groups.id",
+        "e|uniqueness|public.groups.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "custom_contributions"
+      ],
+      "writes": [
+        "s|fk|public.custom_contributions.custom_contributions_group_id_goal_id_fkey",
+        "n|fk|public.custom_contributions.custom_contributions_group_id_goal_id_fkey",
+        "e|fk|public.custom_contributions.custom_contributions_group_id_goal_id_fkey",
+        "n|con|public.custom_contributions.custom_contributions_group_id_goal_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.custom_contributions",
+        "n|sch|public",
+        "n|tbl|public.savings_goals",
+        "n|sch|public",
+        "n|col|public.custom_contributions.group_id",
+        "n|col|public.custom_contributions.goal_id",
+        "n|col|public.savings_goals.group_id",
+        "n|col|public.savings_goals.id",
+        "e|uniqueness|public.savings_goals.group_id.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "custom_contributions"
+      ],
+      "writes": [
+        "s|fk|public.custom_contributions.custom_contributions_group_id_member_id_fkey",
+        "n|fk|public.custom_contributions.custom_contributions_group_id_member_id_fkey",
+        "e|fk|public.custom_contributions.custom_contributions_group_id_member_id_fkey",
+        "n|con|public.custom_contributions.custom_contributions_group_id_member_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.custom_contributions",
+        "n|sch|public",
+        "n|tbl|public.members",
+        "n|sch|public",
+        "n|col|public.custom_contributions.group_id",
+        "n|col|public.custom_contributions.member_id",
+        "n|col|public.members.group_id",
+        "n|col|public.members.id",
+        "e|uniqueness|public.members.group_id.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "expenses"
+      ],
+      "writes": [
+        "s|fk|public.expenses.expenses_group_id_month_category_id_fkey",
+        "n|fk|public.expenses.expenses_group_id_month_category_id_fkey",
+        "e|fk|public.expenses.expenses_group_id_month_category_id_fkey",
+        "n|con|public.expenses.expenses_group_id_month_category_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.expenses",
+        "n|sch|public",
+        "n|tbl|public.period_categories",
+        "n|sch|public",
+        "n|col|public.expenses.group_id",
+        "n|col|public.expenses.month",
+        "n|col|public.expenses.category_id",
+        "n|col|public.period_categories.group_id",
+        "n|col|public.period_categories.month",
+        "n|col|public.period_categories.category_id",
+        "e|uniqueness|public.period_categories.category_id.group_id.month"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "expenses"
+      ],
+      "writes": [
+        "s|fk|public.expenses.expenses_group_id_month_payer_id_fkey",
+        "n|fk|public.expenses.expenses_group_id_month_payer_id_fkey",
+        "e|fk|public.expenses.expenses_group_id_month_payer_id_fkey",
+        "n|con|public.expenses.expenses_group_id_month_payer_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.expenses",
+        "n|sch|public",
+        "n|tbl|public.period_members",
+        "n|sch|public",
+        "n|col|public.expenses.group_id",
+        "n|col|public.expenses.month",
+        "n|col|public.expenses.payer_id",
+        "n|col|public.period_members.group_id",
+        "n|col|public.period_members.month",
+        "n|col|public.period_members.member_id",
+        "e|uniqueness|public.period_members.group_id.member_id.month"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "invitations"
+      ],
+      "writes": [
+        "s|fk|public.invitations.invitations_group_id_fkey",
+        "n|fk|public.invitations.invitations_group_id_fkey",
+        "e|fk|public.invitations.invitations_group_id_fkey",
+        "n|con|public.invitations.invitations_group_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.invitations",
+        "n|sch|public",
+        "n|tbl|public.groups",
+        "n|sch|public",
+        "n|col|public.invitations.group_id",
+        "n|col|public.groups.id",
+        "e|uniqueness|public.groups.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "invitations"
+      ],
+      "writes": [
+        "s|fk|public.invitations.invitations_sent_by_fkey",
+        "n|fk|public.invitations.invitations_sent_by_fkey",
+        "e|fk|public.invitations.invitations_sent_by_fkey",
+        "n|con|public.invitations.invitations_sent_by_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.invitations",
+        "n|sch|public",
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.invitations.sent_by",
+        "n|col|public.users.id",
+        "e|uniqueness|public.users.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "period_categories"
+      ],
+      "writes": [
+        "s|fk|public.period_categories.period_categories_group_id_month_fkey",
+        "n|fk|public.period_categories.period_categories_group_id_month_fkey",
+        "e|fk|public.period_categories.period_categories_group_id_month_fkey",
+        "n|con|public.period_categories.period_categories_group_id_month_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.period_categories",
+        "n|sch|public",
+        "n|tbl|public.periods",
+        "n|sch|public",
+        "n|col|public.period_categories.group_id",
+        "n|col|public.period_categories.month",
+        "n|col|public.periods.group_id",
+        "n|col|public.periods.month",
+        "e|uniqueness|public.periods.group_id.month"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "period_categories"
+      ],
+      "writes": [
+        "s|fk|public.period_categories.period_categories_group_id_category_id_fkey",
+        "n|fk|public.period_categories.period_categories_group_id_category_id_fkey",
+        "e|fk|public.period_categories.period_categories_group_id_category_id_fkey",
+        "n|con|public.period_categories.period_categories_group_id_category_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.period_categories",
+        "n|sch|public",
+        "n|tbl|public.categories",
+        "n|sch|public",
+        "n|col|public.period_categories.group_id",
+        "n|col|public.period_categories.category_id",
+        "n|col|public.categories.group_id",
+        "n|col|public.categories.id",
+        "e|uniqueness|public.categories.group_id.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "period_category_members"
+      ],
+      "writes": [
+        "s|fk|public.period_category_members.period_category_members_group_id_month_category_id_fkey",
+        "n|fk|public.period_category_members.period_category_members_group_id_month_category_id_fkey",
+        "e|fk|public.period_category_members.period_category_members_group_id_month_category_id_fkey",
+        "n|con|public.period_category_members.period_category_members_group_id_month_category_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.period_category_members",
+        "n|sch|public",
+        "n|tbl|public.period_categories",
+        "n|sch|public",
+        "n|col|public.period_category_members.group_id",
+        "n|col|public.period_category_members.month",
+        "n|col|public.period_category_members.category_id",
+        "n|col|public.period_categories.group_id",
+        "n|col|public.period_categories.month",
+        "n|col|public.period_categories.category_id",
+        "e|uniqueness|public.period_categories.category_id.group_id.month"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "period_category_members"
+      ],
+      "writes": [
+        "s|fk|public.period_category_members.period_category_members_group_id_month_member_id_fkey",
+        "n|fk|public.period_category_members.period_category_members_group_id_month_member_id_fkey",
+        "e|fk|public.period_category_members.period_category_members_group_id_month_member_id_fkey",
+        "n|con|public.period_category_members.period_category_members_group_id_month_member_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.period_category_members",
+        "n|sch|public",
+        "n|tbl|public.period_members",
+        "n|sch|public",
+        "n|col|public.period_category_members.group_id",
+        "n|col|public.period_category_members.month",
+        "n|col|public.period_category_members.member_id",
+        "n|col|public.period_members.group_id",
+        "n|col|public.period_members.month",
+        "n|col|public.period_members.member_id",
+        "e|uniqueness|public.period_members.group_id.member_id.month"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "savings_goals"
+      ],
+      "writes": [
+        "s|fk|public.savings_goals.savings_goals_group_id_fkey",
+        "n|fk|public.savings_goals.savings_goals_group_id_fkey",
+        "e|fk|public.savings_goals.savings_goals_group_id_fkey",
+        "n|con|public.savings_goals.savings_goals_group_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.savings_goals",
+        "n|sch|public",
+        "n|tbl|public.groups",
+        "n|sch|public",
+        "n|col|public.savings_goals.group_id",
+        "n|col|public.groups.id",
+        "e|uniqueness|public.groups.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "settlements"
+      ],
+      "writes": [
+        "s|fk|public.settlements.settlements_group_id_month_member_id_fkey",
+        "n|fk|public.settlements.settlements_group_id_month_member_id_fkey",
+        "e|fk|public.settlements.settlements_group_id_month_member_id_fkey",
+        "n|con|public.settlements.settlements_group_id_month_member_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.settlements",
+        "n|sch|public",
+        "n|tbl|public.period_members",
+        "n|sch|public",
+        "n|col|public.settlements.group_id",
+        "n|col|public.settlements.month",
+        "n|col|public.settlements.member_id",
+        "n|col|public.period_members.group_id",
+        "n|col|public.period_members.month",
+        "n|col|public.period_members.member_id",
+        "e|uniqueness|public.period_members.group_id.member_id.month"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "transfers"
+      ],
+      "writes": [
+        "s|fk|public.transfers.transfers_group_id_month_category_id_fkey",
+        "n|fk|public.transfers.transfers_group_id_month_category_id_fkey",
+        "e|fk|public.transfers.transfers_group_id_month_category_id_fkey",
+        "n|con|public.transfers.transfers_group_id_month_category_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.transfers",
+        "n|sch|public",
+        "n|tbl|public.period_categories",
+        "n|sch|public",
+        "n|col|public.transfers.group_id",
+        "n|col|public.transfers.month",
+        "n|col|public.transfers.category_id",
+        "n|col|public.period_categories.group_id",
+        "n|col|public.period_categories.month",
+        "n|col|public.period_categories.category_id",
+        "e|uniqueness|public.period_categories.category_id.group_id.month"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "transfers"
+      ],
+      "writes": [
+        "s|fk|public.transfers.transfers_group_id_month_giver_id_fkey",
+        "n|fk|public.transfers.transfers_group_id_month_giver_id_fkey",
+        "e|fk|public.transfers.transfers_group_id_month_giver_id_fkey",
+        "n|con|public.transfers.transfers_group_id_month_giver_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.transfers",
+        "n|sch|public",
+        "n|tbl|public.period_members",
+        "n|sch|public",
+        "n|col|public.transfers.group_id",
+        "n|col|public.transfers.month",
+        "n|col|public.transfers.giver_id",
+        "n|col|public.period_members.group_id",
+        "n|col|public.period_members.month",
+        "n|col|public.period_members.member_id",
+        "e|uniqueness|public.period_members.group_id.member_id.month"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "transfers"
+      ],
+      "writes": [
+        "s|fk|public.transfers.transfers_group_id_month_receiver_id_fkey",
+        "n|fk|public.transfers.transfers_group_id_month_receiver_id_fkey",
+        "e|fk|public.transfers.transfers_group_id_month_receiver_id_fkey",
+        "n|con|public.transfers.transfers_group_id_month_receiver_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.transfers",
+        "n|sch|public",
+        "n|tbl|public.period_members",
+        "n|sch|public",
+        "n|col|public.transfers.group_id",
+        "n|col|public.transfers.month",
+        "n|col|public.transfers.receiver_id",
+        "n|col|public.period_members.group_id",
+        "n|col|public.period_members.month",
+        "n|col|public.period_members.member_id",
+        "e|uniqueness|public.period_members.group_id.member_id.month"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "archived_amounts_owed",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "archived_quotas",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "categories",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "custom_contributions",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "expenses",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "invitations",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "period_categories",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "period_category_members",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "savings_goals",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "settlements",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "transfers",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "invitation_status",
+        "values": [
+          "unanswered",
+          "accepted",
+          "declined"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "archived_amounts_owed",
+        "name": "group_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "archived_amounts_owed",
+        "name": "month",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "archived_amounts_owed",
+        "name": "from_member_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "archived_amounts_owed",
+        "name": "to_member_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "archived_amounts_owed",
+        "name": "amount_cents",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "archived_quotas",
+        "name": "group_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "archived_quotas",
+        "name": "month",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "archived_quotas",
+        "name": "category_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "archived_quotas",
+        "name": "member_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "archived_quotas",
+        "name": "quota_cents",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "categories",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "categories",
+        "name": "group_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "custom_contributions",
+        "name": "group_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "custom_contributions",
+        "name": "goal_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "custom_contributions",
+        "name": "member_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "custom_contributions",
+        "name": "amount_cents",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "expenses",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "expenses",
+        "name": "group_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "expenses",
+        "name": "category_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "expenses",
+        "name": "payer_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "expenses",
+        "name": "description",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "expenses",
+        "name": "amount_cents",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "expenses",
+        "name": "date",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "expenses",
+        "name": "month",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": {
+          "as": "date_trunc('month', date::timestamp)::date",
+          "type": "stored"
+        },
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "expenses",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invitations",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invitations",
+        "name": "group_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invitations",
+        "name": "email",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invitations",
+        "name": "token_hash",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invitations",
+        "name": "status",
+        "type": "invitation_status",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'unanswered'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invitations",
+        "name": "sent_by",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invitations",
+        "name": "expires_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invitations",
+        "name": "email_failed",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invitations",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "period_categories",
+        "name": "group_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "period_categories",
+        "name": "month",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "period_categories",
+        "name": "category_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "period_categories",
+        "name": "name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "period_categories",
+        "name": "icon",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "period_categories",
+        "name": "amount_cents",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "period_categories",
+        "name": "applies_to_everyone",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "period_categories",
+        "name": "shows_amounts_owed",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "period_categories",
+        "name": "is_ending",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "period_category_members",
+        "name": "group_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "period_category_members",
+        "name": "month",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "period_category_members",
+        "name": "category_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "period_category_members",
+        "name": "member_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "savings_goals",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "savings_goals",
+        "name": "group_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "savings_goals",
+        "name": "name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "savings_goals",
+        "name": "icon",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "savings_goals",
+        "name": "target_cents",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "savings_goals",
+        "name": "current_cents",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "savings_goals",
+        "name": "target_month",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "savings_goals",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "settlements",
+        "name": "group_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "settlements",
+        "name": "month",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "settlements",
+        "name": "member_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "settlements",
+        "name": "paid_cents",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "settlements",
+        "name": "quota_cents",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "settlements",
+        "name": "income_percentage",
+        "type": "numeric(4,1)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "transfers",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "transfers",
+        "name": "group_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "transfers",
+        "name": "category_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "transfers",
+        "name": "giver_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "transfers",
+        "name": "receiver_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "transfers",
+        "name": "amount_cents",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "transfers",
+        "name": "date",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "transfers",
+        "name": "month",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": {
+          "as": "date_trunc('month', date::timestamp)::date",
+          "type": "stored"
+        },
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "transfers",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "custom_contributions",
+        "name": "custom_contributions_group_id_member_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "group_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "member_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "expenses",
+        "name": "expenses_group_id_month_category_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "group_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "month",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "category_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "expenses",
+        "name": "expenses_group_id_date_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "group_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "date",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invitations",
+        "name": "invitations_one_per_email",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "group_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "email",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": "\"status\" <> 'accepted'",
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invitations",
+        "name": "invitations_email_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "email",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "transfers",
+        "name": "transfers_group_id_month_category_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "group_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "month",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "category_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "transfers",
+        "name": "transfers_group_id_date_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "group_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "date",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "archived_amounts_owed",
+        "name": "archived_amounts_owed_group_id_month_from_member_id_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "group_id",
+          "month",
+          "from_member_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "period_members",
+        "columnsTo": [
+          "group_id",
+          "month",
+          "member_id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "archived_amounts_owed",
+        "name": "archived_amounts_owed_group_id_month_to_member_id_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "group_id",
+          "month",
+          "to_member_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "period_members",
+        "columnsTo": [
+          "group_id",
+          "month",
+          "member_id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "archived_quotas",
+        "name": "archived_quotas_group_id_month_category_id_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "group_id",
+          "month",
+          "category_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "period_categories",
+        "columnsTo": [
+          "group_id",
+          "month",
+          "category_id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "archived_quotas",
+        "name": "archived_quotas_group_id_month_member_id_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "group_id",
+          "month",
+          "member_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "period_members",
+        "columnsTo": [
+          "group_id",
+          "month",
+          "member_id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "categories",
+        "name": "categories_group_id_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "group_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "groups",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "custom_contributions",
+        "name": "custom_contributions_group_id_goal_id_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "group_id",
+          "goal_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "savings_goals",
+        "columnsTo": [
+          "group_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "custom_contributions",
+        "name": "custom_contributions_group_id_member_id_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "group_id",
+          "member_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "members",
+        "columnsTo": [
+          "group_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "expenses",
+        "name": "expenses_group_id_month_category_id_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "group_id",
+          "month",
+          "category_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "period_categories",
+        "columnsTo": [
+          "group_id",
+          "month",
+          "category_id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "expenses",
+        "name": "expenses_group_id_month_payer_id_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "group_id",
+          "month",
+          "payer_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "period_members",
+        "columnsTo": [
+          "group_id",
+          "month",
+          "member_id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invitations",
+        "name": "invitations_group_id_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "group_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "groups",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invitations",
+        "name": "invitations_sent_by_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "sent_by"
+        ],
+        "schemaTo": "public",
+        "tableTo": "users",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "period_categories",
+        "name": "period_categories_group_id_month_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "group_id",
+          "month"
+        ],
+        "schemaTo": "public",
+        "tableTo": "periods",
+        "columnsTo": [
+          "group_id",
+          "month"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "period_categories",
+        "name": "period_categories_group_id_category_id_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "group_id",
+          "category_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "categories",
+        "columnsTo": [
+          "group_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "period_category_members",
+        "name": "period_category_members_group_id_month_category_id_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "group_id",
+          "month",
+          "category_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "period_categories",
+        "columnsTo": [
+          "group_id",
+          "month",
+          "category_id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "period_category_members",
+        "name": "period_category_members_group_id_month_member_id_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "group_id",
+          "month",
+          "member_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "period_members",
+        "columnsTo": [
+          "group_id",
+          "month",
+          "member_id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "savings_goals",
+        "name": "savings_goals_group_id_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "group_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "groups",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "settlements",
+        "name": "settlements_group_id_month_member_id_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "group_id",
+          "month",
+          "member_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "period_members",
+        "columnsTo": [
+          "group_id",
+          "month",
+          "member_id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "transfers",
+        "name": "transfers_group_id_month_category_id_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "group_id",
+          "month",
+          "category_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "period_categories",
+        "columnsTo": [
+          "group_id",
+          "month",
+          "category_id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "transfers",
+        "name": "transfers_group_id_month_giver_id_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "group_id",
+          "month",
+          "giver_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "period_members",
+        "columnsTo": [
+          "group_id",
+          "month",
+          "member_id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "transfers",
+        "name": "transfers_group_id_month_receiver_id_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "group_id",
+          "month",
+          "receiver_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "period_members",
+        "columnsTo": [
+          "group_id",
+          "month",
+          "member_id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "archived_amounts_owed",
+        "name": "archived_amounts_owed_pkey",
+        "columns": [
+          "group_id",
+          "month",
+          "from_member_id",
+          "to_member_id"
+        ],
+        "nameExplicit": true,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "archived_quotas",
+        "name": "archived_quotas_pkey",
+        "columns": [
+          "group_id",
+          "month",
+          "category_id",
+          "member_id"
+        ],
+        "nameExplicit": true,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "custom_contributions",
+        "name": "custom_contributions_pkey",
+        "columns": [
+          "goal_id",
+          "member_id"
+        ],
+        "nameExplicit": true,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "period_categories",
+        "name": "period_categories_pkey",
+        "columns": [
+          "group_id",
+          "month",
+          "category_id"
+        ],
+        "nameExplicit": true,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "period_category_members",
+        "name": "period_category_members_pkey",
+        "columns": [
+          "group_id",
+          "month",
+          "category_id",
+          "member_id"
+        ],
+        "nameExplicit": true,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "settlements",
+        "name": "settlements_pkey",
+        "columns": [
+          "group_id",
+          "month",
+          "member_id"
+        ],
+        "nameExplicit": true,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "categories",
+        "name": "categories_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "expenses",
+        "name": "expenses_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invitations",
+        "name": "invitations_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "savings_goals",
+        "name": "savings_goals_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "transfers",
+        "name": "transfers_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "categories",
+        "name": "categories_group_id_id_key",
+        "nameExplicit": true,
+        "columns": [
+          "group_id",
+          "id"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invitations",
+        "name": "invitations_token_hash_key",
+        "nameExplicit": true,
+        "columns": [
+          "token_hash"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "savings_goals",
+        "name": "savings_goals_group_id_id_key",
+        "nameExplicit": true,
+        "columns": [
+          "group_id",
+          "id"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "archived_amounts_owed",
+        "name": "archived_amounts_owed_amount_cents_check",
+        "value": "\"amount_cents\" > 0",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "archived_amounts_owed",
+        "name": "archived_amounts_owed_check",
+        "value": "\"from_member_id\" <> \"to_member_id\"",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "archived_quotas",
+        "name": "archived_quotas_quota_cents_check",
+        "value": "\"quota_cents\" >= 0",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "custom_contributions",
+        "name": "custom_contributions_amount_cents_check",
+        "value": "\"amount_cents\" >= 0",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "expenses",
+        "name": "expenses_description_check",
+        "value": "\"description\" <> ''",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "expenses",
+        "name": "expenses_amount_cents_check",
+        "value": "\"amount_cents\" > 0",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invitations",
+        "name": "invitations_email_check",
+        "value": "\"email\" = lower(\"email\")",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "period_categories",
+        "name": "period_categories_name_check",
+        "value": "\"name\" <> ''",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "period_categories",
+        "name": "period_categories_amount_cents_check",
+        "value": "\"amount_cents\" >= 0",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "savings_goals",
+        "name": "savings_goals_name_check",
+        "value": "\"name\" <> ''",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "savings_goals",
+        "name": "savings_goals_target_cents_check",
+        "value": "\"target_cents\" > 0",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "savings_goals",
+        "name": "savings_goals_current_cents_check",
+        "value": "\"current_cents\" >= 0",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "savings_goals",
+        "name": "savings_goals_target_month_check",
+        "value": "extract(day from \"target_month\") = 1",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "settlements",
+        "name": "settlements_paid_cents_check",
+        "value": "\"paid_cents\" >= 0",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "settlements",
+        "name": "settlements_income_percentage_check",
+        "value": "\"income_percentage\" between 0 and 100",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "transfers",
+        "name": "transfers_amount_cents_check",
+        "value": "\"amount_cents\" > 0",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "transfers",
+        "name": "transfers_check",
+        "value": "\"giver_id\" <> \"receiver_id\"",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

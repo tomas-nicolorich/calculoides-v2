@@ -86,7 +86,7 @@ The **Members** who alone are responsible for a **Budget Category**, when it doe
 _Avoid_: Group, restricted list
 
 **Budget Quota**:
-The part of a **Budget Category**'s amount that a **Member** is responsible for in one **Period**, in proportion to the incomes of the Members responsible for that category.
+The part of a **Budget Category**'s amount that a **Member** is responsible for in one **Period**, in proportion to the incomes of the Members responsible for that category, or in equal parts when none of them has an income.
 _Avoid_: Share, portion
 
 **Expense**:
@@ -112,7 +112,7 @@ The monthly amount a **Member** saves toward a **Savings Goal**.
 _Avoid_: Allocation, payment
 
 **Income Split**:
-The default state of a **Savings Goal**, in which every **Contribution** follows the **Members**' **Income Percentages**.
+The default state of a **Savings Goal**, in which the **Contributions** are in proportion to the **Members**' incomes, or equal when nobody has an income.
 _Avoid_: Auto-split, default allocation, proportional split
 
 **Current Amount**:

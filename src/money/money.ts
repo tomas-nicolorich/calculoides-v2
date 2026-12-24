@@ -8,6 +8,31 @@ const compact = new Intl.NumberFormat('en-IE', {
   maximumFractionDigits: 1,
 });
 
+/**
+ * `total × weight ÷ totalWeight`, rounded down, and `lost`: what rounding took,
+ * in units of 1/`totalWeight`. Exact at any size. `totalWeight` is above 0.
+ */
+export function roundedDownShare(
+  total: number,
+  weight: number,
+  totalWeight: number,
+): { share: number; lost: number } {
+  const product = BigInt(total) * BigInt(weight);
+  const divisor = BigInt(totalWeight);
+  // BigInt rounds towards 0, so a negative product leaves a negative rest.
+  const rest = product % divisor;
+  const lost = rest < 0n ? rest + divisor : rest;
+  return { share: Number((product - lost) / divisor), lost: Number(lost) };
+}
+
+/**
+ * `total ÷ divisor`, rounded up. Both are whole numbers, `total` is 0 or more
+ * and `divisor` above 0.
+ */
+export function roundedUpQuotient(total: number, divisor: number): number {
+  return Math.ceil(total / divisor);
+}
+
 /** `€1,234.56` */
 export function formatMoney(cents: number): string {
   return full.format(cents / 100);
