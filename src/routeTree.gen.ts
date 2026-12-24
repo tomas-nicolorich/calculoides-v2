@@ -15,6 +15,7 @@ import { Route as AuthRouteImport } from './routes/_auth'
 import { Route as AppGroupsRouteImport } from './routes/_app/groups'
 import { Route as AuthLoginRouteImport } from './routes/_auth/login'
 import { Route as AuthSignupRouteImport } from './routes/_auth/signup'
+import { Route as ApiHealthRouteImport } from './routes/api/health'
 import { Route as AppDashboardGroupIdRouteImport } from './routes/_app/dashboard.$groupId'
 import { Route as ApiAuthVerifyEmailRouteImport } from './routes/api/auth/verify-email'
 
@@ -46,6 +47,11 @@ const AuthSignupRoute = AuthSignupRouteImport.update({
   path: '/signup',
   getParentRoute: () => AuthRoute,
 } as any)
+const ApiHealthRoute = ApiHealthRouteImport.update({
+  id: '/api/health',
+  path: '/api/health',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AppDashboardGroupIdRoute = AppDashboardGroupIdRouteImport.update({
   id: '/dashboard/$groupId',
   path: '/dashboard/$groupId',
@@ -62,6 +68,7 @@ export interface FileRoutesByFullPath {
   '/groups': typeof AppGroupsRoute
   '/login': typeof AuthLoginRoute
   '/signup': typeof AuthSignupRoute
+  '/api/health': typeof ApiHealthRoute
   '/dashboard/$groupId': typeof AppDashboardGroupIdRoute
   '/api/auth/verify-email': typeof ApiAuthVerifyEmailRoute
 }
@@ -70,6 +77,7 @@ export interface FileRoutesByTo {
   '/groups': typeof AppGroupsRoute
   '/login': typeof AuthLoginRoute
   '/signup': typeof AuthSignupRoute
+  '/api/health': typeof ApiHealthRoute
   '/dashboard/$groupId': typeof AppDashboardGroupIdRoute
   '/api/auth/verify-email': typeof ApiAuthVerifyEmailRoute
 }
@@ -81,6 +89,7 @@ export interface FileRoutesById {
   '/_app/groups': typeof AppGroupsRoute
   '/_auth/login': typeof AuthLoginRoute
   '/_auth/signup': typeof AuthSignupRoute
+  '/api/health': typeof ApiHealthRoute
   '/_app/dashboard/$groupId': typeof AppDashboardGroupIdRoute
   '/api/auth/verify-email': typeof ApiAuthVerifyEmailRoute
 }
@@ -91,6 +100,7 @@ export interface FileRouteTypes {
     | '/groups'
     | '/login'
     | '/signup'
+    | '/api/health'
     | '/dashboard/$groupId'
     | '/api/auth/verify-email'
   fileRoutesByTo: FileRoutesByTo
@@ -99,6 +109,7 @@ export interface FileRouteTypes {
     | '/groups'
     | '/login'
     | '/signup'
+    | '/api/health'
     | '/dashboard/$groupId'
     | '/api/auth/verify-email'
   id:
@@ -109,6 +120,7 @@ export interface FileRouteTypes {
     | '/_app/groups'
     | '/_auth/login'
     | '/_auth/signup'
+    | '/api/health'
     | '/_app/dashboard/$groupId'
     | '/api/auth/verify-email'
   fileRoutesById: FileRoutesById
@@ -117,6 +129,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AppRoute: typeof AppRouteWithChildren
   AuthRoute: typeof AuthRouteWithChildren
+  ApiHealthRoute: typeof ApiHealthRoute
   ApiAuthVerifyEmailRoute: typeof ApiAuthVerifyEmailRoute
 }
 
@@ -164,6 +177,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthSignupRouteImport
       parentRoute: typeof AuthRoute
     }
+    '/api/health': {
+      id: '/api/health'
+      path: '/api/health'
+      fullPath: '/api/health'
+      preLoaderRoute: typeof ApiHealthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_app/dashboard/$groupId': {
       id: '/_app/dashboard/$groupId'
       path: '/dashboard/$groupId'
@@ -209,6 +229,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AppRoute: AppRouteWithChildren,
   AuthRoute: AuthRouteWithChildren,
+  ApiHealthRoute: ApiHealthRoute,
   ApiAuthVerifyEmailRoute: ApiAuthVerifyEmailRoute,
 }
 export const routeTree = rootRouteImport

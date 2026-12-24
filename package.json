@@ -11,6 +11,7 @@
     "db:migrate": "node --env-file=local.env node_modules/drizzle-kit/bin.js migrate",
     "db:seed": "bun run db:up && bun run db:migrate && bun --env-file=local.env --env-file=local-app.env scripts/seed.ts",
     "build": "vite build",
+    "deploy": "node scripts/deploy.ts",
     "check": "bun run check:quick && bun run test && bun run build && bun run test:browser",
     "check:quick": "bun run check:format && bun run check:lint && bun run check:types && bun run check:fallow",
     "check:format": "oxfmt --check .",
