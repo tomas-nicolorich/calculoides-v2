@@ -261,39 +261,6 @@ export async function logIn(
   return 'logged-in';
 }
 
-/**
- * Emails a reset link to an account, and nothing to an email without one. The
- * answer waits for neither, and is counted and given the same for both.
- */
-export async function requestPasswordReset(email: string): Promise<'check-email' | Refusal> {
-  const attempt = await countAttempt({ limit: 'resetsToEmail', of: [email.toLowerCase()] });
-  if (typeof attempt === 'string') {
-    return attempt;
-  }
-  inBackground(auth.api.requestPasswordReset({ body: { email, redirectTo: '/reset-password' } }));
-  return 'check-email';
-}
-
-/** `link-invalid` when the link has expired, was used, or its signup was replaced. */
-export async function resetPassword({
-  token,
-  password,
-}: {
-  token: string;
-  password: string;
-}): Promise<'password-reset' | 'link-invalid'> {
-  try {
-    await auth.api.resetPassword({ body: { token, newPassword: password } });
-  } catch (error) {
-    const code = error instanceof APIError ? error.body?.code : undefined;
-    if (code === 'INVALID_TOKEN' || code === 'USER_NOT_FOUND') {
-      return 'link-invalid';
-    }
-    throw error;
-  }
-  return 'password-reset';
-}
-
 export async function logOut(headers: Headers): Promise<void> {
   await auth.api.signOut({ headers });
 }

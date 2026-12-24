@@ -4,22 +4,15 @@ import { backgroundWork } from '../../test/background.ts';
 import { openLink } from '../../test/links.ts';
 import { emailsTo, linkSentTo } from '../../test/outbox.ts';
 import { breakTheSender, fixTheSender, slowSender } from '../../test/sender.ts';
-import { signedIn } from '../../test/users.ts';
+import { logInAs, outbox, signedIn } from '../../test/users.ts';
 import { visitor } from '../../test/visitor.ts';
-import { readSettings } from '../settings/settings.ts';
-import { currentUser, logIn, requestPasswordReset, resetPassword, signUp } from './accounts.ts';
+import { currentUser, signUp } from './accounts.ts';
 import { auth } from './auth.ts';
-
-// The folder that test/database-setup.ts set up for this file.
-const { outbox } = readSettings().email as { outbox: string };
+import { requestPasswordReset, resetPassword } from './password-reset.ts';
 
 /** The one `test/users.ts` signs up with. */
 const password = 'correct horse battery';
 const chosen = 'a brand new password';
-
-function logInAs(email: string, secret: string): ReturnType<typeof logIn> {
-  return logIn({ email, password: secret }, visitor());
-}
 
 /** The headers of one more logged-in browser. */
 async function anotherLogin(email: string): Promise<Headers> {

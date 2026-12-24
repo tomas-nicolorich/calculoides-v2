@@ -1,16 +1,9 @@
 import { createServerFn, createServerOnlyFn } from '@tanstack/react-start';
 import { getRequestHeaders, setResponseHeader } from '@tanstack/react-start/server';
-import {
-  currentUser,
-  logIn,
-  logOut,
-  requestPasswordReset,
-  resendConfirmation,
-  resetPassword,
-  signUp,
-} from './accounts.ts';
+import { currentUser, logIn, logOut, resendConfirmation, signUp } from './accounts.ts';
 import { handleAuthRequest } from './auth.ts';
 import { passwordField, textField } from './input.ts';
+import { requestPasswordReset, resetPassword } from './password-reset.ts';
 
 // Each validator copies only the fields it names, so a browser can't add others.
 
