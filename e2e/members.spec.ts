@@ -17,7 +17,7 @@ async function inDatabase(url: string, run: (client: Client) => Promise<void>): 
   }
 }
 
-/** Puts a User into the Group, signing them up first if needed. No screen invites anyone yet. */
+/** Puts a User into the Group, signing them up first if needed. No screen accepts an Invitation yet. */
 async function addMember(
   url: string,
   groupId: string,
@@ -214,7 +214,7 @@ test.describe('on a phone', () => {
   test('the Owner sees one section at a time, a Member only the list', async ({ page, app }) => {
     const { groupId, mel, sam } = await ownersPage(page, app, 'phone');
     const tabs = page.getByRole('tablist');
-    await expect(tabs.getByRole('tab')).toHaveText(['Members', 'Settings']);
+    await expect(tabs.getByRole('tab')).toHaveText(['Members', 'Invitations', 'Settings']);
     await expect(row(page, mel)).toBeVisible();
     await expect(settings(page)).toBeHidden();
 

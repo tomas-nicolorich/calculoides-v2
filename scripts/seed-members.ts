@@ -1,4 +1,4 @@
-// Gives a seeded Group its other Members. No screen invites anyone yet.
+// Gives a seeded Group its other Members. No screen accepts an Invitation yet.
 import { and, eq } from 'drizzle-orm';
 import { currentMonth } from '../src/calendar/today.ts';
 import { members, periodMembers } from '../src/database/schema.ts';

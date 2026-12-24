@@ -6,6 +6,7 @@ import { NoAccess } from '../groups/no-access.tsx';
 import { LoadError } from '../ui/load-error.tsx';
 import { ChangeOwnerDialog } from './change-owner-dialog.tsx';
 import { GroupSettings } from './group-settings.tsx';
+import { useInvitationsSection } from './invitations.tsx';
 import { MemberList, MemberListSkeleton } from './member-list.tsx';
 import { membersQuery, type MembersPageData } from './queries.ts';
 
@@ -56,15 +57,19 @@ function Sections({ sections }: { sections: Section[] }): ReactElement {
   );
 }
 
-/** The list, and for the Owner the settings of the Group. */
+/** The list, and for the Owner the Invitations and the settings of the Group. */
 function Loaded({ groupId, page }: { groupId: string; page: MembersPageData }): ReactElement {
   const [draft, setDraft] = useState<string | null>(null);
   // `opening` stays after closing, so that the closing dialog keeps what it shows.
   const [dialog, setDialog] = useState({ open: false, opening: 0 });
   const isOwner = page.role === 'owner';
   const others = page.members.filter((member) => !member.isSelf);
+  const invitations = useInvitationsSection({ groupId, groupName: page.name, isOwner });
 
   const sections: Section[] = [{ name: 'Members', content: <MemberList members={page.members} /> }];
+  if (invitations !== null) {
+    sections.push(invitations);
+  }
   // Stays for someone who lost the role while typing, to keep what they typed.
   if (isOwner || draft !== null) {
     sections.push({
