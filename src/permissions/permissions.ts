@@ -17,6 +17,7 @@ const rules = {
   'rename-group': ownerOnly,
   'change-owner': ownerOnly,
   'manage-invitations': ownerOnly,
+  'delete-group': ownerOnly,
 };
 
 export type Action = keyof typeof rules;

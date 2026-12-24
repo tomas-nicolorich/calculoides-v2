@@ -63,7 +63,7 @@ function buttons(page: Page, email: string): Locator {
 }
 
 test('the Owner invites by email, resends and cancels', async ({ page, app }) => {
-  await ownersPage(page, app.outbox, 'owner-invites@example.com');
+  await ownersPage(page, app.outbox, 'inviter-invites@example.com');
   await expect(section(page)).toContainText('No Invitations to show.');
 
   await invite(page, 'Jo@Example.com');
@@ -85,9 +85,9 @@ test('the Owner invites by email, resends and cancels', async ({ page, app }) =>
   );
   await expect(emailsTo(app.outbox, 'jo@example.com')).resolves.toHaveLength(2);
 
-  await invite(page, 'owner-invites@example.com');
+  await invite(page, 'inviter-invites@example.com');
   await expect(message(page)).toHaveText('Ada is already a Member of Flat.');
-  await expect(emailField(page)).toHaveValue('owner-invites@example.com');
+  await expect(emailField(page)).toHaveValue('inviter-invites@example.com');
 
   await buttons(page, 'jo@example.com').getByText('Resend').click();
   await expect(message(page)).toContainText('New link sent to jo@example.com.');
@@ -99,7 +99,7 @@ test('the Owner invites by email, resends and cancels', async ({ page, app }) =>
 });
 
 test('each state of an Invitation offers what can be done with it', async ({ page, app }) => {
-  const groupId = await ownersPage(page, app.outbox, 'owner-states@example.com');
+  const groupId = await ownersPage(page, app.outbox, 'inviter-states@example.com');
   await invite(page, 'late@example.com');
   await expect(row(page, 'late@example.com')).toBeVisible();
   await invite(page, 'no-thanks@example.com');
@@ -150,7 +150,7 @@ function demote(url: string, groupId: string): Promise<void> {
 }
 
 test('losing the Owner role while inviting keeps the email and says why', async ({ page, app }) => {
-  const groupId = await ownersPage(page, app.outbox, 'owner-lost@example.com');
+  const groupId = await ownersPage(page, app.outbox, 'inviter-lost@example.com');
   await emailField(page).fill('kept@example.com');
   await demote(app.databaseUrl, groupId);
 
@@ -162,7 +162,7 @@ test('losing the Owner role while inviting keeps the email and says why', async 
 });
 
 test('losing the Owner role before resending says why', async ({ page, app }) => {
-  const groupId = await ownersPage(page, app.outbox, 'owner-resend@example.com');
+  const groupId = await ownersPage(page, app.outbox, 'inviter-resend@example.com');
   await invite(page, 'waiting@example.com');
   await expect(row(page, 'waiting@example.com')).toBeVisible();
   await demote(app.databaseUrl, groupId);
@@ -177,7 +177,7 @@ test.describe('on a phone', () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
 
   test('the Owner has a tab for Invitations', async ({ page, app }) => {
-    await signUpAndConfirm(page, app.outbox, 'owner-phone@example.com');
+    await signUpAndConfirm(page, app.outbox, 'inviter-phone@example.com');
     await page.getByRole('button', { name: 'New Group' }).click();
     await page.getByLabel('Group Name').fill('Flat');
     await page.getByRole('button', { name: 'Create Group' }).click();

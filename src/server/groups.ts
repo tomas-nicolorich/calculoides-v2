@@ -5,8 +5,17 @@ import { alias } from 'drizzle-orm/pg-core';
 import type { AnyPgColumn } from 'drizzle-orm/pg-core';
 import { currentMonth } from '../calendar/today.ts';
 import { database } from '../database/database.ts';
-import { groups, members, periodMembers, periods, users } from '../database/schema.ts';
+import {
+  expenses,
+  groups,
+  members,
+  periodMembers,
+  periods,
+  transfers,
+  users,
+} from '../database/schema.ts';
 import { createMissingPeriods } from '../periods/create.ts';
+import { changeGroup, type Refusal } from '../permissions/change-group.ts';
 import { currentUser } from './accounts.ts';
 import { isUuid } from './input.ts';
 
@@ -90,6 +99,29 @@ export async function createGroup(
       .insert(periodMembers)
       .values({ groupId, month, memberId: owner.id, incomeCents: 0 });
     return 'created';
+  });
+}
+
+/** Deletes the Group and everything in it, archived months included. */
+export async function deleteGroup(
+  headers: Headers,
+  { groupId }: { groupId: string },
+): Promise<{ outcome: 'done' } | Refusal> {
+  const userId = await signedInUserId(headers);
+  if (!isUuid(groupId)) {
+    return { outcome: 'refused', role: null };
+  }
+  // The Group is held "for update" before anything else, so that the delete can't
+  // deadlock with a write or with month creation, and nothing is added meanwhile.
+  const change = { groupId, userId, action: 'delete-group', lock: 'update' } as const;
+  return changeGroup(change, async (transaction) => {
+    // In this order, because a single delete of the Group fails. The rest goes
+    // with the Periods and the Group. User accounts stay.
+    await transaction.delete(expenses).where(eq(expenses.groupId, groupId));
+    await transaction.delete(transfers).where(eq(transfers.groupId, groupId));
+    await transaction.delete(periods).where(eq(periods.groupId, groupId));
+    await transaction.delete(groups).where(eq(groups.id, groupId));
+    return { outcome: 'done' } as const;
   });
 }
 

@@ -9,7 +9,7 @@ export function Field({
   children,
 }: {
   id: string;
-  label: string;
+  label: ReactNode;
   children: ReactNode;
 }): ReactElement {
   return (
