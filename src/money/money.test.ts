@@ -1,5 +1,24 @@
 import { describe, expect, it } from 'vitest';
-import { formatMoney, formatMoneyCompact } from './money.ts';
+import { formatMoney, formatMoneyCompact, roundedDownShare } from './money.ts';
+
+describe('a proportional share', () => {
+  it('is rounded down, and says what rounding lost', () => {
+    expect(roundedDownShare(100, 1, 3)).toEqual({ share: 33, lost: 1 });
+  });
+
+  // A quota can be negative, and the Amounts Owed split by quotas.
+  it('rounds down for a negative weight too', () => {
+    expect(roundedDownShare(100, -1, 3)).toEqual({ share: -34, lost: 2 });
+  });
+
+  // The product, about 4.6 × 10^18, is past what a number holds exactly.
+  it('stays exact at the largest amounts', () => {
+    expect(roundedDownShare(2_147_483_647, 2_147_483_647, 4_294_967_293)).toEqual({
+      share: 1_073_741_823,
+      lost: 3_221_225_470,
+    });
+  });
+});
 
 describe('money, held in cents', () => {
   it.each([
