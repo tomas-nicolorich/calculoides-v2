@@ -6,11 +6,10 @@ import { and, eq } from 'drizzle-orm';
 import { database } from '../src/database/database.ts';
 import { users } from '../src/database/schema.ts';
 import { logOut, signUp } from '../src/server/accounts.ts';
-import { auth } from '../src/server/auth.ts';
 import { createGroup } from '../src/server/groups.ts';
 import { readSettings } from '../src/settings/settings.ts';
 import { localDatabaseUrl } from './postgres.ts';
-import { addMember } from './seed-members.ts';
+import { join, loggedInHeaders, setIncome } from './seed-members.ts';
 
 /** Who to log in as. README.md says the same. */
 export const seedLogin = { name: 'Ada', email: 'ada@example.com', password: 'local-password' };
@@ -53,7 +52,7 @@ function refuseUnlessLocal(): void {
   }
 }
 
-/** The ID of a confirmed User, who is signed up unless they already are. */
+/** The ID of a confirmed User, who is signed up unless they already are. No screen is involved. */
 async function confirmedUser({ name, email }: { name: string; email: string }): Promise<string> {
   const [known] = await database
     .select({ id: users.id })
@@ -77,19 +76,6 @@ async function confirmedUser({ name, email }: { name: string; email: string }): 
   return user.id;
 }
 
-async function loggedInHeaders(): Promise<Headers> {
-  const { email, password } = seedLogin;
-  const { headers } = await auth.api.signInEmail({
-    body: { email, password },
-    returnHeaders: true,
-  });
-  const cookie = headers
-    .getSetCookie()
-    .map((value) => value.split(';')[0])
-    .join('; ');
-  return new Headers({ cookie });
-}
-
 async function seedGroup(
   headers: Headers,
   ownerId: string,
@@ -99,11 +85,13 @@ async function seedGroup(
   if ((await createGroup(headers, { id, name })) === 'refused') {
     throw new Error(`Another User has the Group ${id}.`);
   }
-  await addMember(id, ownerId, group.ownerIncomeCents);
+  await setIncome(id, ownerId, group.ownerIncomeCents);
   for (const { person, incomeCents } of group.others) {
-    // One after another, so that they join in this order.
-    // oxlint-disable-next-line eslint/no-await-in-loop -- the order is the point
-    await addMember(id, await confirmedUser(person), incomeCents);
+    // oxlint-disable-next-line eslint/no-await-in-loop -- they join one after another, in this order
+    await confirmedUser(person);
+    const answering = { email: person.email, password: seedLogin.password, incomeCents };
+    // oxlint-disable-next-line eslint/no-await-in-loop -- they join one after another, in this order
+    await join(headers, id, answering);
   }
 }
 
@@ -111,7 +99,7 @@ async function seedGroup(
 export async function seed(): Promise<void> {
   refuseUnlessLocal();
   const ownerId = await confirmedUser(seedLogin);
-  const headers = await loggedInHeaders();
+  const headers = await loggedInHeaders(seedLogin.email, seedLogin.password);
   for (const group of seededGroups) {
     // oxlint-disable-next-line eslint/no-await-in-loop -- the Groups are listed in this order
     await seedGroup(headers, ownerId, group);
