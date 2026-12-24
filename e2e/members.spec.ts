@@ -1,75 +1,18 @@
-import { randomUUID } from 'node:crypto';
 import { expect } from '@playwright/test';
 import type { Locator, Page } from '@playwright/test';
-import { Client } from 'pg';
 import { test } from './app.ts';
 import { heading, signUpAndConfirm } from './journey.ts';
+import {
+  addMember,
+  createGroup,
+  makeOwner,
+  noAccess,
+  ownersPage,
+  row,
+  settings,
+} from './members-page.ts';
 
 const notOwner = "You are no longer the Owner of this Group, so this wasn't saved.";
-
-async function inDatabase(url: string, run: (client: Client) => Promise<void>): Promise<void> {
-  const client = new Client({ connectionString: url });
-  await client.connect();
-  try {
-    await run(client);
-  } finally {
-    await client.end();
-  }
-}
-
-/** Puts a User into the Group, signing them up first if needed. No screen accepts an Invitation yet. */
-async function addMember(
-  url: string,
-  groupId: string,
-  { name, email }: { name: string; email: string },
-): Promise<void> {
-  await inDatabase(url, async (client) => {
-    await client.query(
-      'insert into users (id, name, email) values ($1, $2, $3) on conflict (email) do nothing',
-      [randomUUID(), name, email],
-    );
-    await client.query(
-      `insert into members (group_id, user_id) select $1, id from users where email = $2`,
-      [groupId, email],
-    );
-  });
-}
-
-/** Moves the Owner role behind the back of whatever is on screen. */
-async function makeOwner(url: string, groupId: string, email: string): Promise<void> {
-  await inDatabase(url, async (client) => {
-    await client.query('update members set is_owner = false where group_id = $1', [groupId]);
-    await client.query(
-      `update members set is_owner = true
-       where group_id = $1 and user_id = (select id from users where email = $2)`,
-      [groupId, email],
-    );
-  });
-}
-
-/** Creates a Group from My Groups. Returns its ID. */
-async function createGroup(page: Page, name: string): Promise<string> {
-  await page.getByRole('button', { name: 'New Group' }).click();
-  await page.getByLabel('Group Name').fill(name);
-  await page.getByRole('button', { name: 'Create Group' }).click();
-  await expect(page.getByRole('dialog')).toBeHidden();
-  const card = page
-    .getByRole('main')
-    .getByRole('link')
-    .filter({ has: heading(page, name) });
-  const address = await card.getAttribute('href');
-  return address?.split('/').at(-1) ?? '';
-}
-
-function row(page: Page, email: string): Locator {
-  return page.getByRole('list', { name: 'Members' }).getByRole('listitem').filter({
-    hasText: email,
-  });
-}
-
-function settings(page: Page): Locator {
-  return page.getByRole('region', { name: 'Group settings' });
-}
 
 function nameField(page: Page): Locator {
   return settings(page).getByRole('textbox', { name: 'Name' });
@@ -79,20 +22,6 @@ function newOwnerField(page: Page): Locator {
   return page.getByRole('dialog', { name: 'Change the Owner' }).getByRole('combobox', {
     name: 'New Owner',
   });
-}
-
-/** Signs up, creates a Group with Mel and Sam in it, and opens its Members page. */
-async function ownersPage(page: Page, app: { outbox: string; databaseUrl: string }, tag: string) {
-  const owner = `owner-${tag}@example.com`;
-  const mel = `mel-${tag}@example.com`;
-  const sam = `sam-${tag}@example.com`;
-  await signUpAndConfirm(page, app.outbox, owner);
-  const groupId = await createGroup(page, 'Flat');
-  await addMember(app.databaseUrl, groupId, { name: 'Mel Member', email: mel });
-  await addMember(app.databaseUrl, groupId, { name: 'Sam Saver', email: sam });
-  await page.goto(`/members/${groupId}`);
-  await expect(row(page, sam)).toBeVisible();
-  return { groupId, owner, mel, sam };
 }
 
 test('the Owner sees who is in the Group, renames it and hands it over', async ({ page, app }) => {
@@ -109,8 +38,8 @@ test('the Owner sees who is in the Group, renames it and hands it over', async (
   await expect(row(page, owner)).toContainText('Ada (you)');
   await expect(row(page, owner).getByText('Owner', { exact: true })).toBeVisible();
   await expect(row(page, owner).getByTitle('Ada')).toHaveText('AD');
-  // Avatar, name and email only: no income and no join date.
-  await expect(row(page, mel)).toHaveText(`MMMel Member${mel}`);
+  // Avatar, name and email only, and the Owner's button: no income and no join date.
+  await expect(row(page, mel)).toHaveText(`MMMel Member${mel}Remove`);
 
   await expect(nameField(page)).toHaveValue('Flat');
   const save = settings(page).getByRole('button', { name: 'Save' });
@@ -207,8 +136,6 @@ test('a lost answer keeps the name, and trying again saves it', async ({ page, a
   await expect(page.getByRole('button', { name: 'Switch group' })).toHaveText('Attic');
   await expect(settings(page).getByRole('alert')).toHaveCount(0);
 });
-
-const noAccess = "This Group doesn't exist or you no longer have access";
 
 function deleteDialog(page: Page): Locator {
   return page.getByRole('dialog', { name: 'Delete Flat?' });

@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { isDay, monthOf, monthsAfter } from './months.ts';
+import { isDay, monthName, monthOf, monthsAfter, yearOf } from './months.ts';
+
+describe('a month on screen', () => {
+  it('has its English name and its year', () => {
+    expect([monthName('2026-01-01'), yearOf('2026-01-01')]).toStrictEqual(['January', '2026']);
+    expect([monthName('2027-12-01'), yearOf('2027-12-01')]).toStrictEqual(['December', '2027']);
+  });
+});
 
 describe('a day', () => {
   it('is written with four, two and two digits', () => {

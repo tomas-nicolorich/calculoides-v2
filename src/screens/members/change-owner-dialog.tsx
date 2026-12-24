@@ -2,9 +2,9 @@ import { useState } from 'react';
 import type { ReactElement, SubmitEvent } from 'react';
 import { submitNewOwner } from '../../server/members.functions.ts';
 import { Button } from '../ui/button.tsx';
-import { Field, FormError } from '../ui/form.tsx';
+import { FormError } from '../ui/form.tsx';
 import { ResponsiveDialog } from '../ui/responsive-dialog.tsx';
-import { Select } from '../ui/select.tsx';
+import { MemberField } from './member-field.tsx';
 import type { MembersPageData } from './queries.ts';
 import { useGroupSave } from './use-group-save.ts';
 
@@ -50,19 +50,14 @@ export function ChangeOwnerDialog({
       hideCloseButton
     >
       <form onSubmit={submit} className="space-y-4">
-        <Field id="new-owner" label="New Owner">
-          <Select
-            id="new-owner"
-            value={memberId}
-            onChange={setMemberId}
-            // The email tells two people with one name apart.
-            options={others.map((member) => ({
-              value: member.id,
-              label: `${member.name} (${member.email})`,
-            }))}
-            disabled={pending}
-          />
-        </Field>
+        <MemberField
+          id="new-owner"
+          label="New Owner"
+          members={others}
+          value={memberId}
+          onChange={setMemberId}
+          disabled={pending}
+        />
 
         <FormError message={failure} className="text-left" />
 

@@ -39,6 +39,30 @@ export async function blockWrites(table: string): Promise<() => Promise<void>> {
 }
 
 /**
+ * Starts `first` while nobody can write to `table`, and `second` once `first`
+ * waits there, then lets them go on. So `first` gets what both of them want,
+ * and `second` has to wait for it.
+ */
+export async function inTurn<First, Second>(
+  table: string,
+  first: () => Promise<First>,
+  second: () => Promise<Second>,
+): Promise<[First, Second]> {
+  const release = await blockWrites(table);
+  try {
+    const started = first();
+    await untilWaiting(1);
+    const next = second();
+    await untilWaiting(2);
+    await release();
+    return await Promise.all([started, next]);
+  } finally {
+    // Again does nothing: only a failure leaves the table blocked here.
+    await release();
+  }
+}
+
+/**
  * Starts the requests while nobody can write to `table`, and lets them go on
  * once all of them are waiting. So none of them can finish before the others start.
  */

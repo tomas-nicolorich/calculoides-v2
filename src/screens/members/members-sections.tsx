@@ -8,6 +8,8 @@ import { GroupSettings } from './group-settings.tsx';
 import { useInvitationsSection } from './invitations.tsx';
 import { MemberList } from './member-list.tsx';
 import type { MembersPageData } from './queries.ts';
+import { useDepartures } from './use-departures.tsx';
+import { useOpening } from './use-opening.ts';
 
 /** A part of the page, with the name of its tab. */
 interface Section {
@@ -65,14 +67,16 @@ export function MembersSections({
   page: MembersPageData;
 }): ReactElement {
   const [draft, setDraft] = useState<string | null>(null);
-  // `opening` stays after closing, so that the closing dialog keeps what it shows.
-  const [dialog, setDialog] = useState({ open: false, opening: 0 });
-  const [deletion, setDeletion] = useState({ open: false, opening: 0 });
+  const handover = useOpening();
+  const deletion = useOpening();
+  const { dialogs, ...departures } = useDepartures(groupId, page);
   const isOwner = page.role === 'owner';
   const others = page.members.filter((member) => !member.isSelf);
   const invitations = useInvitationsSection({ groupId, groupName: page.name, isOwner });
 
-  const sections: Section[] = [{ name: 'Members', content: <MemberList members={page.members} /> }];
+  const sections: Section[] = [
+    { name: 'Members', content: <MemberList members={page.members} {...departures} /> },
+  ];
   if (invitations !== null) {
     sections.push(invitations);
   }
@@ -86,20 +90,8 @@ export function MembersSections({
           name={page.name}
           draft={draft}
           onDraft={setDraft}
-          onChangeOwner={
-            isOwner && others.length > 0
-              ? () => {
-                  setDialog(({ opening }) => ({ open: true, opening: opening + 1 }));
-                }
-              : undefined
-          }
-          onDelete={
-            isOwner
-              ? () => {
-                  setDeletion(({ opening }) => ({ open: true, opening: opening + 1 }));
-                }
-              : undefined
-          }
+          onChangeOwner={isOwner && others.length > 0 ? handover.show : undefined}
+          onDelete={isOwner ? deletion.show : undefined}
         />
       ),
     });
@@ -113,24 +105,21 @@ export function MembersSections({
       <Sections sections={sections} />
       {/* Outside the settings, so that losing the role doesn't close it. */}
       <ChangeOwnerDialog
-        key={dialog.opening}
-        open={dialog.open}
+        key={handover.opening}
+        open={handover.open}
         groupId={groupId}
         groupName={page.name}
         others={others}
-        onClose={() => {
-          setDialog((current) => ({ ...current, open: false }));
-        }}
+        onClose={handover.close}
       />
       <DeleteGroupDialog
         key={`delete-${deletion.opening}`}
         open={deletion.open}
         groupId={groupId}
         groupName={page.name}
-        onClose={() => {
-          setDeletion((current) => ({ ...current, open: false }));
-        }}
+        onClose={deletion.close}
       />
+      {dialogs}
     </>
   );
 }
