@@ -23,7 +23,7 @@ One command, `bun run check`, runs every check. Quick checks run on each commit,
 **Rounding**
 
 1. **Income Split's monthly total** rounds up to the next cent: €100 over 3 months asks for €33.34 a month. The goal then finishes in the intended month, at most a few cents over.
-2. **Leftover cents** go one each to different Members, starting with whoever lost most to rounding, as Budget Quotas already do. Every Contribution then stays within one cent of its displayed Income Percentage.
+2. **Leftover cents** go one each to different Members, starting with whoever lost most to rounding, as Budget Quotas already do. Every Contribution then stays within one cent of an exact split by income. Changed by Tomas on 2026-12-24: it was a split by the displayed Income Percentage, which made equal earners pay different amounts.
 
 **Tests**
 

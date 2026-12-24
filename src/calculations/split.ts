@@ -8,15 +8,13 @@ export interface PeriodMember {
   income: number;
 }
 
-/**
- * `weightOf`, or the same weight for everyone when no Member has an income, so
- * that the split is then exactly equal.
- */
-export function equallyIfNobodyEarns(
+/** Splits `total` by income, or equally when none of these Members has one. */
+export function splitByIncome(
+  total: number,
   members: readonly PeriodMember[],
-  weightOf: (member: PeriodMember) => number,
-): (member: PeriodMember) => number {
-  return members.every((member) => member.income === 0) ? () => 1 : weightOf;
+): Map<string, number> {
+  const nobodyEarns = members.every((member) => member.income === 0);
+  return splitByWeight(total, members, (member) => (nobodyEarns ? 1 : member.income));
 }
 
 /**

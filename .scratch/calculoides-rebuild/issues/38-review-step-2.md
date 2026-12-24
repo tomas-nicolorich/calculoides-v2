@@ -60,11 +60,11 @@ The quotas come from the incomes, not from the rounded percentages.
 | Case | Contributions a month | Projected Date |
 |---|---|---|
 | Target June 2027, so 5 months to save | A €120, B €80 | May 2027, On Track |
-| €100 by April 2027, three equal incomes: €33.34 a month | A €11.14, B €11.10, C €11.10 | March 2027, On Track |
+| €100 by April 2027, three equal incomes: €33.34 a month | A €11.12, B €11.11, C €11.11 | March 2027, On Track |
 | Target June 2027, but A customises theirs to €20 | A €20, B €80 | October 2027, 4 months late |
 | Target January 2027, so no full month left | A €600, B €400 | January 2027, On Track |
 
-In the second case, equal earners differ by 4 cents, because Income Split follows the percentages on screen: 33.4%, 33.3% and 33.3%. The difference grows with the amount: €300 a month gives €100.20, €99.90 and €99.90.
+Income Split uses the incomes, not the rounded percentages on screen (33.4%, 33.3% and 33.3% in the second case), so equal earners differ by one cent at most. Tomas chose this on 2026-12-24.
 
 **6. Savings ceiling.** A earns €3,000 and B €2,000, and one category costs €4,500, so €300 and €200 remain. A saves €300.01 across two goals and is over the ceiling. B saves exactly €200 and is not.
 
@@ -78,7 +78,7 @@ Fallow 3.59.1 made 290 small changes to `src/calculations`, `src/money/money.ts`
 
 | Where | Change | Why no result changes |
 |---|---|---|
-| `split.ts:45`, `amounts-owed.ts:26` (two) | How equal IDs or equal keys compare | IDs are unique, and payments with the same sender are already in order |
+| `split.ts:43`, `amounts-owed.ts:26` (two) | How equal IDs or equal keys compare | IDs are unique, and payments with the same sender are already in order |
 | `amounts-owed.ts:45`, `74`, `94`, `98`, `125` | `>` or `<` becomes `!=` | The value can't pass 0 or the end: quotas and payments are never negative, and the loops step exactly onto their last value |
 | `amounts-owed.ts:67` (two), `70` (two) | More Members count as senders or receivers | The payment then comes out as 0 or less, and line 74 drops it |
 | `amounts-owed.ts:96` | Sums get the opposite sign | Only whether a sum is 0 matters |

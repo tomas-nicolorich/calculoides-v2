@@ -159,7 +159,7 @@ describe("at Postgres's integer limit", () => {
     const figures = goalFigures(goalOf(largest, '2027-01-01'), members, december);
 
     expect(figures.contributions).toEqual(
-      mapOf({ a: 717_259_538, b: 715_112_055, c: 715_112_054 }),
+      mapOf({ a: 715_827_883, b: 715_827_882, c: 715_827_882 }),
     );
   });
 
@@ -205,16 +205,20 @@ const splitOf = (monthly: number, incomes: Record<string, number>) =>
   goalFigures(goalOf(monthly, '2027-02-01'), membersOf(incomes), december).contributions;
 
 describe('Income Split', () => {
-  it('follows the Income Percentages', () => {
+  it('follows the incomes', () => {
     expect(splitOf(25_000, { a: 60_000, b: 40_000 })).toEqual(mapOf({ a: 15_000, b: 10_000 }));
   });
 
-  // Incomes of 29.06% and 70.94% show as 29.1% and 70.9%, and the money must
-  // match what is shown.
-  it('splits by the percentages with one decimal, not by the incomes', () => {
-    const incomes = { a: 290_600, b: 709_400 };
-    expect(splitOf(25_000, incomes)).toEqual(mapOf({ a: 7275, b: 17_725 }));
-    expect(splitOf(100_000, incomes)).toEqual(mapOf({ a: 29_100, b: 70_900 }));
+  // Incomes of 29.06% and 70.94% show as 29.1% and 70.9%.
+  it('splits by the incomes, not by the percentages with one decimal', () => {
+    expect(splitOf(100_000, { a: 290_600, b: 709_400 })).toEqual(mapOf({ a: 29_060, b: 70_940 }));
+  });
+
+  // Their percentages are 33.4, 33.3 and 33.3.
+  it('asks the same of Members with the same income', () => {
+    expect(splitOf(30_000, { a: 100_000, b: 100_000, c: 100_000 })).toEqual(
+      mapOf({ a: 10_000, b: 10_000, c: 10_000 }),
+    );
   });
 
   // 6733.27, 11099.89 and 15499.85 cents: b and c lost the most.
@@ -225,7 +229,7 @@ describe('Income Split', () => {
   });
 
   // Five shares of 20% of 100,004: each loses the same.
-  it('stays within a cent of every percentage', () => {
+  it('stays within a cent of an exact split', () => {
     expect(splitOf(100_004, { e: 1, d: 1, c: 1, b: 1, a: 1 })).toEqual(
       mapOf({ a: 20_001, b: 20_001, c: 20_001, d: 20_001, e: 20_000 }),
     );
@@ -235,7 +239,6 @@ describe('Income Split', () => {
     expect(splitOf(100_000, { a: 100_000, b: 0 })).toEqual(mapOf({ a: 100_000, b: 0 }));
   });
 
-  // Percentages of 33.4, 33.3 and 33.3 would not split equally.
   it('divides equally when every Member has an income of 0', () => {
     expect(splitOf(30_000, { a: 0, b: 0, c: 0 })).toEqual(
       mapOf({ a: 10_000, b: 10_000, c: 10_000 }),

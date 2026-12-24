@@ -3,8 +3,8 @@
 
 import { monthAfter, monthNumber } from '../calendar/months.ts';
 import { roundedUpQuotient } from '../money/money.ts';
-import { incomeTenths, memberFigures, type Period } from './period.ts';
-import { equallyIfNobodyEarns, type PeriodMember, splitByWeight } from './split.ts';
+import { memberFigures, type Period } from './period.ts';
+import { type PeriodMember, splitByIncome } from './split.ts';
 
 interface SavingsGoal {
   target: number;
@@ -13,17 +13,6 @@ interface SavingsGoal {
   targetMonth: string;
   /** The customised Contributions, by Member ID. */
   customised: ReadonlyMap<string, number>;
-}
-
-/** `monthly` split by Income Percentage, or equally when nobody has an income. */
-function incomeSplit(monthly: number, members: readonly PeriodMember[]): Map<string, number> {
-  const tenths = incomeTenths(members);
-  // The rounded percentages of an equal split aren't equal: 33.4, 33.3 and 33.3.
-  return splitByWeight(
-    monthly,
-    members,
-    equallyIfNobodyEarns(members, (member) => tenths.get(member.id) ?? 0),
-  );
 }
 
 type Forecast =
@@ -73,7 +62,7 @@ export function goalFigures(
   const monthsLeft = monthNumber(goal.targetMonth) - monthNumber(currentMonth) - 1;
   const monthly = monthsLeft > 0 ? roundedUpQuotient(remaining, monthsLeft) : remaining;
   const contributions = new Map(
-    [...incomeSplit(monthly, members)].map(([id, amount]) => [
+    [...splitByIncome(monthly, members)].map(([id, amount]) => [
       id,
       goal.customised.get(id) ?? amount,
     ]),

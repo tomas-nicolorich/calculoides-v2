@@ -286,7 +286,7 @@ The database enforces how records fit together, at most one Owner per Group, val
   2. Spending above the amount stays with whoever paid. If several Members paid, they share the extra in proportion to what each paid.
   3. Across all marked categories, each Member's payments (without the extra) minus their parts gives one difference. Members below zero send money to Members above zero, in as few payments as possible.
   4. Categories with "No Members selected" or an amount of €0 are skipped, even if they have Transfers. Former Members count in the month they leave.
-- **Income Split:** the remaining amount divided by the months remaining, rounded up to the next cent. Leftover cents go one each to different Members, starting with whoever lost most to rounding.
+- **Income Split:** the remaining amount divided by the months remaining, rounded up to the next cent, then split by income like a Budget Quota. It uses the incomes, not the rounded Income Percentages, so equal incomes give equal Contributions. Leftover cents go one each to different Members, starting with whoever lost most to rounding.
 - **Months remaining** leaves out the Current Period and the target month. With no full month left, Income Split asks for the whole remainder in one Contribution.
 - **Projected Date** is the month of the last Contribution needed, counting from next month. A goal is On Track if that is the target month or earlier. The earliest target anyone can pick is next month.
 

@@ -36,6 +36,6 @@ Pure functions in whole cents that work out each Member's Income Percentage, Bud
 
 **Splitting and rounding** (36, 37)
 
-- `splitByWeight(total, members, weightOf)` in `split.ts` splits any whole total by largest remainder, with the spec's tie rule. A weight can be negative if the weights add up to more than 0. For an equal split, pass `() => 1`.
+- `splitByWeight(total, members, weightOf)` in `split.ts` splits any whole total by largest remainder, with the spec's tie rule. A weight can be negative if the weights add up to more than 0. `splitByIncome(total, members)` uses it to split by income, or equally when none of those Members has one.
 - Other rounding, such as rounding up, goes into `src/money/money.ts` next to `roundedDownShare`.
 - Fallow rejects an exported type that nothing imports, so export a type of `period.ts` when you first import it.

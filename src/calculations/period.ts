@@ -1,6 +1,6 @@
 // The figures of one Period. Amounts are whole cents.
 
-import { equallyIfNobodyEarns, type PeriodMember, splitByWeight } from './split.ts';
+import { type PeriodMember, splitByIncome } from './split.ts';
 
 /** A Budget Category's amount and selection in one Period. */
 export interface PeriodCategory {
@@ -58,11 +58,11 @@ export function budgetQuotas(
   members: readonly PeriodMember[],
 ): MemberCents {
   const { appliesTo, amount } = category;
-  const isResponsible = ({ id }: PeriodMember) =>
-    appliesTo === 'everyone' || appliesTo.includes(id);
-  const responsible = members.filter((member) => isResponsible(member));
-  const weightOf = equallyIfNobodyEarns(responsible, (member) => member.income);
-  return splitByWeight(amount, members, (member) => (isResponsible(member) ? weightOf(member) : 0));
+  const responsible = members.filter(
+    ({ id }) => appliesTo === 'everyone' || appliesTo.includes(id),
+  );
+  const quotas = splitByIncome(amount, responsible);
+  return new Map(members.map(({ id }) => [id, quotas.get(id) ?? 0]));
 }
 
 /** What one category's Records make of its quotas. */
@@ -120,18 +120,11 @@ export function memberFigures(period: Period): Map<string, MemberFigures> {
 }
 
 /**
- * Each Member's Income Percentage in tenths, adding up to 1000. They are equal
- * when nobody has an income.
+ * Each Member's Income Percentage, with one decimal, adding up to 100.0. They are
+ * as equal as one decimal allows when nobody has an income. They are for showing:
+ * amounts are split by income, so that equal incomes give equal amounts.
  */
-export function incomeTenths(members: readonly PeriodMember[]): Map<string, number> {
-  return splitByWeight(
-    1000,
-    members,
-    equallyIfNobodyEarns(members, (member) => member.income),
-  );
-}
-
-/** As `incomeTenths`, but with one decimal, adding up to 100.0. */
 export function incomePercentages(members: readonly PeriodMember[]): Map<string, number> {
-  return new Map([...incomeTenths(members)].map(([id, value]) => [id, value / 10]));
+  const tenths = splitByIncome(1000, members);
+  return new Map([...tenths].map(([id, value]) => [id, value / 10]));
 }

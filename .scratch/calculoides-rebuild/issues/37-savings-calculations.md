@@ -31,6 +31,7 @@ Pure functions that work out a Savings Goal's Contributions, Projected Date and 
 
 - `goalFigures(goal, members, currentMonth)` gives one goal's Contributions and forecast. `members` are those who haven't left, so leave out a Member who left this month, although their quotas still count in the Current Period.
 - `goal.customised` holds the stored customised Contributions. For the calculated amounts, as after "Reset to Income Split", pass it without them.
+- Income Split uses the incomes, so a Contribution can differ a little from the Income Percentage shown next to it.
 - A forecast's `status` is `reached`, `never`, `on-track` or `late`. `reached` has no Projected Date, and every Contribution is then 0, customised ones too.
 - A very small customised amount can put the Projected Date past the year 9999, which `new Date(text)` can't read.
 - `membersOverCeiling(contributionsOfEveryGoal, currentPeriod)` takes each goal's `contributions` and the whole Current Period. A Member with a negative Remaining Balance is over even when they save nothing.

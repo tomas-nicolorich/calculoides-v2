@@ -112,7 +112,7 @@ The monthly amount a **Member** saves toward a **Savings Goal**.
 _Avoid_: Allocation, payment
 
 **Income Split**:
-The default state of a **Savings Goal**, in which every **Contribution** follows the **Members**' **Income Percentages**.
+The default state of a **Savings Goal**, in which the **Contributions** are in proportion to the **Members**' incomes, or equal when nobody has an income.
 _Avoid_: Auto-split, default allocation, proportional split
 
 **Current Amount**:
