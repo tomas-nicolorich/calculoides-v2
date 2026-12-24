@@ -6,7 +6,7 @@ import { Button } from '../ui/button.tsx';
 import { Field, FormError } from '../ui/form.tsx';
 import { Input } from '../ui/input.tsx';
 import { ResponsiveDialog } from '../ui/responsive-dialog.tsx';
-import { groupsKey } from './queries.ts';
+import { reloadGroups } from './queries.ts';
 
 interface CreateGroupDialogProps {
   open: boolean;
@@ -26,9 +26,7 @@ export function CreateGroupDialog({
     mutationFn: (groupName: string) => submitNewGroup({ data: { id: groupId, name: groupName } }),
     onSuccess: async (outcome) => {
       if (outcome === 'created') {
-        // A load that started before the save would miss the new Group.
-        await queryClient.cancelQueries({ queryKey: groupsKey });
-        await queryClient.invalidateQueries({ queryKey: groupsKey });
+        await reloadGroups(queryClient);
         onClose();
       }
     },
