@@ -1,4 +1,5 @@
-// What every email looks like: a heading, one paragraph, one button and a note.
+// What every email looks like around its own words. Most are an `ActionEmail`:
+// a heading, one paragraph, one button and a note.
 import type { ReactElement, ReactNode } from 'react';
 import { Body, Button, Container, Head, Heading, Hr, Html, Preview, Text } from 'react-email';
 
@@ -25,22 +26,14 @@ const noteStyle = { fontSize: '14px', color: '#999' };
 const rule = { borderColor: '#eee' };
 const footer = { fontSize: '12px', color: '#999', textAlign: 'center' as const };
 
-export function ActionEmail({
+export function EmailLayout({
   preview,
   heading,
-  link,
-  label,
-  note,
   children,
 }: {
   /** What the inbox shows next to the subject. */
   preview: string;
   heading: string;
-  link: string;
-  /** What the button says. */
-  label: string;
-  /** The small print under the button, such as for someone who didn't expect the email. */
-  note: ReactNode;
   children: ReactNode;
 }): ReactElement {
   return (
@@ -50,17 +43,50 @@ export function ActionEmail({
         <Preview>{preview}</Preview>
         <Container style={container}>
           <Heading style={headingStyle}>{heading}</Heading>
-          <Text style={text}>{children}</Text>
-          <div style={action}>
-            <Button href={link} style={button}>
-              {label}
-            </Button>
-          </div>
-          <Text style={noteStyle}>{note}</Text>
+          {children}
           <Hr style={rule} />
           <Text style={footer}>Calculoides - Shared budget tracking for groups</Text>
         </Container>
       </Body>
     </Html>
+  );
+}
+
+export function EmailText({ children }: { children: ReactNode }): ReactElement {
+  return <Text style={text}>{children}</Text>;
+}
+
+/** The small print at the end, such as for someone who didn't expect the email. */
+export function EmailNote({ children }: { children: ReactNode }): ReactElement {
+  return <Text style={noteStyle}>{children}</Text>;
+}
+
+/** An email that exists for one link. */
+export function ActionEmail({
+  preview,
+  heading,
+  link,
+  label,
+  note,
+  children,
+}: {
+  preview: string;
+  heading: string;
+  link: string;
+  /** What the button says. */
+  label: string;
+  note: ReactNode;
+  children: ReactNode;
+}): ReactElement {
+  return (
+    <EmailLayout preview={preview} heading={heading}>
+      <EmailText>{children}</EmailText>
+      <div style={action}>
+        <Button href={link} style={button}>
+          {label}
+        </Button>
+      </div>
+      <EmailNote>{note}</EmailNote>
+    </EmailLayout>
   );
 }

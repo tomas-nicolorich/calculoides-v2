@@ -4,6 +4,8 @@ import { deliver } from './deliver.ts';
 import type { Envelope } from './deliver.ts';
 import AccountExists from './templates/account-exists.tsx';
 import ConfirmEmail from './templates/confirm-email.tsx';
+import ConfirmNewEmail from './templates/confirm-new-email.tsx';
+import EmailChanged from './templates/email-changed.tsx';
 import Invitation from './templates/invitation.tsx';
 import ResetPassword from './templates/reset-password.tsx';
 
@@ -29,6 +31,22 @@ async function send(email: Email): Promise<void> {
 
 export function sendConfirmationEmail({ to, link }: { to: string; link: string }): Promise<void> {
   return send({ to, link, subject: 'Confirm your email', content: <ConfirmEmail link={link} /> });
+}
+
+export function sendNewEmailLink({ to, link }: { to: string; link: string }): Promise<void> {
+  const content = <ConfirmNewEmail link={link} />;
+  return send({ to, link, subject: 'Confirm your new email', content });
+}
+
+export function sendEmailChangedNotice({
+  to,
+  newEmail,
+}: {
+  to: string;
+  newEmail: string;
+}): Promise<void> {
+  const content = <EmailChanged newEmail={newEmail} />;
+  return send({ to, subject: 'Your email was changed', content });
 }
 
 export function sendAccountExistsEmail({

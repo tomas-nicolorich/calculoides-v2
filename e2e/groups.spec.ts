@@ -38,7 +38,7 @@ function menu(page: Page, name: 'Primary' | 'Tabs'): Locator {
 test('journey 1: sign up, confirm the email and create a Group', async ({ page, app }) => {
   await signUpAndConfirm(page, app.outbox, 'journey@example.com');
   await expect(page.getByText('You are not part of any groups yet.')).toBeVisible();
-  await expect(menu(page, 'Primary')).toHaveText(['Groups']);
+  await expect(menu(page, 'Primary')).toHaveText(['Groups', 'Profile']);
 
   await page.getByRole('button', { name: 'Create your first group' }).click();
   const dialog = page.getByRole('dialog', { name: 'Create New Group' });
@@ -62,7 +62,7 @@ test('journey 1: sign up, confirm the email and create a Group', async ({ page, 
 
   await openGroup(page, 'Flat 4B');
   await expect(page).toHaveURL(/\/dashboard\/[0-9a-f-]{36}$/u);
-  await expect(menu(page, 'Primary')).toHaveText(['Dashboard', 'Members', 'Groups']);
+  await expect(menu(page, 'Primary')).toHaveText(['Dashboard', 'Members', 'Groups', 'Profile']);
   await expect(page.getByRole('button', { name: 'Switch group' })).toHaveText('Flat 4B');
 
   await menu(page, 'Primary').filter({ hasText: 'Groups' }).click();
@@ -299,7 +299,7 @@ test("nobody but its Members can read a Group, on screen or from the server's fu
     // oxlint-disable-next-line eslint/no-await-in-loop -- one tab, three visits
     await expect(outsiderPage.getByText(noAccess)).toBeVisible();
     // oxlint-disable-next-line eslint/no-await-in-loop -- one tab, three visits
-    await expect(menu(outsiderPage, 'Primary')).toHaveText(['Groups']);
+    await expect(menu(outsiderPage, 'Primary')).toHaveText(['Groups', 'Profile']);
   }
   await outsiderPage.getByRole('button', { name: 'Go to Groups' }).click();
   await expect(outsiderPage).toHaveURL('/groups');
@@ -339,7 +339,7 @@ test('the sidebar collapses, and stays that way', async ({ page, app }) => {
   await page.getByRole('link', { name: 'Groups', exact: true }).hover();
   await expect(page.locator('div[data-rail]').getByText('Groups', { exact: true })).toBeVisible();
   await openGroup(page, 'Rail');
-  await expect(menu(page, 'Primary')).toHaveCount(3);
+  await expect(menu(page, 'Primary')).toHaveCount(4);
 
   await page.getByRole('button', { name: 'Expand sidebar' }).click();
   await expect(sidebar).toHaveCSS('width', '232px');
@@ -376,7 +376,7 @@ test.describe('on a phone', () => {
     const sheet = page.getByRole('dialog', { name: 'More' });
     await expectBottomSheet(sheet);
     await expect(sheet).toContainText('Ada · phone@example.com');
-    await expect(sheet.getByRole('link')).toHaveCount(0);
+    await expect(sheet.getByRole('link')).toHaveText(['Profile']);
     await sheet.getByRole('button', { name: 'Dark Mode' }).click();
     await expect(page.locator('html')).toHaveClass(/(?:^| )dark(?: |$)/u);
     await sheet.getByRole('button', { name: 'Close' }).click();

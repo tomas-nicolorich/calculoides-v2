@@ -14,6 +14,7 @@ import { Route as AppRouteImport } from './routes/_app'
 import { Route as AuthRouteImport } from './routes/_auth'
 import { Route as OpenRouteImport } from './routes/_open'
 import { Route as AppGroupsRouteImport } from './routes/_app/groups'
+import { Route as AppProfileRouteImport } from './routes/_app/profile'
 import { Route as AuthLoginRouteImport } from './routes/_auth/login'
 import { Route as AuthSignupRouteImport } from './routes/_auth/signup'
 import { Route as OpenConfirmationRouteImport } from './routes/_open/confirmation'
@@ -45,6 +46,11 @@ const OpenRoute = OpenRouteImport.update({
 const AppGroupsRoute = AppGroupsRouteImport.update({
   id: '/groups',
   path: '/groups',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppProfileRoute = AppProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
   getParentRoute: () => AppRoute,
 } as any)
 const AuthLoginRoute = AuthLoginRouteImport.update({
@@ -102,6 +108,7 @@ const ApiAuthResetPasswordTokenRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/groups': typeof AppGroupsRoute
+  '/profile': typeof AppProfileRoute
   '/login': typeof AuthLoginRoute
   '/signup': typeof AuthSignupRoute
   '/confirmation': typeof OpenConfirmationRoute
@@ -116,6 +123,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/groups': typeof AppGroupsRoute
+  '/profile': typeof AppProfileRoute
   '/login': typeof AuthLoginRoute
   '/signup': typeof AuthSignupRoute
   '/confirmation': typeof OpenConfirmationRoute
@@ -134,6 +142,7 @@ export interface FileRoutesById {
   '/_auth': typeof AuthRouteWithChildren
   '/_open': typeof OpenRouteWithChildren
   '/_app/groups': typeof AppGroupsRoute
+  '/_app/profile': typeof AppProfileRoute
   '/_auth/login': typeof AuthLoginRoute
   '/_auth/signup': typeof AuthSignupRoute
   '/_open/confirmation': typeof OpenConfirmationRoute
@@ -150,6 +159,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/groups'
+    | '/profile'
     | '/login'
     | '/signup'
     | '/confirmation'
@@ -164,6 +174,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/groups'
+    | '/profile'
     | '/login'
     | '/signup'
     | '/confirmation'
@@ -181,6 +192,7 @@ export interface FileRouteTypes {
     | '/_auth'
     | '/_open'
     | '/_app/groups'
+    | '/_app/profile'
     | '/_auth/login'
     | '/_auth/signup'
     | '/_open/confirmation'
@@ -238,6 +250,13 @@ declare module '@tanstack/react-router' {
       path: '/groups'
       fullPath: '/groups'
       preLoaderRoute: typeof AppGroupsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/profile': {
+      id: '/_app/profile'
+      path: '/profile'
+      fullPath: '/profile'
+      preLoaderRoute: typeof AppProfileRouteImport
       parentRoute: typeof AppRoute
     }
     '/_auth/login': {
@@ -315,12 +334,14 @@ declare module '@tanstack/react-router' {
 
 interface AppRouteChildren {
   AppGroupsRoute: typeof AppGroupsRoute
+  AppProfileRoute: typeof AppProfileRoute
   AppDashboardGroupIdRoute: typeof AppDashboardGroupIdRoute
   AppMembersGroupIdRoute: typeof AppMembersGroupIdRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
   AppGroupsRoute: AppGroupsRoute,
+  AppProfileRoute: AppProfileRoute,
   AppDashboardGroupIdRoute: AppDashboardGroupIdRoute,
   AppMembersGroupIdRoute: AppMembersGroupIdRoute,
 }

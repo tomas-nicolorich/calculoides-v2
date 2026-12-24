@@ -132,7 +132,10 @@ function sendAccountExists(email: string): Promise<EmailOutcome> {
 }
 
 /** Waits for the work, and at least this long. */
-async function atLeast<Result>(milliseconds: number, work: Promise<Result>): Promise<Result> {
+export async function atLeast<Result>(
+  milliseconds: number,
+  work: Promise<Result>,
+): Promise<Result> {
   const [result] = await Promise.all([work, sleep(milliseconds)]);
   return result;
 }

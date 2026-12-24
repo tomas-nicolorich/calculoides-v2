@@ -3,6 +3,7 @@ import type { ShownUser } from './logged-in-user.ts';
 import { PhoneTabBar } from './phone-tab-bar.tsx';
 import { PhoneTopBar } from './phone-top-bar.tsx';
 import { Sidebar } from './sidebar.tsx';
+import { useLeaveAfterSignOut } from './signed-out.ts';
 
 /**
  * The frame around every screen of a logged-in User. Desktop and phone parts
@@ -15,6 +16,7 @@ export function AppShell({
   user: ShownUser;
   children: ReactNode;
 }): ReactElement {
+  useLeaveAfterSignOut();
   return (
     <div className="flex min-h-dvh bg-slate-50 dark:bg-slate-950">
       <Sidebar />
