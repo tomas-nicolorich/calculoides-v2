@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { everyone, flat, type Who } from '../../test/flat.ts';
 import { database } from '../database/database.ts';
 import { groups, members } from '../database/schema.ts';
+import { deleteGroup } from './groups.ts';
 import { changeOwner, membersPage, renameGroup } from './members.ts';
 
 type Flat = Awaited<ReturnType<typeof flat>>;
@@ -40,6 +41,12 @@ const rows: Row[] = [
       const { outcome } = await changeOwner(people[who].headers, { groupId, memberId });
       return outcome === 'done';
     },
+  },
+  {
+    action: 'delete the Group',
+    allowed: ['Owner'],
+    attempt: async ({ groupId, people }, who) =>
+      (await deleteGroup(people[who].headers, { groupId })).outcome === 'done',
   },
 ];
 

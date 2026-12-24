@@ -5,6 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import { NoAccess } from '../groups/no-access.tsx';
 import { LoadError } from '../ui/load-error.tsx';
 import { ChangeOwnerDialog } from './change-owner-dialog.tsx';
+import { DeleteGroupDialog } from './delete-group-dialog.tsx';
 import { GroupSettings } from './group-settings.tsx';
 import { MemberList, MemberListSkeleton } from './member-list.tsx';
 import { membersQuery, type MembersPageData } from './queries.ts';
@@ -61,6 +62,7 @@ function Loaded({ groupId, page }: { groupId: string; page: MembersPageData }): 
   const [draft, setDraft] = useState<string | null>(null);
   // `opening` stays after closing, so that the closing dialog keeps what it shows.
   const [dialog, setDialog] = useState({ open: false, opening: 0 });
+  const [deletion, setDeletion] = useState({ open: false, opening: 0 });
   const isOwner = page.role === 'owner';
   const others = page.members.filter((member) => !member.isSelf);
 
@@ -79,6 +81,13 @@ function Loaded({ groupId, page }: { groupId: string; page: MembersPageData }): 
             isOwner && others.length > 0
               ? () => {
                   setDialog(({ opening }) => ({ open: true, opening: opening + 1 }));
+                }
+              : undefined
+          }
+          onDelete={
+            isOwner
+              ? () => {
+                  setDeletion(({ opening }) => ({ open: true, opening: opening + 1 }));
                 }
               : undefined
           }
@@ -102,6 +111,15 @@ function Loaded({ groupId, page }: { groupId: string; page: MembersPageData }): 
         others={others}
         onClose={() => {
           setDialog((current) => ({ ...current, open: false }));
+        }}
+      />
+      <DeleteGroupDialog
+        key={`delete-${deletion.opening}`}
+        open={deletion.open}
+        groupId={groupId}
+        groupName={page.name}
+        onClose={() => {
+          setDeletion((current) => ({ ...current, open: false }));
         }}
       />
     </>

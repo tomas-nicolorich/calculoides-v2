@@ -26,6 +26,17 @@ async function actorIn(
     : { memberId: member.memberId, role: member.isOwner ? 'owner' : 'member' };
 }
 
+interface Change {
+  groupId: string;
+  userId: string;
+  action: Action;
+  /**
+   * How the Group's row is held. "no key update", the default, lets rows that
+   * point at the Group still be added. A delete takes "update", which doesn't.
+   */
+  lock?: 'no key update' | 'update';
+}
+
 /**
  * Runs `change` in a transaction that holds the Group's row, after creating the
  * missing months. Until it ends, no other such change and no write to a month
@@ -33,18 +44,18 @@ async function actorIn(
  * the transaction, whatever else decides it.
  */
 export async function changeGroup<Result>(
-  { groupId, userId, action }: { groupId: string; userId: string; action: Action },
+  { groupId, userId, action, lock = 'no key update' }: Change,
   change: (transaction: Transaction, actor: Actor) => Promise<Result>,
 ): Promise<Result | Refusal> {
   await createMissingPeriods([groupId]);
   return database.transaction(async (transaction) => {
     // It has to be a statement of its own: the next one sees what was changed
-    // while this one waited. "No key" lets rows that point at the Group be added.
+    // while this one waited.
     await transaction
       .select({ id: groups.id })
       .from(groups)
       .where(eq(groups.id, groupId))
-      .for('no key update');
+      .for(lock);
     const actor = await actorIn(transaction, groupId, userId);
     if (actor === null || !may(actor, action)) {
       return { outcome: 'refused', role: actor?.role ?? null };
