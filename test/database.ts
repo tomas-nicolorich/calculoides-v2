@@ -17,11 +17,11 @@ export function newRunName(): string {
 }
 
 /**
- * A migrated database of its own inside the run. Returns its address. Postgres
- * must be running: each runner's global setup starts it once, because workers
- * would race to create the container.
+ * A database of its own inside the run, without tables. Returns its address.
+ * Postgres must be running: each runner's global setup starts it once, because
+ * workers would race to create the container.
  */
-export async function createThrowawayDatabase(run: string): Promise<string> {
+export async function createEmptyDatabase(run: string): Promise<string> {
   const name = `${run}_${uniqueSuffix()}`;
   const server = new Client({ connectionString: localDatabaseUrl });
   await server.connect();
@@ -30,10 +30,16 @@ export async function createThrowawayDatabase(run: string): Promise<string> {
 
   const url = new URL(localDatabaseUrl);
   url.pathname = `/${name}`;
-  const pool = new Pool({ connectionString: url.href });
+  return url.href;
+}
+
+/** The same, with the app's tables. */
+export async function createThrowawayDatabase(run: string): Promise<string> {
+  const url = await createEmptyDatabase(run);
+  const pool = new Pool({ connectionString: url });
   await migrate(drizzle({ client: pool }), { migrationsFolder });
   await pool.end();
-  return url.href;
+  return url;
 }
 
 export async function dropThrowawayDatabases(run: string): Promise<void> {

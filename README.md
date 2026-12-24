@@ -29,3 +29,11 @@ bun run check                      # plus tests, build and the browser tests
 After changing `src/database/schema.ts`, run `bun run db:generate`.
 
 `main` takes changes only through pull requests, and GitHub runs `bun run check` on each one. Merging deploys nothing.
+
+## Deploy
+
+```sh
+bun run deploy
+```
+
+It needs a clean `main` that matches GitHub, a logged-in Vercel CLI and an unlocked vault. It runs the check, migrates production, deploys, and looks at the live app. If the live app is wrong, it prints how to return to the previous version. [First deploy](docs/first-deploy.md) lists what has to exist before the first one.

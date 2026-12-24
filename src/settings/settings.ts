@@ -37,6 +37,8 @@ interface Settings {
   authUrl: string;
   authSecret: string;
   email: EmailSettings;
+  /** The commit that `bun run deploy` deployed. */
+  version: string;
 }
 
 /** What the running app needs. */
@@ -46,6 +48,7 @@ export function readSettings(environment: Environment = process.env): Settings {
     authUrl: required(environment, 'BETTER_AUTH_URL'),
     authSecret: required(environment, 'BETTER_AUTH_SECRET'),
     email: readEmailSettings(environment),
+    version: optional(environment, 'APP_VERSION') ?? 'local',
   };
 }
 

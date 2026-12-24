@@ -23,7 +23,9 @@ describe('settings', () => {
       authUrl: 'http://localhost:3000',
       authSecret: 'made-up',
       email: { outbox: '.emails' },
+      version: 'local',
     });
+    expect(readSettings({ ...complete, APP_VERSION: 'abc123' }).version).toBe('abc123');
   });
 
   it('sends through Resend when it has a Resend key', () => {
