@@ -16,8 +16,25 @@ const messages = {
   failed: generalError,
 };
 
-/** `next` is the screen to return to, when a login expired. */
-export function LoginForm({ next }: { next: string | undefined }): ReactElement {
+const signUpPage = (
+  <Link to="/signup" className="text-brand-balance hover:underline font-medium">
+    Sign Up
+  </Link>
+);
+
+/**
+ * `next` is the screen to return to: after a login that expired, or to an
+ * Invitation, which also fills in `email` and has its own way to sign up.
+ */
+export function LoginForm({
+  next,
+  email: filledIn,
+  signUp = signUpPage,
+}: {
+  next: string | undefined;
+  email?: string;
+  signUp?: ReactElement;
+}): ReactElement {
   const hydrated = useHydrated();
   const navigate = useNavigate();
   const [pending, setPending] = useState(false);
@@ -60,6 +77,7 @@ export function LoginForm({ next }: { next: string | undefined }): ReactElement 
           type="email"
           placeholder="name@example.com"
           autoComplete="email"
+          defaultValue={filledIn}
           autoFocus
         />
         <PasswordField key={clearings} autoComplete="current-password" />
@@ -84,12 +102,7 @@ export function LoginForm({ next }: { next: string | undefined }): ReactElement 
           {pending ? 'Signing in…' : 'Sign In'}
         </Button>
 
-        <AuthFooter>
-          Don&apos;t have an account?{' '}
-          <Link to="/signup" className="text-brand-balance hover:underline font-medium">
-            Sign Up
-          </Link>
-        </AuthFooter>
+        <AuthFooter>Don&apos;t have an account? {signUp}</AuthFooter>
       </form>
     </AuthCard>
   );

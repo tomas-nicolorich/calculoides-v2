@@ -3,8 +3,9 @@ import { useState } from 'react';
 import type { ComponentProps, ReactElement, ReactNode } from 'react';
 import { Link } from '@tanstack/react-router';
 import { Eye, EyeOff } from 'lucide-react';
+import { Button } from '../ui/button.tsx';
 import { Card } from '../ui/card.tsx';
-import { Field } from '../ui/form.tsx';
+import { Field, FormError } from '../ui/form.tsx';
 import { IconButton } from '../ui/icon-button.tsx';
 import { Input } from '../ui/input.tsx';
 
@@ -88,6 +89,48 @@ export function PasswordField({
         </IconButton>
       }
     />
+  );
+}
+
+/**
+ * The end of a signup form: the password twice, what went wrong, and the button.
+ * The passwords empty when `clearings` changes.
+ */
+export function SignupEnd({
+  clearings,
+  mismatch,
+  failure,
+  disabled,
+  pending,
+}: {
+  clearings: number;
+  mismatch: string | null;
+  failure: string | null;
+  disabled: boolean;
+  pending: boolean;
+}): ReactElement {
+  return (
+    <>
+      <PasswordField
+        key={`password-${clearings}`}
+        autoComplete="new-password"
+        minLength={8}
+        maxLength={128}
+      />
+      <PasswordField
+        key={`repeated-${clearings}`}
+        id="confirmPassword"
+        label="Confirm Password"
+        autoComplete="new-password"
+      />
+
+      <FormError message={mismatch} />
+      <FormError message={failure} />
+
+      <Button type="submit" variant="income" className="w-full h-10 mt-6" disabled={disabled}>
+        {pending ? 'Creating account…' : 'Sign Up'}
+      </Button>
+    </>
   );
 }
 

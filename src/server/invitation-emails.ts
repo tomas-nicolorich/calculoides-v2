@@ -14,7 +14,7 @@ import { countAttempt } from './attempts.ts';
 const lifetimeSeconds = 7 * 24 * 60 * 60;
 
 /** What `invitations.token_hash` holds for a token. */
-function hashOf(token: string): string {
+export function hashOf(token: string): string {
   return createHash('sha256').update(token).digest('hex');
 }
 

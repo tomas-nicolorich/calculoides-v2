@@ -3,9 +3,8 @@ import type { ReactElement, SubmitEvent } from 'react';
 import { Link, useHydrated } from '@tanstack/react-router';
 import { submitSignup } from '../../server/accounts.functions.ts';
 import { Alert } from '../ui/alert.tsx';
-import { Button } from '../ui/button.tsx';
 import { FormError } from '../ui/form.tsx';
-import { AuthCard, AuthFooter, CardLink, FormField, PasswordField } from './auth-card.tsx';
+import { AuthCard, AuthFooter, CardLink, FormField, SignupEnd } from './auth-card.tsx';
 import {
   generalError,
   tooMany,
@@ -151,30 +150,13 @@ export function SignupForm(): ReactElement {
           placeholder="name@example.com"
           autoComplete="email"
         />
-        <PasswordField
-          key={`password-${clearings}`}
-          autoComplete="new-password"
-          minLength={8}
-          maxLength={128}
-        />
-        <PasswordField
-          key={`repeated-${clearings}`}
-          id="confirmPassword"
-          label="Confirm Password"
-          autoComplete="new-password"
-        />
-
-        <FormError message={mismatch} />
-        <FormError message={failure} />
-
-        <Button
-          type="submit"
-          variant="income"
-          className="w-full h-10 mt-6"
+        <SignupEnd
+          clearings={clearings}
+          mismatch={mismatch}
+          failure={failure}
           disabled={!hydrated || pending}
-        >
-          {pending ? 'Creating account…' : 'Sign Up'}
-        </Button>
+          pending={pending}
+        />
 
         <AuthFooter>
           Already have an account?{' '}

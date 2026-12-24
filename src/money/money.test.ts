@@ -1,5 +1,26 @@
 import { describe, expect, it } from 'vitest';
-import { formatMoney, formatMoneyCompact, roundedDownShare } from './money.ts';
+import { centsOf, formatMoney, formatMoneyCompact, roundedDownShare } from './money.ts';
+
+describe('a typed amount', () => {
+  it.each([
+    ['0', 0],
+    ['2500', 250_000],
+    ['1234.5', 123_450],
+    // 1.15 × 100 is 114.999… as a number.
+    ['1.15', 115],
+    ['.07', 7],
+    ['21474836.47', 2_147_483_647],
+  ])('reads %s as cents', (typed, cents) => {
+    expect(centsOf(typed)).toBe(cents);
+  });
+
+  it.each(['', ' ', '.', '-1', '1.005', '1e3', '12,50', '21474836.48'])(
+    'is not one: "%s"',
+    (typed) => {
+      expect(centsOf(typed)).toBeNull();
+    },
+  );
+});
 
 describe('a proportional share', () => {
   it('is rounded down, and says what rounding lost', () => {

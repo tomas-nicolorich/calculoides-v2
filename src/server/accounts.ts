@@ -1,6 +1,6 @@
 import { setTimeout as sleep } from 'node:timers/promises';
 import { APIError } from 'better-auth';
-import { and, eq } from 'drizzle-orm';
+import { and, eq, sql } from 'drizzle-orm';
 import { database } from '../database/database.ts';
 import { users } from '../database/schema.ts';
 import { EmailNotSentError, sendAccountExistsEmail } from '../email/send.tsx';
@@ -93,13 +93,17 @@ async function removeUnconfirmedSignup(email: string): Promise<boolean> {
 
 /**
  * Signs up with Better Auth, which saves no User for a taken email and answers
- * all the same. True when this signup saved one.
+ * all the same. Returns the ID of the User that this signup saved, if it did.
  */
-async function register(body: { name: string; email: string; password: string }): Promise<boolean> {
+async function register(body: {
+  name: string;
+  email: string;
+  password: string;
+}): Promise<string | null> {
   const { internalAdapter } = await auth.$context;
   try {
     const { user } = await auth.api.signUpEmail({ body });
-    return (await internalAdapter.findUserById(user.id)) !== null;
+    return (await internalAdapter.findUserById(user.id)) === null ? null : user.id;
   } catch (error) {
     // Two signups at once both find the email free, and one saves its User
     // first. A confirmed account never fails so, so neither may this.
@@ -108,7 +112,7 @@ async function register(body: { name: string; email: string; password: string })
       code === 'FAILED_TO_CREATE_USER' &&
       (await internalAdapter.findUserByEmail(body.email)) !== null
     ) {
-      return false;
+      return null;
     }
     throw error;
   }
@@ -163,7 +167,7 @@ export async function signUp(
   // Also when no new link may be sent: the earlier links would otherwise keep
   // working for an account that may have someone else's password.
   const replaced = await removeUnconfirmedSignup(email);
-  const saved = await register({ name, email, password });
+  const saved = (await register({ name, email, password })) !== null;
   if (typeof counted !== 'string') {
     const sending = (await isConfirmed(email)) ? sendAccountExists : sendConfirmation;
     return atLeast(SIGNUP_ANSWER_MS, sending(email));
@@ -174,6 +178,48 @@ export async function signUp(
     inBackground(sendConfirmation(email));
   }
   return atLeast(SIGNUP_ANSWER_MS, Promise.resolve('check-email'));
+}
+
+/** Confirms the User of one signup, unless another has taken its place. */
+async function confirmSignup(userId: string, email: string): Promise<boolean> {
+  const confirmed = await database
+    .update(users)
+    .set({ emailVerified: true, updatedAt: sql`now()` })
+    .where(and(eq(users.id, userId), eq(users.email, email)))
+    .returning({ id: users.id });
+  return confirmed.length > 0;
+}
+
+/**
+ * Signs up someone who opened a link that was emailed to `email`: the email is
+ * confirmed at once, and they are logged in. Take `email` from what the link was
+ * sent for, never from the browser. A confirmed account's email is answered as
+ * any signup with a taken one is. `try-again` when another signup for the email
+ * got in between, which is never confirmed.
+ */
+export async function signUpWithProvenEmail(
+  { name, email, password }: { name: string; email: string; password: string },
+  headers: Headers,
+): Promise<'logged-in' | 'try-again' | EmailOutcome | Refusal> {
+  const attempt = await countAttempt({
+    limit: 'signupsFromAddress',
+    of: [visitorAddress(headers)],
+  });
+  if (typeof attempt === 'string') {
+    return attempt;
+  }
+  await removeUnconfirmedSignup(email);
+  const userId = await register({ name, email, password });
+  // By the ID: whoever replaced this signup chose another password.
+  if (userId !== null && (await confirmSignup(userId, email))) {
+    await auth.api.signInEmail({ body: { email, password }, headers });
+    return 'logged-in';
+  }
+  if (!(await isConfirmed(email))) {
+    return 'try-again';
+  }
+  const counted = await countAttempt(confirmationsTo(email));
+  return typeof counted === 'string' ? 'check-email' : sendAccountExists(email);
 }
 
 export async function logIn(

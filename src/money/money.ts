@@ -33,6 +33,28 @@ export function roundedUpQuotient(total: number, divisor: number): number {
   return Math.ceil(total / divisor);
 }
 
+/** The most a column of the database holds. */
+const largestCents = 2_147_483_647;
+
+/** The largest amount, as a number field takes it. */
+export const largestAmount = '21474836.47';
+
+/** Whether an amount of 0 or more can be saved. */
+export function isStorableCents(cents: number): boolean {
+  return Number.isInteger(cents) && cents >= 0 && cents <= largestCents;
+}
+
+/** The cents in an amount typed like `1234.56`, or nothing if it isn't one. */
+export function centsOf(typed: string): number | null {
+  // In two parts, because a number can't hold most amounts with decimals.
+  const parts = /^(?=\.?\d)(?<euros>\d*)(?:\.(?<cents>\d{1,2}))?$/u.exec(typed)?.groups;
+  if (parts === undefined) {
+    return null;
+  }
+  const cents = Number(parts.euros) * 100 + Number((parts.cents ?? '').padEnd(2, '0'));
+  return isStorableCents(cents) ? cents : null;
+}
+
 /** `€1,234.56` */
 export function formatMoney(cents: number): string {
   return full.format(cents / 100);

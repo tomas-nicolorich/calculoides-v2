@@ -4,7 +4,7 @@ import type { Locator, Page } from '@playwright/test';
 import { Client } from 'pg';
 import { emailsTo, invitationLinkSentTo } from '../test/outbox.ts';
 import { test } from './app.ts';
-import { heading, signUpAndConfirm } from './journey.ts';
+import { anotherDevice, heading, password, signUpAndConfirm } from './journey.ts';
 
 async function inDatabase(url: string, sql: string, values: string[]): Promise<void> {
   const client = new Client({ connectionString: url });
@@ -171,6 +171,120 @@ test('losing the Owner role before resending says why', async ({ page, app }) =>
 
   await expect(message(page)).toHaveText(notOwner);
   await expect(row(page, 'waiting@example.com')).toHaveCount(0);
+});
+
+/** The Owner of a Group named "Flat" invites `email`. Returns the emailed link. */
+async function invitationFor(owner: Page, outbox: string, email: string): Promise<string> {
+  await invite(owner, email);
+  await expect(row(owner, email)).toContainText('Invited');
+  return invitationLinkSentTo(outbox, email);
+}
+
+const deadLink = 'This link no longer works';
+
+test('a User with an account logs in from the link and joins', async ({ page, browser, app }) => {
+  const groupId = await ownersPage(page, app.outbox, 'host-login@example.com');
+  const guest = await anotherDevice(browser, app.url);
+  await signUpAndConfirm(guest, app.outbox, 'guest-login@example.com');
+  await guest.context().clearCookies();
+  const link = await invitationFor(page, app.outbox, 'guest-login@example.com');
+
+  await guest.goto(link);
+  await expect(guest.getByText('Ada invited guest-login@example.com')).toBeVisible();
+  // Signing up with a taken email says what any signup says.
+  await guest.getByRole('link', { name: 'Create account' }).click();
+  await guest.getByLabel('Name').fill('Grace');
+  await guest.getByLabel('Password', { exact: true }).fill('another password');
+  await guest.getByLabel('Confirm Password', { exact: true }).fill('another password');
+  await guest.getByRole('button', { name: 'Sign Up' }).click();
+  await expect(heading(guest, 'Check your email')).toBeVisible();
+  await guest.getByRole('link', { name: 'Back to Login' }).click();
+
+  await expect(guest.getByLabel('Email')).toHaveValue('guest-login@example.com');
+  await guest.getByLabel('Password', { exact: true }).fill(password);
+  await guest.getByRole('button', { name: 'Sign In' }).click();
+  await guest.getByLabel('Your monthly income').fill('0');
+  await guest.getByRole('button', { name: 'Join Flat' }).click();
+  await expect(guest).toHaveURL(`/dashboard/${groupId}`);
+
+  // A Member who reopens the link goes to the Group, and nobody else does.
+  await guest.goto(link);
+  await expect(guest).toHaveURL(`/dashboard/${groupId}`);
+  await guest.context().clearCookies();
+  await guest.goto(link);
+  await expect(heading(guest, deadLink)).toBeVisible();
+  await expect(guest.locator('body')).not.toContainText('Flat');
+  await expect(guest.getByText('Ask the Owner of the Group for a new Invitation.')).toBeVisible();
+  await guest.context().close();
+});
+
+test('someone logged in with another email can only log out and continue', async ({
+  page,
+  app,
+}) => {
+  await ownersPage(page, app.outbox, 'host-other@example.com');
+  const link = await invitationFor(page, app.outbox, 'guest-other@example.com');
+
+  // The Owner opens it, logged in with their own email.
+  await page.goto(link);
+  await expect(heading(page, 'This Invitation is for another email')).toBeVisible();
+  await expect(page.getByText('guest-other@example.com')).toBeVisible();
+  await expect(page.getByText('host-other@example.com')).toBeVisible();
+  await expect(page.getByLabel('Your monthly income')).toHaveCount(0);
+
+  await page.getByRole('button', { name: 'Log out and continue' }).click();
+
+  await expect(page.getByRole('link', { name: 'Create account' })).toBeVisible();
+  await expect(page).toHaveURL(link);
+});
+
+test('a User answers from the card on My Groups', async ({ page, browser, app }) => {
+  await ownersPage(page, app.outbox, 'host-groups@example.com');
+  const guest = await anotherDevice(browser, app.url);
+  await signUpAndConfirm(guest, app.outbox, 'guest-groups@example.com');
+  const link = await invitationFor(page, app.outbox, 'guest-groups@example.com');
+  const invitation = guest.getByRole('article', { name: 'Flat' });
+
+  await guest.reload();
+  await expect(invitation).toContainText('Ada invited you to join');
+  await invitation.getByRole('button', { name: 'Accept' }).click();
+  await expect(heading(guest, 'Join Flat')).toBeVisible();
+  // Opening the card answered nothing.
+  await guest.goto('/groups');
+  await expect(invitation).toBeVisible();
+  await invitation.getByRole('button', { name: 'Decline' }).click();
+  await expect(invitation).toHaveCount(0);
+
+  await page.reload();
+  await expect(row(page, 'guest-groups@example.com')).toContainText('Declined');
+  await guest.goto(link);
+  await expect(heading(guest, deadLink)).toBeVisible();
+  await guest.context().close();
+});
+
+test('declining on the joining card, and a card whose Invitation was cancelled', async ({
+  page,
+  browser,
+  app,
+}) => {
+  await ownersPage(page, app.outbox, 'host-cancel@example.com');
+  const guest = await anotherDevice(browser, app.url);
+  await signUpAndConfirm(guest, app.outbox, 'guest-cancel@example.com');
+  await guest.goto(await invitationFor(page, app.outbox, 'guest-cancel@example.com'));
+  await guest.getByRole('button', { name: 'Decline' }).click();
+  await expect(guest).toHaveURL('/groups');
+  await page.reload();
+  await expect(row(page, 'guest-cancel@example.com')).toContainText('Declined');
+
+  await invite(page, 'guest-cancel@example.com');
+  await guest.goto(await invitationFor(page, app.outbox, 'guest-cancel@example.com'));
+  await guest.getByLabel('Your monthly income').fill('100');
+  await buttons(page, 'guest-cancel@example.com').getByText('Cancel').click();
+  await expect(row(page, 'guest-cancel@example.com')).toHaveCount(0);
+  await guest.getByRole('button', { name: 'Join Flat' }).click();
+
+  await expect(heading(guest, deadLink)).toBeVisible();
+  await guest.context().close();
 });
 
 test.describe('on a phone', () => {
