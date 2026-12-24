@@ -117,11 +117,15 @@ export function memberFigures(period: Period): Map<string, MemberFigures> {
 }
 
 /**
- * Each Member's share of the total income, with one decimal, adding up to 100.0.
- * The shares are equal when nobody has an income.
+ * Each Member's Income Percentage in tenths, adding up to 1000. The shares are
+ * equal when nobody has an income.
  */
-export function incomePercentages(members: readonly PeriodMember[]): Map<string, number> {
+export function incomeTenths(members: readonly PeriodMember[]): Map<string, number> {
   const nobodyEarns = members.every((member) => member.income === 0);
-  const tenths = splitByWeight(1000, members, (member) => (nobodyEarns ? 1 : member.income));
-  return new Map([...tenths].map(([id, value]) => [id, value / 10]));
+  return splitByWeight(1000, members, (member) => (nobodyEarns ? 1 : member.income));
+}
+
+/** As `incomeTenths`, but with one decimal, adding up to 100.0. */
+export function incomePercentages(members: readonly PeriodMember[]): Map<string, number> {
+  return new Map([...incomeTenths(members)].map(([id, value]) => [id, value / 10]));
 }
