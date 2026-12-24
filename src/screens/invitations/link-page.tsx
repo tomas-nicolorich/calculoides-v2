@@ -2,7 +2,7 @@
 import type { ReactElement } from 'react';
 import { Link } from '@tanstack/react-router';
 import type { fetchInvitationLink } from '../../server/invitation-answers.functions.ts';
-import { AuthCard } from '../auth/auth-card.tsx';
+import { AuthCard, linkButton } from '../auth/auth-card.tsx';
 import { LoginForm } from '../auth/login-form.tsx';
 import { DeadLink } from './dead-link.tsx';
 import { InvitationSignup } from './invitation-signup.tsx';
@@ -15,8 +15,6 @@ type LoggedOut = Extract<Shown, { state: 'logged-out' }>;
 /** Which of the two forms a logged-out visitor chose. */
 export type Form = 'signup' | 'login';
 
-const button = 'block w-full text-center rounded-md h-10 leading-10';
-
 function LoggedOutCard({ token, shown }: { token: string; shown: LoggedOut }): ReactElement {
   return (
     <AuthCard
@@ -28,7 +26,7 @@ function LoggedOutCard({ token, shown }: { token: string; shown: LoggedOut }): R
           to="/invitations/$token"
           params={{ token }}
           search={{ form: 'signup' }}
-          className={`${button} bg-brand-balance text-white font-semibold`}
+          className={linkButton(true)}
         >
           Create account
         </Link>
@@ -36,7 +34,7 @@ function LoggedOutCard({ token, shown }: { token: string; shown: LoggedOut }): R
           to="/invitations/$token"
           params={{ token }}
           search={{ form: 'login' }}
-          className={`${button} border border-slate-200 dark:border-slate-800 font-medium`}
+          className={linkButton()}
         >
           Log in
         </Link>

@@ -1,9 +1,7 @@
 import { useState } from 'react';
-import type { ReactElement, SubmitEvent } from 'react';
+import type { ReactElement } from 'react';
 import { submitNewOwner } from '../../server/members.functions.ts';
-import { Button } from '../ui/button.tsx';
-import { FormError } from '../ui/form.tsx';
-import { ResponsiveDialog } from '../ui/responsive-dialog.tsx';
+import { FormDialog } from '../ui/form-dialog.tsx';
 import { MemberField } from './member-field.tsx';
 import type { MembersPageData } from './queries.ts';
 import { useGroupSave } from './use-group-save.ts';
@@ -31,45 +29,27 @@ export function ChangeOwnerDialog({
     onClose,
   );
 
-  function submit(event: SubmitEvent<HTMLFormElement>): void {
-    event.preventDefault();
-    save(memberId);
-  }
-
   return (
-    <ResponsiveDialog
+    <FormDialog
       open={open}
-      // Stays open while saving, so that the outcome is seen.
-      onOpenChange={(next) => {
-        if (!next && !pending) {
-          onClose();
-        }
-      }}
+      onClose={onClose}
       title="Change the Owner"
       description={`The new Owner manages ${groupName}. You stay as a Member.`}
-      hideCloseButton
+      pending={pending}
+      onSubmit={() => {
+        save(memberId);
+      }}
+      failure={failure}
+      submit={{ label: 'Make Owner', disabled: refused || memberId === '' }}
     >
-      <form onSubmit={submit} className="space-y-4">
-        <MemberField
-          id="new-owner"
-          label="New Owner"
-          members={others}
-          value={memberId}
-          onChange={setMemberId}
-          disabled={pending}
-        />
-
-        <FormError message={failure} className="text-left" />
-
-        <div className="flex gap-3">
-          <Button variant="outline" className="flex-1" disabled={pending} onClick={onClose}>
-            Cancel
-          </Button>
-          <Button type="submit" className="flex-1" disabled={pending || refused || memberId === ''}>
-            {pending ? 'Saving…' : 'Make Owner'}
-          </Button>
-        </div>
-      </form>
-    </ResponsiveDialog>
+      <MemberField
+        id="new-owner"
+        label="New Owner"
+        members={others}
+        value={memberId}
+        onChange={setMemberId}
+        disabled={pending}
+      />
+    </FormDialog>
   );
 }
