@@ -31,3 +31,10 @@ export const database = drizzle({ client: pool, relations: defineRelations(authT
 export const lockDatabase = drizzle({ client: connections() });
 
 export type Transaction = Parameters<Parameters<typeof database.transaction>[0]>[0];
+
+const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iu;
+
+/** Whether an ID can be one of the database's. A query with any other text fails. */
+export function isUuid(value: string): boolean {
+  return uuid.test(value);
+}

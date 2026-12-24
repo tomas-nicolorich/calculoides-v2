@@ -3,7 +3,7 @@ import { betterAuth } from 'better-auth';
 import { tanstackStartCookies } from 'better-auth/tanstack-start';
 import { authTables, database } from '../database/database.ts';
 import {
-  EmailNotSentError,
+  emailLeft,
   sendConfirmationEmail,
   sendEmailChangedNotice,
   sendResetPasswordEmail,
@@ -52,13 +52,7 @@ function claimsOf(token: string): object {
  * but the new address, and so reveals nothing about that address.
  */
 async function tellOldAddress(oldEmail: string, newEmail: string): Promise<void> {
-  try {
-    await sendEmailChangedNotice({ to: oldEmail, newEmail });
-  } catch (error) {
-    if (!(error instanceof EmailNotSentError)) {
-      throw error;
-    }
-  }
+  await emailLeft(sendEmailChangedNotice({ to: oldEmail, newEmail }));
 }
 
 /** Runs after a confirmation, which changes no email, and after a change of one. */

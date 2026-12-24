@@ -2,7 +2,7 @@
 // it at the moment of the change. Changes to a month go through periods/write.ts.
 import { and, eq, isNull } from 'drizzle-orm';
 import { currentInstant } from '../calendar/today.ts';
-import { database, type Transaction } from '../database/database.ts';
+import { database, isUuid, type Transaction } from '../database/database.ts';
 import { groups, members } from '../database/schema.ts';
 import { createMissingPeriods } from '../periods/create.ts';
 import { may, type Action, type Actor, type Role } from './permissions.ts';
@@ -13,19 +13,24 @@ export interface Refusal {
   role: Role | null;
 }
 
+/** The actor that a User's current Member row makes them, if they have one. */
+export function actorOf(member: { id: string; isOwner: boolean } | undefined): Actor | null {
+  return member === undefined
+    ? null
+    : { memberId: member.id, role: member.isOwner ? 'owner' : 'member' };
+}
+
 /** Who the User is in the Group at this moment. */
 export async function actorIn(
-  transaction: Transaction,
+  reader: Transaction | typeof database,
   groupId: string,
   userId: string,
 ): Promise<Actor | null> {
-  const [member] = await transaction
-    .select({ memberId: members.id, isOwner: members.isOwner })
+  const [member] = await reader
+    .select({ id: members.id, isOwner: members.isOwner })
     .from(members)
     .where(and(eq(members.groupId, groupId), eq(members.userId, userId), isNull(members.leftAt)));
-  return member === undefined
-    ? null
-    : { memberId: member.memberId, role: member.isOwner ? 'owner' : 'member' };
+  return actorOf(member);
 }
 
 /**
@@ -41,11 +46,26 @@ interface Change {
   groupId: string;
   userId: string;
   action: Action;
-  /**
-   * How the Group's row is held. "no key update", the default, lets rows that
-   * point at the Group still be added. A delete takes "update", which doesn't.
-   */
-  lock?: 'no key update' | 'update';
+  lock?: GroupLock;
+}
+
+/**
+ * How the Group's row is held. "no key update", the default, lets rows that
+ * point at the Group still be added. A delete takes "update", which doesn't.
+ */
+type GroupLock = 'no key update' | 'update';
+
+/**
+ * Holds the Group's row until the transaction ends, as every change to a Group
+ * or to who is in it does. It is a statement of its own, so that the next one
+ * sees what was changed while this one waited.
+ */
+export async function holdGroup(
+  transaction: Transaction,
+  groupId: string,
+  lock: GroupLock = 'no key update',
+): Promise<void> {
+  await transaction.select({ id: groups.id }).from(groups).where(eq(groups.id, groupId)).for(lock);
 }
 
 /**
@@ -55,19 +75,17 @@ interface Change {
  * the transaction, whatever else decides it.
  */
 export async function changeGroup<Result>(
-  { groupId, userId, action, lock = 'no key update' }: Change,
+  { groupId, userId, action, lock }: Change,
   change: (transaction: Transaction, actor: Actor, asked: Asked) => Promise<Result>,
 ): Promise<Result | Refusal> {
+  // An ID that can't be a Group's: nobody is anything there.
+  if (!isUuid(groupId)) {
+    return { outcome: 'refused', role: null };
+  }
   const at = currentInstant();
   const month = await createMissingPeriods([groupId]);
   return database.transaction(async (transaction) => {
-    // It has to be a statement of its own: the next one sees what was changed
-    // while this one waited.
-    await transaction
-      .select({ id: groups.id })
-      .from(groups)
-      .where(eq(groups.id, groupId))
-      .for(lock);
+    await holdGroup(transaction, groupId, lock);
     const actor = await actorIn(transaction, groupId, userId);
     if (actor === null || !may(actor, action)) {
       return { outcome: 'refused', role: actor?.role ?? null };

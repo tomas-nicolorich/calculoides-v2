@@ -3,13 +3,14 @@
 // the User may do.
 import { and, desc, eq, isNull, ne } from 'drizzle-orm';
 import { currentInstant } from '../calendar/today.ts';
-import { database, type Transaction } from '../database/database.ts';
+import { database, isUuid, type Transaction } from '../database/database.ts';
 import { groups, invitations, members, users } from '../database/schema.ts';
-import { changeGroup, type Refusal } from '../permissions/change-group.ts';
-import { may, type Actor } from '../permissions/permissions.ts';
+import { actorIn, changeGroup, type Refusal } from '../permissions/change-group.ts';
+import { may } from '../permissions/permissions.ts';
 import { signedInUserId } from './groups.ts';
-import { isUuid } from './input.ts';
+import { isEmailAddress } from './input.ts';
 import {
+  isWaiting,
   newLink,
   saveAndSend,
   type Letter,
@@ -24,10 +25,6 @@ interface ListedInvitation {
   status: 'invited' | 'not-sent' | 'expired' | 'declined';
   expiresAt: Date;
 }
-
-// One address, without the characters that would make it several, or a name too.
-const oneAddress = /^[^\s@,;:<>()[\]"\\]+@[^\s@,;:<>()[\]"\\]+\.[^\s@,;:<>()[\]"\\]+$/u;
-const longestAddress = 254;
 
 async function letterFor(
   transaction: Transaction,
@@ -79,12 +76,12 @@ async function saveInvitation(
         ne(invitations.status, 'accepted'),
       ),
     );
-  const unanswered = existing?.status === 'unanswered';
-  if (unanswered && existing.expiresAt > currentInstant()) {
+  if (existing !== undefined && isWaiting(existing)) {
     return { outcome: 'already-invited', invitationId: existing.id };
   }
   const { token, saved } = newLink(userId);
-  if (unanswered) {
+  // An expired one is resent.
+  if (existing?.status === 'unanswered') {
     await transaction.update(invitations).set(saved).where(eq(invitations.id, existing.id));
   } else {
     // A declined one makes way for the new one.
@@ -108,10 +105,7 @@ export async function invite(
   const userId = await signedInUserId(headers);
   const { groupId } = input;
   const email = input.email.trim().toLowerCase();
-  if (!isUuid(groupId)) {
-    return { outcome: 'refused', role: null };
-  }
-  if (email.length > longestAddress || !oneAddress.test(email)) {
+  if (!isEmailAddress(email)) {
     return { outcome: 'invalid-email' };
   }
   return saveAndSend({ userId, to: email }, () =>
@@ -151,12 +145,9 @@ export async function resendInvitation(
   { groupId, invitationId }: { groupId: string; invitationId: string },
 ): Promise<{ outcome: SendOutcome | 'gone' } | Refusal> {
   const userId = await signedInUserId(headers);
-  if (!isUuid(groupId)) {
-    return { outcome: 'refused', role: null };
-  }
   const forManager = { groupId, userId, action: 'manage-invitations' } as const;
   // The address has to be known to count the email. It never changes.
-  const [invitation] = isUuid(invitationId)
+  const [invitation] = [groupId, invitationId].every((id) => isUuid(id))
     ? await database
         .select({ to: invitations.email })
         .from(invitations)
@@ -181,13 +172,10 @@ export async function removeInvitation(
   { groupId, invitationId }: { groupId: string; invitationId: string },
 ): Promise<{ outcome: 'done' | 'gone' } | Refusal> {
   const userId = await signedInUserId(headers);
-  if (!isUuid(groupId)) {
-    return { outcome: 'refused', role: null };
-  }
-  if (!isUuid(invitationId)) {
-    return { outcome: 'gone' };
-  }
   return changeGroup({ groupId, userId, action: 'manage-invitations' }, async (transaction) => {
+    if (!isUuid(invitationId)) {
+      return { outcome: 'gone' } as const;
+    }
     const removed = await transaction
       .delete(invitations)
       .where(
@@ -225,15 +213,7 @@ export async function listInvitations(
   if (!isUuid(groupId)) {
     return null;
   }
-  const [self] = await database
-    .select({ memberId: members.id, isOwner: members.isOwner })
-    .from(members)
-    .where(and(eq(members.groupId, groupId), eq(members.userId, userId), isNull(members.leftAt)));
-  const actor: Actor | null =
-    self === undefined
-      ? null
-      : { memberId: self.memberId, role: self.isOwner ? 'owner' : 'member' };
-  if (!may(actor, 'manage-invitations')) {
+  if (!may(await actorIn(database, groupId, userId), 'manage-invitations')) {
     return null;
   }
   const rows = await database

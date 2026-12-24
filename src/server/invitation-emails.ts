@@ -1,17 +1,27 @@
-// The email of an Invitation: its link, `<app>/invitations/<token>`, and the
-// limits on sending it. Only the email holds the token. The database holds its
-// hash, and finds the Invitation by it.
+// The email of an Invitation: its link, `<app>/invitations/<token>`, the limits
+// on sending it, and how long it waits for an answer. Only the email holds the
+// token. The database holds its hash, and finds the Invitation by it.
 import { createHash, randomBytes } from 'node:crypto';
-import { eq } from 'drizzle-orm';
-import { secondsFromNow } from '../calendar/today.ts';
+import { and, eq, gt, type SQL } from 'drizzle-orm';
+import { currentInstant, secondsFromNow } from '../calendar/today.ts';
 import { database } from '../database/database.ts';
 import { invitations } from '../database/schema.ts';
-import { EmailNotSentError, sendInvitationEmail } from '../email/send.tsx';
+import { emailLeft, sendInvitationEmail } from '../email/send.tsx';
 import { readSettings } from '../settings/settings.ts';
 import { countAttempt } from './attempts.ts';
 
 /** An Invitation lasts this long after it was last sent. */
 const lifetimeSeconds = 7 * 24 * 60 * 60;
+
+/** Whether an Invitation can still be answered: neither answered nor expired. */
+export function isWaiting(invitation: { status: string; expiresAt: Date }): boolean {
+  return invitation.status === 'unanswered' && invitation.expiresAt > currentInstant();
+}
+
+/** The same, as a condition of a query. */
+export function waitingInvitations(): SQL | undefined {
+  return and(eq(invitations.status, 'unanswered'), gt(invitations.expiresAt, currentInstant()));
+}
 
 /** What `invitations.token_hash` holds for a token. */
 export function hashOf(token: string): string {
@@ -62,13 +72,8 @@ function isSaved(result: { outcome: string }): result is Saved {
  */
 async function send({ to, token, groupName, inviter }: Letter): Promise<'sent' | 'email-not-sent'> {
   const link = new URL(`/invitations/${token}`, readSettings().authUrl).href;
-  try {
-    await sendInvitationEmail({ to, link, groupName, inviter });
-  } catch (error) {
-    if (error instanceof EmailNotSentError) {
-      return 'email-not-sent';
-    }
-    throw error;
+  if (!(await emailLeft(sendInvitationEmail({ to, link, groupName, inviter })))) {
+    return 'email-not-sent';
   }
   // By the hash: a resend in the meantime has another link, with its own email.
   await database

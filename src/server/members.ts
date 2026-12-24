@@ -3,14 +3,19 @@
 // the User may do.
 import { and, asc, eq, gt, isNull } from 'drizzle-orm';
 import { memberFigures } from '../calculations/period.ts';
-import { database, type Transaction } from '../database/database.ts';
+import { database, isUuid, type Transaction } from '../database/database.ts';
 import { customContributions, groups, members, periodMembers, users } from '../database/schema.ts';
 import { createMissingPeriods } from '../periods/create.ts';
 import { openPeriods } from '../periods/read.ts';
-import { actorIn, changeGroup, type Asked, type Refusal } from '../permissions/change-group.ts';
+import {
+  actorIn,
+  actorOf,
+  changeGroup,
+  type Asked,
+  type Refusal,
+} from '../permissions/change-group.ts';
 import { may, type Actor, type Role } from '../permissions/permissions.ts';
 import { signedInUserId } from './groups.ts';
-import { isUuid } from './input.ts';
 
 interface ListedMember {
   id: string;
@@ -50,9 +55,7 @@ export async function membersPage(headers: Headers, groupId: string): Promise<Me
     .where(eq(groups.id, groupId))
     .orderBy(asc(members.joinedAt), asc(members.id));
 
-  const self = rows.find((row) => row.userId === userId);
-  const actor: Actor | null =
-    self === undefined ? null : { memberId: self.id, role: self.isOwner ? 'owner' : 'member' };
+  const actor = actorOf(rows.find((row) => row.userId === userId));
   if (actor === null || !may(actor, 'see-members')) {
     return null;
   }
@@ -107,9 +110,6 @@ export async function departureBalances(
   );
 }
 
-/** For an ID that can't be a Group's: nobody is anything there. */
-const nobody: Refusal = { outcome: 'refused', role: null };
-
 /** Gives the Group another name. */
 export async function renameGroup(
   headers: Headers,
@@ -120,9 +120,6 @@ export async function renameGroup(
   const name = input.name.trim();
   if (name === '') {
     throw new Error('A Group needs a name.');
-  }
-  if (!isUuid(groupId)) {
-    return nobody;
   }
   return changeGroup({ groupId, userId, action: 'rename-group' }, async (transaction) => {
     await transaction.update(groups).set({ name }).where(eq(groups.id, groupId));
@@ -156,9 +153,6 @@ async function changeMember(
   change: (transaction: Transaction, actor: Actor, asked: Asked) => Promise<void>,
 ): Promise<MemberChange | Refusal> {
   const userId = await signedInUserId(headers);
-  if (!isUuid(groupId)) {
-    return nobody;
-  }
   return changeGroup({ groupId, userId, action }, async (transaction, actor, asked) => {
     if (!(await isCurrentMember(transaction, groupId, memberId))) {
       return { outcome: 'not-a-member' } as const;
@@ -259,9 +253,6 @@ export async function leaveGroup(
   { groupId, nextOwnerId }: { groupId: string; nextOwnerId?: string },
 ): Promise<{ outcome: LeaveOutcome } | Refusal> {
   const userId = await signedInUserId(headers);
-  if (!isUuid(groupId)) {
-    return nobody;
-  }
   return changeGroup(
     { groupId, userId, action: 'leave-group' },
     async (transaction, actor, asked) => {

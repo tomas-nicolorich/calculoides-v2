@@ -1,5 +1,6 @@
 import type { ReactElement } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { dayAndMonth } from '../../calendar/today.ts';
 import { Badge } from '../ui/badge.tsx';
 import { Button } from '../ui/button.tsx';
 import { LoadError } from '../ui/load-error.tsx';
@@ -9,22 +10,13 @@ import type { InvitationSave, useInvitationSaves } from './use-invitation-saves.
 
 type Saves = ReturnType<typeof useInvitationSaves>;
 
-/** The day in Madrid, for example "14 December". */
-function dayOf(instant: Date): string {
-  return instant.toLocaleDateString('en-GB', {
-    day: 'numeric',
-    month: 'long',
-    timeZone: 'Europe/Madrid',
-  });
-}
-
 /** What each state looks like, and what the Owner can do about it. */
 const states = {
   invited: {
     badge: 'Invited',
     tone: 'transfer',
     actions: ['resend', 'cancel'],
-    detail: (expiresAt: Date) => `Expires on ${dayOf(expiresAt)}`,
+    detail: (expiresAt: Date) => `Expires on ${dayAndMonth(expiresAt)}`,
   },
   'not-sent': {
     badge: 'Not sent',
@@ -36,7 +28,7 @@ const states = {
     badge: 'Expired',
     tone: 'neutral',
     actions: ['resend', 'remove'],
-    detail: (expiresAt: Date) => `Expired on ${dayOf(expiresAt)}`,
+    detail: (expiresAt: Date) => `Expired on ${dayAndMonth(expiresAt)}`,
   },
   declined: {
     badge: 'Declined',

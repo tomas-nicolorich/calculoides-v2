@@ -2,7 +2,7 @@
 import { APIError } from 'better-auth';
 import { holdingAccount } from './account-links.ts';
 import { countAttempt } from './attempts.ts';
-import type { Refusal } from './attempts.ts';
+import type { TooMany } from './attempts.ts';
 import { auth } from './auth.ts';
 import { inBackground } from './background.ts';
 
@@ -10,7 +10,7 @@ import { inBackground } from './background.ts';
  * Emails a reset link to an account, and nothing to an email without one. The
  * answer waits for neither, and is counted and given the same for both.
  */
-export async function requestPasswordReset(email: string): Promise<'check-email' | Refusal> {
+export async function requestPasswordReset(email: string): Promise<'check-email' | TooMany> {
   const attempt = await countAttempt({ limit: 'resetsToEmail', of: [email.toLowerCase()] });
   if (typeof attempt === 'string') {
     return attempt;

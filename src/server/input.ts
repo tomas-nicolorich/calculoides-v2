@@ -1,10 +1,11 @@
 // What a browser sent, one field at a time.
 
-const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iu;
+// One address, without the characters that would make it several, or a name too.
+const oneAddress = /^[^\s@,;:<>()[\]"\\]+@[^\s@,;:<>()[\]"\\]+\.[^\s@,;:<>()[\]"\\]+$/u;
+const longestAddress = 254;
 
-/** Whether an ID can be one of the database's. A query with any other text fails. */
-export function isUuid(value: string): boolean {
-  return uuid.test(value);
+export function isEmailAddress(value: string): boolean {
+  return value.length <= longestAddress && oneAddress.test(value);
 }
 
 function valueOf(input: unknown, name: string): unknown {

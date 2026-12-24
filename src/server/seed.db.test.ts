@@ -2,7 +2,15 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { seed, seedLogin } from '../../scripts/seed-data.ts';
 import { database } from '../database/database.ts';
-import { groups, members, periodMembers, periods, sessions, users } from '../database/schema.ts';
+import {
+  groups,
+  invitations,
+  members,
+  periodMembers,
+  periods,
+  sessions,
+  users,
+} from '../database/schema.ts';
 import { readSettings } from '../settings/settings.ts';
 import { auth } from './auth.ts';
 import { myGroups } from './groups.ts';
@@ -22,7 +30,7 @@ async function seededBrowser(): Promise<Headers> {
 }
 
 async function rows(): Promise<number[]> {
-  const tables = [users, groups, members, periods, periodMembers, sessions];
+  const tables = [users, groups, members, invitations, periods, periodMembers, sessions];
   const counts = await Promise.all(tables.map((table) => database.$count(table)));
   return counts;
 }

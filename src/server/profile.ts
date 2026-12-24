@@ -2,30 +2,17 @@
 // checks the login itself.
 import { APIError } from 'better-auth';
 import { createEmailVerificationToken } from 'better-auth/api';
-import { EmailNotSentError, sendNewEmailLink } from '../email/send.tsx';
+import { emailLeft, sendNewEmailLink } from '../email/send.tsx';
 import { endLinks, holdingAccount, saveEmailChange } from './account-links.ts';
-import { atLeast, currentUser } from './accounts.ts';
+import { currentUser, loggedInUser } from './accounts.ts';
 import { clearAttempts, countAttempt } from './attempts.ts';
-import type { Count, Refusal } from './attempts.ts';
+import type { Count, TooMany } from './attempts.ts';
 import { afterEmailChange, auth } from './auth.ts';
+import { heldAnswer } from './background.ts';
+import { isEmailAddress } from './input.ts';
 
-/**
- * A request for a new email answers no sooner than this, as Better Auth holds
- * its own confirmation emails, so that a taken address, which gets no email,
- * doesn't answer sooner than a free one.
- */
-const QUICKEST_ANSWER_MS = 500;
 /** How long Better Auth gives a link whose `expiresIn` is left out. */
 const HOUR = 60 * 60;
-const emailAddress = /^[^\s@,;<>()"]+@[^\s@,;<>()"]+\.[^\s@,;<>()"]+$/u;
-
-async function loggedInUser(headers: Headers): Promise<{ id: string; email: string }> {
-  const user = await currentUser(headers);
-  if (user === null) {
-    throw new Error('Not logged in.');
-  }
-  return user;
-}
 
 export async function changeName(headers: Headers, name: string): Promise<void> {
   await loggedInUser(headers);
@@ -75,24 +62,17 @@ async function sendChangeLink(
   }
   const landing = encodeURIComponent(afterEmailChange);
   const link = `${context.baseURL}/verify-email?token=${token}&callbackURL=${landing}`;
-  try {
-    await sendNewEmailLink({ to: newEmail, link });
-  } catch (error) {
-    if (error instanceof EmailNotSentError) {
-      return 'email-not-sent';
-    }
-    throw error;
-  }
-  return 'check-email';
+  const left = await emailLeft(sendNewEmailLink({ to: newEmail, link }));
+  return left ? 'check-email' : 'email-not-sent';
 }
 
 export async function changeEmail(
   headers: Headers,
   email: string,
-): Promise<'check-email' | 'email-not-sent' | 'same-email' | Refusal> {
+): Promise<'check-email' | 'email-not-sent' | 'same-email' | TooMany> {
   const user = await loggedInUser(headers);
   const newEmail = email.trim().toLowerCase();
-  if (!emailAddress.test(newEmail)) {
+  if (!isEmailAddress(newEmail)) {
     throw new Error('That is not an email address.');
   }
   if (newEmail === user.email) {
@@ -108,14 +88,15 @@ export async function changeEmail(
   if (typeof attempt === 'string') {
     return attempt;
   }
-  return atLeast(QUICKEST_ANSWER_MS, sendChangeLink(headers, user, newEmail));
+  // Held, so that a taken address, which gets no email, doesn't answer sooner.
+  return heldAnswer(sendChangeLink(headers, user, newEmail));
 }
 
 /** Logs out every other device, and gives this one a new login. */
 export async function changePassword(
   headers: Headers,
   input: { currentPassword: string; newPassword: string },
-): Promise<'changed' | 'wrong-password' | Refusal> {
+): Promise<'changed' | 'wrong-password' | TooMany> {
   const user = await loggedInUser(headers);
   const count: Count = { limit: 'wrongCurrentPasswordsFromUser', of: [user.id] };
   // Counted as a wrong password until it turns out to be right.

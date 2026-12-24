@@ -1,15 +1,15 @@
 // What an invited person sees and does: the page behind a link, and the answer.
 // Opening a link never answers it.
-import { and, asc, eq, gt, gte, isNull, notInArray, sql, type SQL } from 'drizzle-orm';
+import { and, asc, eq, gte, isNull, notInArray, type SQL } from 'drizzle-orm';
 import { monthOf } from '../calendar/months.ts';
 import { currentInstant, today } from '../calendar/today.ts';
-import { database, type Transaction } from '../database/database.ts';
+import { database, isUuid, type Transaction } from '../database/database.ts';
 import { groups, invitations, members, periodMembers, periods, users } from '../database/schema.ts';
 import { isStorableCents } from '../money/money.ts';
 import { writeToPeriods } from '../periods/write.ts';
-import { currentUser, signUpWithProvenEmail } from './accounts.ts';
-import { isUuid } from './input.ts';
-import { hashOf } from './invitation-emails.ts';
+import { holdGroup } from '../permissions/change-group.ts';
+import { currentUser, loggedInUser, signUpWithProvenEmail } from './accounts.ts';
+import { hashOf, isWaiting, waitingInvitations } from './invitation-emails.ts';
 
 /** What a page shows of an Invitation that waits for an answer. */
 interface Offer {
@@ -65,10 +65,6 @@ async function findInvitation(chosen: Chosen, reader: Transaction | typeof datab
   return found ?? null;
 }
 
-function isWaiting(invitation: { status: string; expiresAt: Date }): boolean {
-  return invitation.status === 'unanswered' && invitation.expiresAt > currentInstant();
-}
-
 async function isMember(
   groupId: string,
   userId: string,
@@ -80,15 +76,6 @@ async function isMember(
     isNull(members.leftAt),
   );
   return (await reader.$count(members, current)) > 0;
-}
-
-/** Who answers. Only a confirmed email can log in. */
-async function answering(headers: Headers): Promise<{ id: string; email: string }> {
-  const user = await currentUser(headers);
-  if (user === null) {
-    throw new Error('Not logged in.');
-  }
-  return user;
 }
 
 /** What an Invitation that was found shows to this visitor. */
@@ -129,7 +116,8 @@ export async function openReceivedInvitation(
   headers: Headers,
   invitationId: string,
 ): Promise<Shown> {
-  const user = await answering(headers);
+  // Whoever is logged in has a confirmed email: no other can log in.
+  const user = await loggedInUser(headers);
   const invitation = await findInvitation({ invitationId });
   return invitation?.email === user.email ? shownTo(user, invitation) : dead;
 }
@@ -138,7 +126,7 @@ export async function openReceivedInvitation(
 export async function receivedInvitations(
   headers: Headers,
 ): Promise<{ id: string; groupName: string; inviter: string }[]> {
-  const user = await answering(headers);
+  const user = await loggedInUser(headers);
   const alreadyIn = database
     .select({ groupId: members.groupId })
     .from(members)
@@ -151,8 +139,7 @@ export async function receivedInvitations(
     .where(
       and(
         eq(invitations.email, user.email),
-        eq(invitations.status, 'unanswered'),
-        gt(invitations.expiresAt, currentInstant()),
+        waitingInvitations(),
         notInArray(invitations.groupId, alreadyIn),
       ),
     )
@@ -189,12 +176,13 @@ async function joinAsMember(
   }: { groupId: string; userId: string; month: string; incomeCents: number },
 ): Promise<void> {
   // A User has one row per Group, so the one a Former Member left behind is theirs.
+  const joinedAt = currentInstant();
   const [member] = await transaction
     .insert(members)
-    .values({ groupId, userId })
+    .values({ groupId, userId, joinedAt })
     .onConflictDoUpdate({
       target: [members.groupId, members.userId],
-      set: { leftAt: null, joinedAt: sql`now()` },
+      set: { leftAt: null, joinedAt },
     })
     .returning({ id: members.id });
   if (member === undefined) {
@@ -228,7 +216,7 @@ export async function acceptInvitation(
   headers: Headers,
   { incomeCents, ...chosen }: Chosen & { incomeCents: number },
 ): Promise<{ outcome: 'joined'; groupId: string } | typeof gone> {
-  const user = await answering(headers);
+  const user = await loggedInUser(headers);
   if (!isStorableCents(incomeCents)) {
     throw new Error('An income is a whole number of cents, 0 or more.');
   }
@@ -278,20 +266,14 @@ export async function declineInvitation(
   headers: Headers,
   chosen: Chosen,
 ): Promise<{ outcome: 'declined' } | typeof gone> {
-  const user = await answering(headers);
+  const user = await loggedInUser(headers);
   const invitation = await findInvitation(chosen);
   if (invitation?.email !== user.email) {
     return gone;
   }
   return database.transaction(async (transaction) => {
-    // As every change to a Group does (see change-group.ts), but by someone who
-    // isn't a Member. A statement of its own, so that the next one sees what was
-    // changed while it waited.
-    await transaction
-      .select({ id: groups.id })
-      .from(groups)
-      .where(eq(groups.id, invitation.groupId))
-      .for('no key update');
+    // As every change to a Group does, though by someone who isn't a Member.
+    await holdGroup(transaction, invitation.groupId);
     const held = await findInvitation(chosen, transaction);
     // Trying again after declining answers the same.
     if (held?.status !== 'declined') {
