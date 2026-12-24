@@ -30,6 +30,14 @@ export async function untilWaiting(sessions: number): Promise<void> {
   }
 }
 
+/** Makes every write to `table` wait, until the returned function is called. */
+export async function blockWrites(table: string): Promise<() => Promise<void>> {
+  const holder = await connected();
+  await holder.query(`begin; lock table ${table} in exclusive mode`);
+  // Ending the connection ends its transaction, and so the lock.
+  return () => holder.end();
+}
+
 /**
  * Starts the requests while nobody can write to `table`, and lets them go on
  * once all of them are waiting. So none of them can finish before the others start.
@@ -38,20 +46,20 @@ export async function allAtOnce<Result>(
   table: string,
   requests: (() => Promise<Result>)[],
 ): Promise<Result[]> {
-  const holder = await connected();
+  const release = await blockWrites(table);
+  const letGo = async () => {
+    await untilWaiting(requests.length);
+    await release();
+  };
   try {
-    await holder.query(`begin; lock table ${table} in exclusive mode`);
-    const release = async () => {
-      await untilWaiting(requests.length);
-      await holder.query('commit');
-    };
     // Awaited together, so that a request that fails before waiting is reported.
     const [results] = await Promise.all([
       Promise.all(requests.map((request) => request())),
-      release(),
+      letGo(),
     ]);
     return results;
   } finally {
-    await holder.end();
+    // Again does nothing: only a failure leaves the table blocked here.
+    await release();
   }
 }

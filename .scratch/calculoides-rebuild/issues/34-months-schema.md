@@ -28,15 +28,16 @@ Every Group always has a Period for each month up to the current one, and no cha
 
 **Writing**
 
-- `writeToPeriods(groupId, dates, write)` in `src/periods/write.ts` is the only way to write to a Period. Pass every date the change touches (a month is its first day; a moved record has two). Check permissions, and read whatever decides the write, inside `write` with its transaction. Writes to one month run one at a time.
+- `writeToPeriods(groupId, dates, write)` in `src/periods/write.ts` is the only way to write to a Period. Pass every date the change touches (a month is its first day; a moved record has two). Check permissions, and read whatever decides the write, inside `write` with its transaction. Writes to one Group run one at a time.
+- It locks the Group's row `for share`, and then, in a second statement, every Period from the earliest given month on, oldest first. Until the write ends, no month can be created and the Group can't be deleted. Only the given months have to exist and be open. `write` must not change the Group's own row, or two writes deadlock.
 - It returns `written`, `archived`, `missing` (before the Group's first Period) or `future`, with the month. Server functions return this to the screen, because `errorForBrowser` hides thrown messages.
-- A change that applies from the Current Period on writes `month >= that month`, because a new month can start between choosing the date and getting the lock.
-- Undo (60) writes to an archived Period, which `writeToPeriods` refuses. Add it in `src/periods`, with the same row lock.
+- A change that applies from the Current Period on writes `month >= that month`, because a new month can start between choosing the date and getting the locks. Every month it then finds is locked.
+- Undo (60) writes to an archived Period, which `writeToPeriods` refuses. Add it in `src/periods`, with the same locks in the same order.
 
 **Months**
 
 - Call `createMissingPeriods` (`src/periods/create.ts`) before reading a Group's Period. `myGroups` and `openGroup` do.
-- Deleting a Group (44) has to lock its `groups` row `for update` before anything else, or it can deadlock with month creation.
+- Deleting a Group (44) has to lock its `groups` row `for update` before anything else, or it can deadlock with month creation and with writes.
 
 **Tests**
 

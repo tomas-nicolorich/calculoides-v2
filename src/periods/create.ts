@@ -55,7 +55,8 @@ function inEach<Row extends { month: string }>(months: string[], rows: Row[]): R
 
 async function createUpTo(transaction: Transaction, groupId: string, last: string): Promise<void> {
   // One request at a time creates a Group's months. The next one waits here, and
-  // then finds them. "No key" lets rows that point at the Group be added.
+  // then finds them. So does a creation during a write (write.ts). "No key" lets
+  // rows that point at the Group be added.
   await transaction
     .select({ id: groups.id })
     .from(groups)
