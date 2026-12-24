@@ -1,6 +1,7 @@
 // A change to a Group itself or to who is in it, made only if the User may make
 // it at the moment of the change. Changes to a month go through periods/write.ts.
 import { and, eq, isNull } from 'drizzle-orm';
+import { currentInstant } from '../calendar/today.ts';
 import { database, type Transaction } from '../database/database.ts';
 import { groups, members } from '../database/schema.ts';
 import { createMissingPeriods } from '../periods/create.ts';
@@ -27,6 +28,15 @@ export async function actorIn(
     : { memberId: member.memberId, role: member.isOwner ? 'owner' : 'member' };
 }
 
+/**
+ * When a change was asked for, and the month it was then. Waiting for the Group
+ * can take into the next month, and another request can have created it.
+ */
+export interface Asked {
+  at: Date;
+  month: string;
+}
+
 interface Change {
   groupId: string;
   userId: string;
@@ -46,9 +56,10 @@ interface Change {
  */
 export async function changeGroup<Result>(
   { groupId, userId, action, lock = 'no key update' }: Change,
-  change: (transaction: Transaction, actor: Actor) => Promise<Result>,
+  change: (transaction: Transaction, actor: Actor, asked: Asked) => Promise<Result>,
 ): Promise<Result | Refusal> {
-  await createMissingPeriods([groupId]);
+  const at = currentInstant();
+  const month = await createMissingPeriods([groupId]);
   return database.transaction(async (transaction) => {
     // It has to be a statement of its own: the next one sees what was changed
     // while this one waited.
@@ -61,6 +72,6 @@ export async function changeGroup<Result>(
     if (actor === null || !may(actor, action)) {
       return { outcome: 'refused', role: actor?.role ?? null };
     }
-    return change(transaction, actor);
+    return change(transaction, actor, { at, month });
   });
 }

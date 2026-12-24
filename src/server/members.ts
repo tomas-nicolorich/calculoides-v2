@@ -1,13 +1,13 @@
 // The Members page: who is in the Group, what its Owner changes there, and leaving
 // it. Every function checks the login itself, and asks the permissions module what
 // the User may do.
-import { and, asc, eq, isNull, sql } from 'drizzle-orm';
+import { and, asc, eq, gt, isNull } from 'drizzle-orm';
 import { memberFigures } from '../calculations/period.ts';
 import { database, type Transaction } from '../database/database.ts';
-import { customContributions, groups, members, users } from '../database/schema.ts';
+import { customContributions, groups, members, periodMembers, users } from '../database/schema.ts';
 import { createMissingPeriods } from '../periods/create.ts';
 import { openPeriods } from '../periods/read.ts';
-import { actorIn, changeGroup, type Refusal } from '../permissions/change-group.ts';
+import { actorIn, changeGroup, type Asked, type Refusal } from '../permissions/change-group.ts';
 import { may, type Actor, type Role } from '../permissions/permissions.ts';
 import { signedInUserId } from './groups.ts';
 import { isUuid } from './input.ts';
@@ -153,17 +153,17 @@ async function changeMember(
     memberId,
     action,
   }: { groupId: string; memberId: string; action: 'change-owner' | 'remove-member' },
-  change: (transaction: Transaction, actor: Actor) => Promise<void>,
+  change: (transaction: Transaction, actor: Actor, asked: Asked) => Promise<void>,
 ): Promise<MemberChange | Refusal> {
   const userId = await signedInUserId(headers);
   if (!isUuid(groupId)) {
     return nobody;
   }
-  return changeGroup({ groupId, userId, action }, async (transaction, actor) => {
+  return changeGroup({ groupId, userId, action }, async (transaction, actor, asked) => {
     if (!(await isCurrentMember(transaction, groupId, memberId))) {
       return { outcome: 'not-a-member' } as const;
     }
-    await change(transaction, actor);
+    await change(transaction, actor, asked);
     return { outcome: 'done' } as const;
   });
 }
@@ -192,17 +192,25 @@ async function isCurrentMember(
 
 /**
  * Makes a current Member a Former Member. Their row, their records and their
- * place in the months up to now stay. A month created from now on leaves them out.
+ * place in the months up to the one they leave in stay. A later month doesn't
+ * count them, whether it exists already or is created from now on.
  */
 async function makeFormer(
   transaction: Transaction,
-  groupId: string,
-  memberId: string,
+  { groupId, memberId, at, month }: Asked & { groupId: string; memberId: string },
 ): Promise<void> {
+  await transaction.update(members).set({ leftAt: at }).where(eq(members.id, memberId));
+  // A later month is there only if another request created it while this one
+  // waited. The Group is held now, so no month is added from here on.
   await transaction
-    .update(members)
-    .set({ leftAt: sql`now()` })
-    .where(eq(members.id, memberId));
+    .delete(periodMembers)
+    .where(
+      and(
+        eq(periodMembers.groupId, groupId),
+        eq(periodMembers.memberId, memberId),
+        gt(periodMembers.month, month),
+      ),
+    );
   // Their Contributions stop at once. The database keeps them by itself,
   // because the Member's row stays.
   await transaction
@@ -254,17 +262,20 @@ export async function leaveGroup(
   if (!isUuid(groupId)) {
     return nobody;
   }
-  return changeGroup({ groupId, userId, action: 'leave-group' }, async (transaction, actor) => {
-    if (actor.role === 'owner') {
-      const to = { from: actor.memberId, to: nextOwnerId };
-      const blocked = await passOwnership(transaction, groupId, to);
-      if (blocked !== null) {
-        return { outcome: blocked };
+  return changeGroup(
+    { groupId, userId, action: 'leave-group' },
+    async (transaction, actor, asked) => {
+      if (actor.role === 'owner') {
+        const handover = { from: actor.memberId, to: nextOwnerId };
+        const blocked = await passOwnership(transaction, groupId, handover);
+        if (blocked !== null) {
+          return { outcome: blocked };
+        }
       }
-    }
-    await makeFormer(transaction, groupId, actor.memberId);
-    return { outcome: 'done' } as const;
-  });
+      await makeFormer(transaction, { ...asked, groupId, memberId: actor.memberId });
+      return { outcome: 'done' } as const;
+    },
+  );
 }
 
 /** Removes another Member from the Group. Their balances don't stand in the way. */
@@ -273,11 +284,15 @@ export function removeMember(
   chosen: { groupId: string; memberId: string },
 ): Promise<MemberChange | Refusal> {
   const { groupId, memberId } = chosen;
-  return changeMember(headers, { ...chosen, action: 'remove-member' }, (transaction, actor) => {
-    // No screen offers it, and it would leave the Group without an Owner.
-    if (memberId === actor.memberId) {
-      throw new Error('Leave the Group instead of removing yourself.');
-    }
-    return makeFormer(transaction, groupId, memberId);
-  });
+  return changeMember(
+    headers,
+    { ...chosen, action: 'remove-member' },
+    (transaction, actor, asked) => {
+      // No screen offers it, and it would leave the Group without an Owner.
+      if (memberId === actor.memberId) {
+        throw new Error('Leave the Group instead of removing yourself.');
+      }
+      return makeFormer(transaction, { ...asked, groupId, memberId });
+    },
+  );
 }
