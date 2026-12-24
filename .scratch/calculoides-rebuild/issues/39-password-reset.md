@@ -58,7 +58,7 @@ Limits, not fixed:
 ### For later tickets (2026-12-24)
 
 - **Email change (40):** a taken address sends nothing, so while email is down only a free address could say "couldn't send". That would show which emails have accounts. Also hold the taken answer as long as a sent one (`atLeast` in `src/server/accounts.ts`).
-- **Shared pieces:** emails use `src/email/layout.tsx`. `useRepeatedPassword` in `screens/auth/submission.ts` compares two new passwords. `inBackground` (`server/background.ts`) is for work an answer must not wait for.
+- **Shared pieces:** emails use `ActionEmail` in `src/email/layout.tsx` (from ticket 42; its `note` may now hold a link). `useRepeatedPassword` in `screens/auth/submission.ts` compares two new passwords. `inBackground` (`server/background.ts`) is for work an answer must not wait for.
 - **Invitations (43):** reuse `removeUnconfirmedSignup` and `register` in `src/server/accounts.ts` (export them). `register` copes with two signups at once, which would otherwise fail only for an email without a confirmed account.
 - **Import (63):** every User who is a Member or sent an Invitation must be imported as confirmed. A signup removes an unconfirmed User, and the database refuses to remove one with those rows.
 - **Tests:** `test/background.ts` waits for work done after an answer, `test/links.ts` opens emailed links, and `test/sender.ts` breaks or slows the email sender. Any new protected screen returns after an expired login by itself.

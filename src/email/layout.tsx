@@ -1,5 +1,4 @@
-// The frame every email shares: a heading, a text, one button and a closing
-// note. It is outside `templates/`, which the preview lists as emails.
+// What every email looks like: a heading, one paragraph, one button and a note.
 import type { ReactElement, ReactNode } from 'react';
 import { Body, Button, Container, Head, Heading, Hr, Html, Preview, Text } from 'react-email';
 
@@ -11,7 +10,7 @@ const container = {
   border: '1px solid #eee',
   borderRadius: '10px',
 };
-const heading = { color: '#1a1a1a', textAlign: 'center' as const };
+const headingStyle = { color: '#1a1a1a', textAlign: 'center' as const };
 const text = { fontSize: '16px', color: '#4a4a4a', lineHeight: '1.5' };
 const action = { textAlign: 'center' as const, margin: '40px 0' };
 const button = {
@@ -22,27 +21,27 @@ const button = {
   fontWeight: 'bold' as const,
   fontSize: '16px',
 };
-const note = { fontSize: '14px', color: '#999' };
+const noteStyle = { fontSize: '14px', color: '#999' };
 const rule = { borderColor: '#eee' };
 const footer = { fontSize: '12px', color: '#999', textAlign: 'center' as const };
 
-export function EmailLayout({
+export function ActionEmail({
   preview,
-  title,
-  children,
+  heading,
   link,
   label,
-  closing,
+  note,
+  children,
 }: {
-  /** What an inbox shows beside the subject. */
+  /** What the inbox shows next to the subject. */
   preview: string;
-  title: string;
-  children: ReactNode;
-  /** Where the button leads. */
+  heading: string;
   link: string;
+  /** What the button says. */
   label: string;
-  /** The small print under the button. */
-  closing: ReactNode;
+  /** The small print under the button, such as for someone who didn't expect the email. */
+  note: ReactNode;
+  children: ReactNode;
 }): ReactElement {
   return (
     <Html lang="en">
@@ -50,14 +49,14 @@ export function EmailLayout({
       <Body style={page}>
         <Preview>{preview}</Preview>
         <Container style={container}>
-          <Heading style={heading}>{title}</Heading>
+          <Heading style={headingStyle}>{heading}</Heading>
           <Text style={text}>{children}</Text>
           <div style={action}>
             <Button href={link} style={button}>
               {label}
             </Button>
           </div>
-          <Text style={note}>{closing}</Text>
+          <Text style={noteStyle}>{note}</Text>
           <Hr style={rule} />
           <Text style={footer}>Calculoides - Shared budget tracking for groups</Text>
         </Container>

@@ -19,6 +19,8 @@ const limits = {
   // an unconfirmed email would otherwise show in how many are left.
   confirmationsAfterLoginToEmail: { most: 5, seconds: HOUR },
   resetsToEmail: { most: 5, seconds: HOUR },
+  invitationEmailsFromUser: { most: 20, seconds: HOUR },
+  invitationEmailsToAddress: { most: 5, seconds: HOUR },
 };
 
 /** One count: a limit, and the email or network address it is counted for. */

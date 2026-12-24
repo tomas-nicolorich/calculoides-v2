@@ -21,6 +21,7 @@ import { Route as OpenForgotPasswordRouteImport } from './routes/_open/forgot-pa
 import { Route as OpenResetPasswordRouteImport } from './routes/_open/reset-password'
 import { Route as ApiHealthRouteImport } from './routes/api/health'
 import { Route as AppDashboardGroupIdRouteImport } from './routes/_app/dashboard.$groupId'
+import { Route as AppMembersGroupIdRouteImport } from './routes/_app/members.$groupId'
 import { Route as ApiAuthVerifyEmailRouteImport } from './routes/api/auth/verify-email'
 import { Route as ApiAuthResetPasswordTokenRouteImport } from './routes/api/auth/reset-password.$token'
 
@@ -81,6 +82,11 @@ const AppDashboardGroupIdRoute = AppDashboardGroupIdRouteImport.update({
   path: '/dashboard/$groupId',
   getParentRoute: () => AppRoute,
 } as any)
+const AppMembersGroupIdRoute = AppMembersGroupIdRouteImport.update({
+  id: '/members/$groupId',
+  path: '/members/$groupId',
+  getParentRoute: () => AppRoute,
+} as any)
 const ApiAuthVerifyEmailRoute = ApiAuthVerifyEmailRouteImport.update({
   id: '/api/auth/verify-email',
   path: '/api/auth/verify-email',
@@ -103,6 +109,7 @@ export interface FileRoutesByFullPath {
   '/reset-password': typeof OpenResetPasswordRoute
   '/api/health': typeof ApiHealthRoute
   '/dashboard/$groupId': typeof AppDashboardGroupIdRoute
+  '/members/$groupId': typeof AppMembersGroupIdRoute
   '/api/auth/verify-email': typeof ApiAuthVerifyEmailRoute
   '/api/auth/reset-password/$token': typeof ApiAuthResetPasswordTokenRoute
 }
@@ -116,6 +123,7 @@ export interface FileRoutesByTo {
   '/reset-password': typeof OpenResetPasswordRoute
   '/api/health': typeof ApiHealthRoute
   '/dashboard/$groupId': typeof AppDashboardGroupIdRoute
+  '/members/$groupId': typeof AppMembersGroupIdRoute
   '/api/auth/verify-email': typeof ApiAuthVerifyEmailRoute
   '/api/auth/reset-password/$token': typeof ApiAuthResetPasswordTokenRoute
 }
@@ -133,6 +141,7 @@ export interface FileRoutesById {
   '/_open/reset-password': typeof OpenResetPasswordRoute
   '/api/health': typeof ApiHealthRoute
   '/_app/dashboard/$groupId': typeof AppDashboardGroupIdRoute
+  '/_app/members/$groupId': typeof AppMembersGroupIdRoute
   '/api/auth/verify-email': typeof ApiAuthVerifyEmailRoute
   '/api/auth/reset-password/$token': typeof ApiAuthResetPasswordTokenRoute
 }
@@ -148,6 +157,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/api/health'
     | '/dashboard/$groupId'
+    | '/members/$groupId'
     | '/api/auth/verify-email'
     | '/api/auth/reset-password/$token'
   fileRoutesByTo: FileRoutesByTo
@@ -161,6 +171,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/api/health'
     | '/dashboard/$groupId'
+    | '/members/$groupId'
     | '/api/auth/verify-email'
     | '/api/auth/reset-password/$token'
   id:
@@ -177,6 +188,7 @@ export interface FileRouteTypes {
     | '/_open/reset-password'
     | '/api/health'
     | '/_app/dashboard/$groupId'
+    | '/_app/members/$groupId'
     | '/api/auth/verify-email'
     | '/api/auth/reset-password/$token'
   fileRoutesById: FileRoutesById
@@ -277,6 +289,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppDashboardGroupIdRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/members/$groupId': {
+      id: '/_app/members/$groupId'
+      path: '/members/$groupId'
+      fullPath: '/members/$groupId'
+      preLoaderRoute: typeof AppMembersGroupIdRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/api/auth/verify-email': {
       id: '/api/auth/verify-email'
       path: '/api/auth/verify-email'
@@ -297,11 +316,13 @@ declare module '@tanstack/react-router' {
 interface AppRouteChildren {
   AppGroupsRoute: typeof AppGroupsRoute
   AppDashboardGroupIdRoute: typeof AppDashboardGroupIdRoute
+  AppMembersGroupIdRoute: typeof AppMembersGroupIdRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
   AppGroupsRoute: AppGroupsRoute,
   AppDashboardGroupIdRoute: AppDashboardGroupIdRoute,
+  AppMembersGroupIdRoute: AppMembersGroupIdRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)

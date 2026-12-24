@@ -1,17 +1,17 @@
 import type { ReactElement } from 'react';
-import { EmailLayout } from '../layout.tsx';
+import { ActionEmail } from '../layout.tsx';
 
 function ConfirmEmail({ link }: { link: string }): ReactElement {
   return (
-    <EmailLayout
+    <ActionEmail
       preview="Confirm your email to finish creating your account."
-      title="Confirm your email"
+      heading="Confirm your email"
       link={link}
       label="Confirm email"
-      closing="If you didn't sign up, you can safely ignore this email."
+      note="If you didn't sign up, you can safely ignore this email."
     >
       Open this link to finish creating your Calculoides account. It works for 24 hours.
-    </EmailLayout>
+    </ActionEmail>
   );
 }
 

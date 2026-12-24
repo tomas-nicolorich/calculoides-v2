@@ -1,5 +1,12 @@
 // What a browser sent, one field at a time.
 
+const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iu;
+
+/** Whether an ID can be one of the database's. A query with any other text fails. */
+export function isUuid(value: string): boolean {
+  return uuid.test(value);
+}
+
 function textOf(input: unknown, name: string): string {
   const value: unknown =
     typeof input === 'object' && input !== null ? Reflect.get(input, name) : undefined;

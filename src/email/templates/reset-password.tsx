@@ -1,17 +1,17 @@
 import type { ReactElement } from 'react';
-import { EmailLayout } from '../layout.tsx';
+import { ActionEmail } from '../layout.tsx';
 
 function ResetPassword({ link }: { link: string }): ReactElement {
   return (
-    <EmailLayout
+    <ActionEmail
       preview="Choose a new password for your account."
-      title="Reset your password"
+      heading="Reset your password"
       link={link}
       label="Reset password"
-      closing="If you didn't ask for this, you can safely ignore this email. Your password stays as it is."
+      note="If you didn't ask for this, you can safely ignore this email. Your password stays as it is."
     >
       Open this link to choose a new password for your Calculoides account. It works for 1 hour.
-    </EmailLayout>
+    </ActionEmail>
   );
 }
 
