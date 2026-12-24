@@ -336,7 +336,7 @@ The server checks every action. The screens also hide actions the person can't d
 
 - A login is refused until the email is confirmed. Confirmation links last 24 hours, reset links 1 hour, logins 30 days.
 - New passwords need at least 8 characters, with no other rule.
-- No page reveals whether an email has an account. Signup and email change always show their usual message for a taken email. The reset page shows its usual message even if sending failed, and the app logs the failure.
+- No page reveals whether an email has an account. Signup and email change always show their usual message for a taken email. The reset page shows its usual message even if sending failed, and the app logs the failure. One exception, accepted by Tomas on 2026-12-24: while email is down or slow, a logged-in User who changes their email can tell a taken address from a free one.
 - A login with an unconfirmed email looks like a wrong password: "Incorrect email or password, or the email isn't confirmed yet. Check your inbox." The attempt counts, the refusals and roughly the response time match too, whether or not the new link could be sent. With the right password the app also sends that link. Otherwise, signing up with someone's email and then logging in would show whether it has a confirmed account. Decided with Tomas on 2026-12-24.
 - Asking for a new confirmation link answers the same whether or not one was sent, without waiting for it.
 - An email change to a taken address changes nothing and sends nothing. The old email stays in use until the new one is confirmed.
