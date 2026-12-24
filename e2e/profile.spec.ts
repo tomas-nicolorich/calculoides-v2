@@ -131,6 +131,9 @@ test('a new name shows everywhere the name appears', async ({ page, app }) => {
 
   await page.getByRole('link', { name: 'Groups', exact: true }).click();
   await expect(page.getByRole('main').getByTitle('Grace')).toHaveText('GR');
+  await heading(page, 'Names').click();
+  await page.getByRole('link', { name: 'Members', exact: true }).click();
+  await expect(page.getByRole('list', { name: 'Members' })).toContainText('Grace (you)');
   await page.setViewportSize({ width: 390, height: 844 });
   await page.getByRole('button', { name: 'More' }).click();
   await expect(page.getByRole('dialog', { name: 'More' })).toContainText(

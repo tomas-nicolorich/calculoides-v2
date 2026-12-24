@@ -37,6 +37,9 @@ function fixTheSender(): void {
   vi.stubEnv('EMAIL_OUTBOX', outbox);
 }
 
+// Some tests sign up many Users, and hashing their passwords is slow on purpose.
+vi.setConfig({ testTimeout: 30_000 });
+
 afterEach(() => {
   fixTheSender();
   vi.useRealTimers();

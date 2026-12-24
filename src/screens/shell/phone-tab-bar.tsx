@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { ReactElement } from 'react';
 import { Link, useMatchRoute } from '@tanstack/react-router';
-import { Ellipsis, LayoutDashboard, LogOut, User, Users } from 'lucide-react';
+import { Ellipsis, LayoutDashboard, LogOut, User, Users, UsersRound } from 'lucide-react';
 import { ThemeToggle } from '../theme/theme-toggle.tsx';
 import { ResponsiveDialog } from '../ui/responsive-dialog.tsx';
 import type { ShownUser } from './logged-in-user.ts';
@@ -17,20 +17,25 @@ const sheetRow =
 function MoreSheet({
   user,
   open,
-  inGroup,
+  groupId,
   onClose,
 }: {
   user: ShownUser;
   open: boolean;
-  inGroup: boolean;
+  /** The Group the User is inside, if any. */
+  groupId: string | null;
   onClose: () => void;
 }): ReactElement {
   const { signOut, disabled, failed } = useSignOut();
 
   return (
     <ResponsiveDialog open={open} onOpenChange={onClose} title="More">
-      {inGroup && (
+      {groupId !== null && (
         <>
+          <Link to="/members/$groupId" params={{ groupId }} className={sheetRow} onClick={onClose}>
+            <UsersRound size={20} aria-hidden="true" />
+            Members
+          </Link>
           <Link to="/groups" className={sheetRow} onClick={onClose}>
             <Users size={20} aria-hidden="true" />
             Groups
@@ -106,7 +111,7 @@ export function PhoneTabBar({ user }: { user: ShownUser }): ReactElement {
       <MoreSheet
         user={user}
         open={open}
-        inGroup={groupId !== null}
+        groupId={groupId}
         onClose={() => {
           setOpen(false);
         }}

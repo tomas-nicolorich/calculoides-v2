@@ -2,7 +2,15 @@ import type { ReactElement, ReactNode } from 'react';
 import { Tooltip } from '@base-ui/react/tooltip';
 import { Link } from '@tanstack/react-router';
 import type { LinkComponentProps } from '@tanstack/react-router';
-import { LayoutDashboard, LogOut, PanelLeftClose, PanelLeftOpen, User, Users } from 'lucide-react';
+import {
+  LayoutDashboard,
+  LogOut,
+  PanelLeftClose,
+  PanelLeftOpen,
+  User,
+  Users,
+  UsersRound,
+} from 'lucide-react';
 import { ThemeToggle } from '../theme/theme-toggle.tsx';
 import { Logo } from '../ui/logo.tsx';
 import { GroupSwitcher } from './group-switcher.tsx';
@@ -85,6 +93,14 @@ export function Sidebar(): ReactElement {
             link={{ to: '/dashboard/$groupId', params: { groupId } }}
             label="Dashboard"
             icon={<LayoutDashboard size={20} aria-hidden="true" />}
+            activeClass="bg-brand-balance/10 text-blue-700 dark:text-blue-400"
+          />
+        )}
+        {groupId !== null && (
+          <NavRow
+            link={{ to: '/members/$groupId', params: { groupId } }}
+            label="Members"
+            icon={<UsersRound size={20} aria-hidden="true" />}
             activeClass="bg-brand-balance/10 text-blue-700 dark:text-blue-400"
           />
         )}

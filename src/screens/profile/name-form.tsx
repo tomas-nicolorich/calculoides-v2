@@ -6,7 +6,7 @@ import { Save, User } from 'lucide-react';
 import { submitName } from '../../server/profile.functions.ts';
 import { FormField } from '../auth/auth-card.tsx';
 import { generalError, typed } from '../auth/submission.ts';
-import { groupsKey } from '../groups/queries.ts';
+import { reloadGroups } from '../groups/queries.ts';
 import { Alert } from '../ui/alert.tsx';
 import { Button } from '../ui/button.tsx';
 
@@ -19,11 +19,7 @@ export function NameForm({ name }: { name: string }): ReactElement {
     mutationFn: (newName: string) => submitName({ data: { name: newName } }),
     onSuccess: async () => {
       // The menus take the name from the route, and the Groups list it too.
-      await queryClient.cancelQueries({ queryKey: groupsKey });
-      await Promise.all([
-        queryClient.invalidateQueries({ queryKey: groupsKey }),
-        router.invalidate(),
-      ]);
+      await Promise.all([reloadGroups(queryClient), router.invalidate()]);
     },
   });
 

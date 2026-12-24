@@ -30,7 +30,7 @@ A User changes their name, password and email from Profile, on desktop and phone
 
 ### For later tickets (2026-12-24)
 
-- **Names** show on My Groups and in the menus. A screen that lists Members (41) has to read `users.name` under `['groups', groupId]`, so that changing the name reloads it.
+- **Names** show on My Groups, the Members page and in the menus. A new screen with names reads `users.name` and puts its query under `['groups', groupId]`, so that changing the name reloads it.
 - **Signing out** drops the query cache, tells other tabs and sends `Clear-Site-Data: "cache"`. `useLeaveAfterSignOut` (`src/screens/shell/signed-out.ts`) covers every screen under `_app`. A screen that keeps anything in browser storage has to remove it at sign-out.
 - **Journey 6** (`e2e/profile.spec.ts`) runs full Chromium with the back/forward cache on. Use `history.back()` from the page there: `page.goBack` waits for a load that a kept page never makes.
 - **Email links:** `handleAuthRequest` now catches what Better Auth throws and logs it without values. Before, the handler printed database errors with their values.

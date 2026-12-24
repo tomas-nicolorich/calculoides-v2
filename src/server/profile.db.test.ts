@@ -31,6 +31,9 @@ function canLogIn(email: string, secret: string): ReturnType<typeof logIn> {
   return logIn({ email, password: secret }, visitor());
 }
 
+// The limit's tests hash dozens of passwords, and hashing is slow on purpose.
+vi.setConfig({ testTimeout: 30_000 });
+
 afterEach(() => {
   vi.useRealTimers();
 });
