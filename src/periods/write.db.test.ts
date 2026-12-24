@@ -1,13 +1,19 @@
 // The one way to write to a Period.
-import { and, count, eq } from 'drizzle-orm';
+import { and, count, eq, gte } from 'drizzle-orm';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { makeGroup, monthsOf, periodOf } from '../../test/groups.ts';
-import { untilWaiting } from '../../test/locks.ts';
+import { blockWrites, untilWaiting } from '../../test/locks.ts';
 import { currentInstant } from '../calendar/today.ts';
-import { database } from '../database/database.ts';
-import { expenses, periodMembers, periods } from '../database/schema.ts';
+import { database, type Transaction } from '../database/database.ts';
+import {
+  categories,
+  expenses,
+  groups,
+  periodMembers,
+  periods,
+  transfers,
+} from '../database/schema.ts';
 import { createMissingPeriods } from './create.ts';
-import type { Transaction } from './create.ts';
 import { writeToPeriods } from './write.ts';
 
 const march = '2026-03-01';
@@ -82,6 +88,21 @@ function savedExpenses(of: Flat): Promise<number> {
   return database.$count(expenses, eq(expenses.groupId, of.groupId));
 }
 
+/** What deleting a Group will do: lock its row, then delete in the documented order. */
+function deleteGroup(groupId: string): Promise<void> {
+  return database.transaction(async (transaction) => {
+    await transaction
+      .select({ id: groups.id })
+      .from(groups)
+      .where(eq(groups.id, groupId))
+      .for('update');
+    await transaction.delete(expenses).where(eq(expenses.groupId, groupId));
+    await transaction.delete(transfers).where(eq(transfers.groupId, groupId));
+    await transaction.delete(periods).where(eq(periods.groupId, groupId));
+    await transaction.delete(groups).where(eq(groups.id, groupId));
+  });
+}
+
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-04-15T12:00:00Z') });
 });
@@ -145,6 +166,14 @@ describe('writing to a Period', () => {
     });
 
     expect(write).not.toHaveBeenCalled();
+  });
+
+  it('writes to an Open Period with a later month archived', async () => {
+    const made = await flat();
+    await createMissingPeriods([made.groupId]);
+    await archive(made, april);
+
+    await expect(addExpense(made, '2026-03-31')).resolves.toMatchObject({ outcome: 'written' });
   });
 
   it('refuses a month from before the Group had any', async () => {
@@ -217,6 +246,31 @@ describe('writes at the same time', () => {
     await expect(savedExpenses(made)).resolves.toBe(1);
   });
 
+  it('locks the oldest month first, whatever order the dates are in', async () => {
+    const made = await flat();
+    await createMissingPeriods([made.groupId]);
+    const lock = (by: Transaction, month: string, config?: { noWait: true }) =>
+      by
+        .select({ month: periods.month })
+        .from(periods)
+        .where(and(eq(periods.groupId, made.groupId), eq(periods.month, month)))
+        .for('update', config);
+
+    const { writing } = await database.transaction(async (other) => {
+      await lock(other, march);
+      const waiting = writeToPeriods(made.groupId, ['2026-04-01', '2026-03-31'], () =>
+        Promise.resolve(),
+      );
+      await untilWaiting(1);
+      // The write waits for March without having April, so this can't deadlock.
+      await expect(lock(other, april, { noWait: true })).resolves.toHaveLength(1);
+      // Wrapped, or the transaction would wait for the write before committing.
+      return { writing: waiting };
+    });
+
+    await expect(writing).resolves.toMatchObject({ outcome: 'written' });
+  });
+
   it('copies a month only after a write to it has finished', async () => {
     const made = await flat();
     // A second before April in Madrid.
@@ -240,5 +294,64 @@ describe('writes at the same time', () => {
     await expect(periodOf(made.groupId, april)).resolves.toMatchObject({
       members: [{ incomeCents: 200 }],
     });
+  });
+
+  it('holds a month that was being created while the write waited for its locks', async () => {
+    const made = await flat();
+    const release = await blockWrites('period_members');
+    // Just after midnight another request starts April, and stops half way.
+    vi.setSystemTime(new Date('2026-03-31T22:00:00Z'));
+    const creating = createMissingPeriods([made.groupId]);
+    await untilWaiting(1);
+    // A change from the Current Period on, made just before midnight, so it gives March.
+    vi.setSystemTime(new Date('2026-03-31T21:59:59Z'));
+    const hold = held();
+    const changing = writeToPeriods(made.groupId, ['2026-03-31'], async (transaction) => {
+      await transaction
+        .update(periodMembers)
+        .set({ incomeCents: 200 })
+        .where(and(eq(periodMembers.groupId, made.groupId), gte(periodMembers.month, march)));
+      await hold.pause();
+    });
+    await untilWaiting(2);
+    await release();
+    await hold.done;
+
+    // The change wrote to April too, so another write to April waits for it.
+    vi.setSystemTime(new Date('2026-03-31T22:00:00Z'));
+    const adding = addExpense(made, april);
+    await untilWaiting(1);
+    hold.commit();
+
+    await expect(Promise.all([creating, changing, adding])).resolves.toMatchObject([
+      april,
+      { outcome: 'written' },
+      { outcome: 'written' },
+    ]);
+    await expect(periodOf(made.groupId, april)).resolves.toMatchObject({
+      members: [{ incomeCents: 200 }],
+    });
+  });
+
+  it('lets a delete of the Group wait for a new category, without a deadlock', async () => {
+    const made = await flat();
+    await createMissingPeriods([made.groupId]);
+    const hold = held();
+
+    const adding = writeToPeriods(made.groupId, ['2026-04-15'], async (transaction) => {
+      await hold.pause();
+      // A new category points at the Group, which takes a lock on the Group's row.
+      await transaction.insert(categories).values({ groupId: made.groupId });
+    });
+    await hold.done;
+    const deleting = deleteGroup(made.groupId);
+    await untilWaiting(1);
+    hold.commit();
+
+    await expect(Promise.all([adding, deleting])).resolves.toMatchObject([
+      { outcome: 'written' },
+      undefined,
+    ]);
+    await expect(monthsOf(made.groupId)).resolves.toStrictEqual([]);
   });
 });

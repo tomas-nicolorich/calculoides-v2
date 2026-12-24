@@ -9,6 +9,17 @@ export interface PeriodMember {
 }
 
 /**
+ * `weightOf`, or the same weight for everyone when no Member has an income, so
+ * that the split is then exactly equal.
+ */
+export function equallyIfNobodyEarns(
+  members: readonly PeriodMember[],
+  weightOf: (member: PeriodMember) => number,
+): (member: PeriodMember) => number {
+  return members.every((member) => member.income === 0) ? () => 1 : weightOf;
+}
+
+/**
  * Splits `total`, in whole units, in proportion to each Member's weight. The
  * parts add up to exactly `total`: the units left over after rounding down go to
  * whoever lost most, then the higher income, then the lower ID.

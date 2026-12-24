@@ -1,9 +1,10 @@
 // Savings Goals. Amounts are whole cents, and a month is its first day, for
 // example `2026-03-01`.
 
+import { monthAfter, monthNumber } from '../calendar/months.ts';
 import { roundedUpQuotient } from '../money/money.ts';
 import { incomeTenths, memberFigures, type Period } from './period.ts';
-import { type PeriodMember, splitByWeight } from './split.ts';
+import { equallyIfNobodyEarns, type PeriodMember, splitByWeight } from './split.ts';
 
 interface SavingsGoal {
   target: number;
@@ -14,22 +15,14 @@ interface SavingsGoal {
   customised: ReadonlyMap<string, number>;
 }
 
-/** Months since year 0, to count and add them. */
-const monthNumber = (month: string) =>
-  Number(month.slice(0, -6)) * 12 + Number(month.slice(-5, -3));
-
-function monthAfter(month: string, months: number): string {
-  const number = monthNumber(month) + months - 1;
-  const inYear = String((number % 12) + 1).padStart(2, '0');
-  return `${(number - (number % 12)) / 12}-${inYear}-01`;
-}
-
 /** `monthly` split by Income Percentage, or equally when nobody has an income. */
 function incomeSplit(monthly: number, members: readonly PeriodMember[]): Map<string, number> {
-  const nobodyEarns = members.every((member) => member.income === 0);
   const tenths = incomeTenths(members);
-  return splitByWeight(monthly, members, (member) =>
-    nobodyEarns ? 1 : (tenths.get(member.id) ?? 0),
+  // The rounded percentages of an equal split aren't equal: 33.4, 33.3 and 33.3.
+  return splitByWeight(
+    monthly,
+    members,
+    equallyIfNobodyEarns(members, (member) => tenths.get(member.id) ?? 0),
   );
 }
 

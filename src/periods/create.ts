@@ -3,7 +3,7 @@
 import { and, desc, eq, getColumns, inArray, isNull, lt, max } from 'drizzle-orm';
 import { monthsAfter } from '../calendar/months.ts';
 import { currentMonth } from '../calendar/today.ts';
-import { database } from '../database/database.ts';
+import { database, type Transaction } from '../database/database.ts';
 import {
   groups,
   members,
@@ -12,8 +12,6 @@ import {
   periodMembers,
   periods,
 } from '../database/schema.ts';
-
-export type Transaction = Parameters<Parameters<typeof database.transaction>[0]>[0];
 
 /**
  * What a new month takes from the one before: everyone but Former Members, with
@@ -55,7 +53,8 @@ function inEach<Row extends { month: string }>(months: string[], rows: Row[]): R
 
 async function createUpTo(transaction: Transaction, groupId: string, last: string): Promise<void> {
   // One request at a time creates a Group's months. The next one waits here, and
-  // then finds them. "No key" lets rows that point at the Group be added.
+  // then finds them. So does a creation during a write (write.ts). "No key" lets
+  // rows that point at the Group be added.
   await transaction
     .select({ id: groups.id })
     .from(groups)

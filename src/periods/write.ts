@@ -1,12 +1,11 @@
 // Every write to a Period goes through here, so that an Archive and a change
 // can't collide, and nothing reaches an archived month.
-import { and, asc, eq, inArray } from 'drizzle-orm';
+import { and, asc, eq, gte } from 'drizzle-orm';
 import { isDay, monthOf } from '../calendar/months.ts';
 import { today } from '../calendar/today.ts';
-import { database } from '../database/database.ts';
-import { periods } from '../database/schema.ts';
+import { database, type Transaction } from '../database/database.ts';
+import { groups, periods } from '../database/schema.ts';
 import { createMissingPeriods } from './create.ts';
-import type { Transaction } from './create.ts';
 
 type PeriodWrite<Result> =
   | { outcome: 'written'; result: Result }
@@ -17,11 +16,14 @@ type PeriodWrite<Result> =
   | { outcome: 'archived' | 'missing' | 'future'; month: string };
 
 /**
- * Runs `write` in a transaction that holds the Periods of these dates, after
- * creating the Group's missing months. A month counts as its first day. Give
- * every date the change touches: moving a record has its old one and its new one.
+ * Runs `write` in a transaction that holds the Group's Periods from the month of
+ * the earliest date on, after creating the missing months. A month counts as its
+ * first day. Give every date the change touches: moving a record has its old one
+ * and its new one. Only their months have to exist and be open. A change from the
+ * Current Period on can write `month >=` it: each of those months is held.
  * Whatever `write` reads to decide something, it has to read itself, with the
- * transaction it is given.
+ * transaction it is given. It must not change the Group's own row, because two
+ * writes would deadlock.
  */
 export async function writeToPeriods<Result>(
   groupId: string,
@@ -38,20 +40,33 @@ export async function writeToPeriods<Result>(
   }
   await createMissingPeriods([groupId]);
   const months = [...new Set(dates.map((date) => monthOf(date)))].toSorted();
+  const [earliest = ''] = months;
 
   return database.transaction(async (transaction) => {
+    // Until this write ends, no month can be created and the Group can't be
+    // deleted. A delete locks the Group first, so it can't deadlock with this.
+    // Writes share this lock, and then take turns at the Periods, because each
+    // holds the latest one. It has to be a statement of its own: the next one
+    // sees the months that were created while this one waited.
+    await transaction
+      .select({ id: groups.id })
+      .from(groups)
+      .where(eq(groups.id, groupId))
+      .for('share');
     // Locked from the oldest, so that two writes can't each wait for the other.
     const locked = await transaction
       .select({ month: periods.month, archivedAt: periods.archivedAt })
       .from(periods)
-      .where(and(eq(periods.groupId, groupId), inArray(periods.month, months)))
+      .where(and(eq(periods.groupId, groupId), gte(periods.month, earliest)))
       .orderBy(asc(periods.month))
       .for('update');
     const missing = months.find((month) => locked.every((period) => period.month !== month));
     if (missing !== undefined) {
       return { outcome: 'missing', month: missing };
     }
-    const archived = locked.find((period) => period.archivedAt !== null);
+    const archived = locked.find(
+      (period) => period.archivedAt !== null && months.includes(period.month),
+    );
     if (archived !== undefined) {
       return { outcome: 'archived', month: archived.month };
     }

@@ -13,16 +13,25 @@ export function monthOf(day: string): string {
   return `${day.slice(0, 7)}-01`;
 }
 
-function monthAfter(month: string): string {
-  const year = Number(month.slice(0, 4));
-  const number = Number(month.slice(5, 7));
-  return number === 12 ? `${year + 1}-01-01` : `${year}-${String(number + 1).padStart(2, '0')}-01`;
+/**
+ * Months since year 0, to count and add them. It reads from the end, so a year
+ * can have more than four digits.
+ */
+export function monthNumber(month: string): number {
+  return Number(month.slice(0, -6)) * 12 + Number(month.slice(-5, -3)) - 1;
+}
+
+/** The month that many months later. */
+export function monthAfter(month: string, months: number): string {
+  const number = monthNumber(month) + months;
+  const inYear = String((number % 12) + 1).padStart(2, '0');
+  return `${(number - (number % 12)) / 12}-${inYear}-01`;
 }
 
 /** The months after `from`, up to and including `to`, oldest first. */
 export function monthsAfter(from: string, to: string): string[] {
   const months: string[] = [];
-  for (let month = monthAfter(from); month <= to; month = monthAfter(month)) {
+  for (let month = monthAfter(from, 1); month <= to; month = monthAfter(month, 1)) {
     months.push(month);
   }
   return months;

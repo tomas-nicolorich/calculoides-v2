@@ -1,6 +1,6 @@
 // The figures of one Period. Amounts are whole cents.
 
-import { type PeriodMember, splitByWeight } from './split.ts';
+import { equallyIfNobodyEarns, type PeriodMember, splitByWeight } from './split.ts';
 
 /** A Budget Category's amount and selection in one Period. */
 export interface PeriodCategory {
@@ -117,12 +117,15 @@ export function memberFigures(period: Period): Map<string, MemberFigures> {
 }
 
 /**
- * Each Member's Income Percentage in tenths, adding up to 1000. The shares are
- * equal when nobody has an income.
+ * Each Member's Income Percentage in tenths, adding up to 1000. They are equal
+ * when nobody has an income.
  */
 export function incomeTenths(members: readonly PeriodMember[]): Map<string, number> {
-  const nobodyEarns = members.every((member) => member.income === 0);
-  return splitByWeight(1000, members, (member) => (nobodyEarns ? 1 : member.income));
+  return splitByWeight(
+    1000,
+    members,
+    equallyIfNobodyEarns(members, (member) => member.income),
+  );
 }
 
 /** As `incomeTenths`, but with one decimal, adding up to 100.0. */
