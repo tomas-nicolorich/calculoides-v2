@@ -1,6 +1,7 @@
 // The rules every screen loads and saves by (see "Loading and saving" in the spec).
 import { MutationCache, QueryCache, QueryClient } from '@tanstack/react-query';
 import { fetchCurrentUser } from '../server/accounts.functions.ts';
+import { loginAddress } from './auth/return-to.ts';
 
 const SECOND = 1000;
 const MINUTE = 60 * SECOND;
@@ -9,7 +10,8 @@ const MINUTE = 60 * SECOND;
 async function leaveIfLoggedOut(): Promise<void> {
   try {
     if ((await fetchCurrentUser()) === null) {
-      window.location.assign('/login');
+      const { pathname, search, hash } = window.location;
+      window.location.assign(loginAddress(`${pathname}${search}${hash}`));
     }
   } catch {
     // Without a connection, or with the server failing, nothing says the login

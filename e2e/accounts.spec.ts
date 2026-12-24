@@ -1,23 +1,17 @@
 import { rm, writeFile } from 'node:fs/promises';
 import { expect } from '@playwright/test';
-import type { Browser, Page } from '@playwright/test';
 import { Client } from 'pg';
 import { emailsTo, linkSentTo } from '../test/outbox.ts';
 import { test } from './app.ts';
-import { fillSignup, heading, password, signUpAndConfirm } from './journey.ts';
-
-async function logIn(page: Page, email: string, secret = password): Promise<void> {
-  await page.goto('/login');
-  await page.getByLabel('Email').fill(email);
-  await page.getByLabel('Password', { exact: true }).fill(secret);
-  await page.getByRole('button', { name: 'Sign In' }).click();
-}
-
-/** A browser that has never seen the app: no cookies, nothing stored. */
-async function anotherDevice(browser: Browser, baseURL: string): Promise<Page> {
-  const context = await browser.newContext({ baseURL });
-  return context.newPage();
-}
+import {
+  anotherDevice,
+  fillSignup,
+  heading,
+  logIn,
+  loginRefused,
+  password,
+  signUpAndConfirm,
+} from './journey.ts';
 
 test('sign up, confirm on another device, sign out and log in again', async ({
   page,
@@ -113,21 +107,26 @@ test('signup waits until both passwords match', async ({ page, app }) => {
   await expect(heading(page, 'Check your email')).toBeVisible();
 });
 
-test('a login with a wrong password or an unconfirmed email says why', async ({ page, app }) => {
+test('a login is refused alike for a wrong password and an unconfirmed email', async ({
+  page,
+  app,
+}) => {
   await fillSignup(page, 'later@example.com');
   await expect(heading(page, 'Check your email')).toBeVisible();
 
   await logIn(page, 'later@example.com', 'not the password');
-  await expect(page.getByRole('alert')).toHaveText(
-    'Incorrect email or password. Double-check and try again.',
-  );
+  await expect(page.getByRole('alert')).toHaveText(loginRefused);
 
   await logIn(page, 'later@example.com');
-  await expect(page.getByRole('alert')).toHaveText(
-    "Your email isn't confirmed yet. We've sent you a new link.",
-  );
+  await expect(page.getByRole('alert')).toHaveText(loginRefused);
   await expect(page.getByRole('button', { name: 'Sign In' })).toBeEnabled();
-  expect(await emailsTo(app.outbox, 'later@example.com')).toHaveLength(2);
+  // The new link leaves after the answer.
+  await expect
+    .poll(async () => {
+      const emails = await emailsTo(app.outbox, 'later@example.com');
+      return emails.length;
+    })
+    .toBe(2);
 
   await page.goto(await linkSentTo(app.outbox, 'later@example.com'));
   await expect(heading(page, 'My Groups')).toBeVisible();
@@ -148,7 +147,9 @@ test.describe('when emails cannot be sent', () => {
     await expect(page.getByRole('alert')).toContainText("The confirmation email couldn't be sent.");
     expect(app.errors()).toContain('Could not send the "Confirm your email" email');
 
+    const answered = page.waitForResponse('**/_serverFn/**');
     await page.getByRole('button', { name: 'Try again' }).click();
+    await answered;
     await expect(page.getByRole('button', { name: 'Try again' })).toBeEnabled();
     await expect(heading(page, "We couldn't send the email")).toBeVisible();
 
@@ -160,23 +161,24 @@ test.describe('when emails cannot be sent', () => {
     await expect(heading(page, 'My Groups')).toBeVisible();
   });
 
-  test('a login with an unconfirmed email says so too', async ({ page, app }) => {
+  // A message about the email would show that this one is waiting for a link.
+  test('a login with an unconfirmed email says no more, and the app logs it', async ({
+    page,
+    app,
+  }) => {
     await fillSignup(page, 'stuck@example.com');
     await expect(heading(page, 'Check your email')).toBeVisible();
     await breakTheSender(app.outbox);
+    const logged = app.errors().length;
 
     await logIn(page, 'stuck@example.com');
-    await expect(page.getByRole('alert')).toContainText(
-      "Your email isn't confirmed yet, and we couldn't send you a new link.",
-    );
 
+    await expect(page.getByRole('alert')).toHaveText(loginRefused);
+    await expect(page.getByRole('button', { name: 'Try again' })).toHaveCount(0);
+    await expect
+      .poll(() => app.errors().slice(logged))
+      .toContain('Could not send the "Confirm your email" email');
     await rm(app.outbox);
-    await page.getByRole('button', { name: 'Try again' }).click();
-
-    await expect(page.getByRole('alert')).toHaveText(
-      "Your email isn't confirmed yet. We've sent you a new link.",
-    );
-    expect(await emailsTo(app.outbox, 'stuck@example.com')).toHaveLength(1);
   });
 });
 

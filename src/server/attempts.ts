@@ -15,6 +15,10 @@ const limits = {
   wrongPasswordsFromAddress: { most: 50, seconds: 15 * MINUTE },
   signupsFromAddress: { most: 10, seconds: HOUR },
   confirmationsToEmail: { most: 5, seconds: HOUR },
+  // A count apart from the one above, which "Try again" refuses by: a login of
+  // an unconfirmed email would otherwise show in how many are left.
+  confirmationsAfterLoginToEmail: { most: 5, seconds: HOUR },
+  resetsToEmail: { most: 5, seconds: HOUR },
 };
 
 /** One count: a limit, and the email or network address it is counted for. */

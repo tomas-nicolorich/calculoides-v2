@@ -1,12 +1,12 @@
-import { writeFile } from 'node:fs/promises';
-import { join } from 'node:path';
 import { Client } from 'pg';
 import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest';
+import { backgroundWork } from '../../test/background.ts';
+import { openLink } from '../../test/links.ts';
 import { emailsTo, linkSentTo } from '../../test/outbox.ts';
+import { breakTheSender, fixTheSender, slowSender } from '../../test/sender.ts';
 import { visitor } from '../../test/visitor.ts';
 import { readSettings } from '../settings/settings.ts';
 import * as accounts from './accounts.ts';
-import { handleAuthRequest } from './auth.ts';
 
 const { currentUser, logOut, resendConfirmation } = accounts;
 
@@ -27,31 +27,10 @@ const DAY = 24 * HOUR;
 // The folder that test/database-setup.ts set up for this file.
 const { outbox } = readSettings().email as { outbox: string };
 
-/** Opens a link the way a browser that has never seen the app would. */
-async function open(link: string): Promise<{ location: string; cookies: Headers }> {
-  const response = await handleAuthRequest(new Request(link));
-  const cookie = response.headers
-    .getSetCookie()
-    .map((value) => value.split(';')[0])
-    .join('; ');
-  return { location: response.headers.get('location') ?? '', cookies: new Headers({ cookie }) };
-}
-
 async function signUpAndConfirm(email: string): Promise<Headers> {
   await signUp({ name: 'Ada', email, password });
-  const { cookies } = await open(await linkSentTo(outbox, email));
+  const { cookies } = await openLink(await linkSentTo(outbox, email));
   return cookies;
-}
-
-/** Makes the local sender fail: a folder can't be made inside a file. */
-async function breakTheSender(): Promise<void> {
-  const file = join(outbox, 'not-a-folder');
-  await writeFile(file, '');
-  vi.stubEnv('EMAIL_OUTBOX', join(file, 'emails'));
-}
-
-function fixTheSender(): void {
-  vi.stubEnv('EMAIL_OUTBOX', outbox);
 }
 
 async function query(sql: string): Promise<unknown[]> {
@@ -62,8 +41,9 @@ async function query(sql: string): Promise<unknown[]> {
   return rows;
 }
 
-afterEach(() => {
-  fixTheSender();
+afterEach(async () => {
+  await backgroundWork();
+  fixTheSender(outbox);
   vi.useRealTimers();
   vi.restoreAllMocks();
 });
@@ -80,7 +60,7 @@ describe('signing up', () => {
 
   it('stores the email in lowercase and gives the User a UUID', async () => {
     await signUp({ name: 'Grace', email: 'Grace.Hopper@Example.COM', password });
-    const { cookies } = await open(await linkSentTo(outbox, 'grace.hopper@example.com'));
+    const { cookies } = await openLink(await linkSentTo(outbox, 'grace.hopper@example.com'));
 
     const user = await currentUser(cookies);
     expect(user).toMatchObject({ name: 'Grace', email: 'grace.hopper@example.com' });
@@ -98,30 +78,14 @@ describe('signing up', () => {
     ).resolves.toBe('check-email');
   });
 
-  it('sends nothing for an email that is already taken, and answers as for a new one', async () => {
-    await signUp({ name: 'First', email: 'taken@example.com', password });
-
-    await expect(
-      signUp({ name: 'Second', email: 'TAKEN@example.com', password: 'another password' }),
-    ).resolves.toBe('check-email');
-
-    expect(await emailsTo(outbox, 'taken@example.com')).toHaveLength(1);
-  });
-
-  it('says when the confirmation email could not be sent, logs it, and can send it again', async () => {
+  it('says when the confirmation email could not be sent, and logs it', async () => {
     const log = vi.spyOn(process.stderr, 'write').mockReturnValue(true);
-    await breakTheSender();
+    await breakTheSender(outbox);
 
     await expect(signUp({ name: 'Alan', email: 'alan@example.com', password })).resolves.toBe(
       'email-not-sent',
     );
     expect(log.mock.calls.join('\n')).toContain('Could not send');
-    await expect(resendConfirmation('alan@example.com')).resolves.toBe('email-not-sent');
-
-    fixTheSender();
-    await expect(resendConfirmation('alan@example.com')).resolves.toBe('check-email');
-    const { cookies } = await open(await linkSentTo(outbox, 'alan@example.com'));
-    await expect(currentUser(cookies)).resolves.toMatchObject({ email: 'alan@example.com' });
   });
 
   it('calls only a failed send "not sent": any other failure is passed on', async () => {
@@ -131,7 +95,9 @@ describe('signing up', () => {
       await query('alter table users_away rename to users');
     });
 
-    await expect(resendConfirmation('broken@example.com')).rejects.toThrow(/users/u);
+    await expect(signUp({ name: 'Ada', email: 'broken@example.com', password })).rejects.toThrow(
+      /users/u,
+    );
   });
 
   it('saves nothing when part of the signup fails', async () => {
@@ -150,13 +116,50 @@ describe('signing up', () => {
   });
 });
 
+// Only an unconfirmed account gets this email, so nothing about sending it may
+// reach the answer.
+describe('asking for a new confirmation link', () => {
+  it('sends one that works', async () => {
+    await signUp({ name: 'Ada', email: 'again@example.com', password });
+
+    await expect(resendConfirmation('Again@example.com')).resolves.toBe('check-email');
+
+    await backgroundWork();
+    expect(await emailsTo(outbox, 'again@example.com')).toHaveLength(2);
+    const { cookies } = await openLink(await linkSentTo(outbox, 'again@example.com'));
+    await expect(currentUser(cookies)).resolves.toMatchObject({ email: 'again@example.com' });
+  });
+
+  it('answers the same when the email cannot be sent, and logs it', async () => {
+    await signUp({ name: 'Ada', email: 'down@example.com', password });
+    const log = vi.spyOn(process.stderr, 'write').mockReturnValue(true);
+    await breakTheSender(outbox);
+
+    await expect(resendConfirmation('down@example.com')).resolves.toBe('check-email');
+    await expect(resendConfirmation('nobody-down@example.com')).resolves.toBe('check-email');
+
+    await backgroundWork();
+    expect(log.mock.calls.join('\n')).toContain('Could not send');
+  });
+
+  it('does not wait for the email to be sent', async () => {
+    await signUp({ name: 'Ada', email: 'slow@example.com', password });
+    slowSender(3000);
+
+    const started = performance.now();
+    await resendConfirmation('slow@example.com');
+
+    expect(performance.now() - started).toBeLessThan(2000);
+  });
+});
+
 describe('the confirmation link', () => {
-  it('logs the User in on a device that did not sign up, and lands on Groups', async () => {
+  it('logs the User in on a device that did not sign up, and lands on the confirmation page', async () => {
     await signUp({ name: 'Ada', email: 'device@example.com', password });
 
-    const { location, cookies } = await open(await linkSentTo(outbox, 'device@example.com'));
+    const { location, cookies } = await openLink(await linkSentTo(outbox, 'device@example.com'));
 
-    expect(location).toBe('/groups');
+    expect(location).toBe('/confirmation');
     await expect(currentUser(cookies)).resolves.toMatchObject({ email: 'device@example.com' });
   });
 
@@ -166,13 +169,14 @@ describe('the confirmation link', () => {
     await signUp({ name: 'Ada', email: 'late@example.com', password });
 
     vi.setSystemTime(new Date('2026-03-02T09:59:00Z'));
-    const inTime = await open(await linkSentTo(outbox, 'early@example.com'));
+    const inTime = await openLink(await linkSentTo(outbox, 'early@example.com'));
     await expect(currentUser(inTime.cookies)).resolves.not.toBeNull();
 
     vi.setSystemTime(new Date('2026-03-02T10:01:00Z'));
-    const tooLate = await open(await linkSentTo(outbox, 'late@example.com'));
+    const tooLate = await openLink(await linkSentTo(outbox, 'late@example.com'));
+    expect(tooLate.location).toBe('/confirmation?error=TOKEN_EXPIRED');
     await expect(currentUser(tooLate.cookies)).resolves.toBeNull();
-    await expect(logIn({ email: 'late@example.com', password })).resolves.toBe('unconfirmed');
+    await expect(logIn({ email: 'late@example.com', password })).resolves.toBe('wrong-credentials');
   });
 });
 
@@ -193,28 +197,45 @@ describe('logging in', () => {
       'wrong-credentials',
     );
 
+    await backgroundWork();
     expect(await emailsTo(outbox, 'wrong@example.com')).toHaveLength(1);
     expect(await emailsTo(outbox, 'nobody@example.com')).toHaveLength(0);
   });
 
-  it('refuses an unconfirmed email and sends a new link', async () => {
+  // Otherwise, signing up with someone's email and then logging in with that
+  // password would show whether the email has a confirmed account.
+  it('answers an unconfirmed email as a wrong password, and sends it a new link', async () => {
     await signUp({ name: 'Ada', email: 'unconfirmed@example.com', password });
 
-    await expect(logIn({ email: 'unconfirmed@example.com', password })).resolves.toBe(
-      'unconfirmed',
+    await expect(logIn({ email: 'Unconfirmed@example.com', password })).resolves.toBe(
+      'wrong-credentials',
     );
 
+    await backgroundWork();
     expect(await emailsTo(outbox, 'unconfirmed@example.com')).toHaveLength(2);
   });
 
-  it('says when the new link could not be sent', async () => {
+  it('answers the same when the new link cannot be sent, and logs it', async () => {
     await signUp({ name: 'Ada', email: 'no-link@example.com', password });
-    vi.spyOn(process.stderr, 'write').mockReturnValue(true);
-    await breakTheSender();
+    const log = vi.spyOn(process.stderr, 'write').mockReturnValue(true);
+    await breakTheSender(outbox);
 
     await expect(logIn({ email: 'no-link@example.com', password })).resolves.toBe(
-      'unconfirmed-email-not-sent',
+      'wrong-credentials',
     );
+
+    await backgroundWork();
+    expect(log.mock.calls.join('\n')).toContain('Could not send');
+  });
+
+  it('does not wait for the new link to be sent', async () => {
+    await signUp({ name: 'Ada', email: 'slow-link@example.com', password });
+    slowSender(3000);
+
+    const started = performance.now();
+    await logIn({ email: 'slow-link@example.com', password });
+
+    expect(performance.now() - started).toBeLessThan(2000);
   });
 });
 

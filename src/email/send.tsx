@@ -5,7 +5,9 @@ import type { ReactElement } from 'react';
 import { render } from 'react-email';
 import { Resend } from 'resend';
 import { readSettings } from '../settings/settings.ts';
+import AccountExists from './templates/account-exists.tsx';
 import ConfirmEmail from './templates/confirm-email.tsx';
+import ResetPassword from './templates/reset-password.tsx';
 
 const from = 'Calculoides <no-reply@calculoides.com>';
 
@@ -62,4 +64,25 @@ async function send(email: Email): Promise<void> {
 
 export function sendConfirmationEmail({ to, link }: { to: string; link: string }): Promise<void> {
   return send({ to, link, subject: 'Confirm your email', content: <ConfirmEmail link={link} /> });
+}
+
+export function sendAccountExistsEmail({
+  to,
+  loginLink,
+  resetLink,
+}: {
+  to: string;
+  loginLink: string;
+  resetLink: string;
+}): Promise<void> {
+  return send({
+    to,
+    link: loginLink,
+    subject: 'You already have an account',
+    content: <AccountExists loginLink={loginLink} resetLink={resetLink} />,
+  });
+}
+
+export function sendResetPasswordEmail({ to, link }: { to: string; link: string }): Promise<void> {
+  return send({ to, link, subject: 'Reset your password', content: <ResetPassword link={link} /> });
 }
