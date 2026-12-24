@@ -6,6 +6,10 @@ describe('a proportional share', () => {
     expect(roundedDownShare(100, 1, 3)).toEqual({ share: 33, lost: 1 });
   });
 
+  it('loses nothing when it comes out even', () => {
+    expect(roundedDownShare(100, 1, 2)).toEqual({ share: 50, lost: 0 });
+  });
+
   // A quota can be negative, and the Amounts Owed split by quotas.
   it('rounds down for a negative weight too', () => {
     expect(roundedDownShare(100, -1, 3)).toEqual({ share: -34, lost: 2 });
@@ -32,6 +36,7 @@ describe('money, held in cents', () => {
 
   it('shortens amounts from a million, for places with little room', () => {
     expect(formatMoneyCompact(99_999_999)).toBe('€999,999.99');
+    expect(formatMoneyCompact(100_000_000)).toBe('€1M');
     expect(formatMoneyCompact(120_000_000)).toBe('€1.2M');
   });
 });

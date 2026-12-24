@@ -193,6 +193,12 @@ describe('the number of payments', () => {
     expect(amountsOwed(differing(copies(4)))).toHaveLength(12);
   });
 
+  // The limit counts who owes or is owed, not everyone in the Group.
+  it('is still the smallest when more Members are even', () => {
+    const even = { x: 0, y: 0, z: 0 };
+    expect(amountsOwed(differing({ ...copies(4), ...even }))).toHaveLength(12);
+  });
+
   it('is below their number for 25 Members, and settles every difference', () => {
     const differences = copies(5);
     const payments = amountsOwed(differing(differences));
@@ -240,6 +246,11 @@ describe('the same input', () => {
       expenses: [expense('c', 30_000)],
     });
     expect(amountsOwed(period)).toEqual([sends('a', 'c', 10_000), sends('b', 'c', 10_000)]);
+  });
+
+  it('puts the sender before the receiver when their orders differ', () => {
+    const period = differing({ a: -10_000, b: 20_000, c: -20_000, z: 10_000 });
+    expect(amountsOwed(period)).toEqual([sends('a', 'z', 10_000), sends('c', 'b', 20_000)]);
   });
 });
 

@@ -192,6 +192,12 @@ describe('the savings ceiling', () => {
 
     expect(membersOverCeiling(goals, currentPeriod)).toEqual(new Set());
   });
+
+  it('is not passed by saving less', () => {
+    const goals = [mapOf({ a: 59_999, b: 0 })];
+
+    expect(membersOverCeiling(goals, currentPeriod)).toEqual(new Set());
+  });
 });
 
 /** The Contributions to a goal that needs `monthly` in one month. */
