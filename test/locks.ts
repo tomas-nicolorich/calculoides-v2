@@ -1,0 +1,57 @@
+// For tests of what happens at the same time: makes two transactions overlap,
+// and shows that one of them is waiting for the other.
+import { Client } from 'pg';
+import { expect, vi } from 'vitest';
+import { readSettings } from '../src/settings/settings.ts';
+
+async function connected(): Promise<Client> {
+  const client = new Client({ connectionString: readSettings().databaseUrl });
+  await client.connect();
+  return client;
+}
+
+/** Returns once that many sessions of this database wait for a lock. */
+export async function untilWaiting(sessions: number): Promise<void> {
+  const client = await connected();
+  try {
+    await vi.waitFor(
+      async () => {
+        const { rows } = await client.query<{ waiting: number }>(
+          `select count(*)::int as waiting from pg_stat_activity
+           where datname = current_database() and wait_event_type = 'Lock'`,
+        );
+        expect(rows[0]?.waiting).toBe(sessions);
+      },
+      // Shorter than a test's own limit, so that a failure says what was missing.
+      { timeout: 3000, interval: 10 },
+    );
+  } finally {
+    await client.end();
+  }
+}
+
+/**
+ * Starts the requests while nobody can write to `table`, and lets them go on
+ * once all of them are waiting. So none of them can finish before the others start.
+ */
+export async function allAtOnce<Result>(
+  table: string,
+  requests: (() => Promise<Result>)[],
+): Promise<Result[]> {
+  const holder = await connected();
+  try {
+    await holder.query(`begin; lock table ${table} in exclusive mode`);
+    const release = async () => {
+      await untilWaiting(requests.length);
+      await holder.query('commit');
+    };
+    // Awaited together, so that a request that fails before waiting is reported.
+    const [results] = await Promise.all([
+      Promise.all(requests.map((request) => request())),
+      release(),
+    ]);
+    return results;
+  } finally {
+    await holder.end();
+  }
+}

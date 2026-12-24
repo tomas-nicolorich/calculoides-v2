@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { currentMonth } from './today.ts';
+import { currentMonth, today } from './today.ts';
 
 function setNow(instant: string): void {
   vi.useFakeTimers({ toFake: ['Date'], now: new Date(instant) });
@@ -23,5 +23,24 @@ describe('the current month', () => {
     setNow(instant);
 
     expect(currentMonth()).toBe(month);
+  });
+});
+
+describe('today', () => {
+  it.each([
+    // The clocks go forward on 29 March 2026: midnight moves from 23:00 to 22:00 UTC.
+    ['2026-03-28T22:59:59Z', '2026-03-28'],
+    ['2026-03-28T23:00:00Z', '2026-03-29'],
+    ['2026-03-29T21:59:59Z', '2026-03-29'],
+    ['2026-03-29T22:00:00Z', '2026-03-30'],
+    // They go back on 25 October: midnight returns to 23:00 UTC.
+    ['2026-10-24T21:59:59Z', '2026-10-24'],
+    ['2026-10-24T22:00:00Z', '2026-10-25'],
+    ['2026-10-25T22:59:59Z', '2026-10-25'],
+    ['2026-10-25T23:00:00Z', '2026-10-26'],
+  ])('at %s is the day in Madrid: %s', (instant, day) => {
+    setNow(instant);
+
+    expect(today()).toBe(day);
   });
 });

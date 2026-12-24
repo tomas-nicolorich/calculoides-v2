@@ -1,0 +1,158 @@
+// Puts Groups straight into the database, for what no screen can create yet, and
+// reads back what one month holds. Import it only from database tests: it loads
+// the app, which reads its settings on import.
+import { randomUUID } from 'node:crypto';
+import { and, asc, eq } from 'drizzle-orm';
+import { database } from '../src/database/database.ts';
+import {
+  categories,
+  groups,
+  members,
+  periodCategories,
+  periodCategoryMembers,
+  periodMembers,
+  periods,
+  users,
+} from '../src/database/schema.ts';
+
+interface NewMember {
+  name: string;
+  incomeCents: number;
+  /** A User who already exists, so that they can log in. */
+  userId?: string;
+  leftAt?: Date;
+}
+
+interface NewCategory {
+  name: string;
+  amountCents: number;
+  icon?: string;
+  showsAmountsOwed?: boolean;
+  isEnding?: boolean;
+  /** The names of the Member Subset. Left out: the category applies to everyone. */
+  selected?: string[];
+}
+
+interface NewGroup {
+  /** The month of its one Period. */
+  month: string;
+  /** The first one is the Owner. */
+  members: NewMember[];
+  categories?: NewCategory[];
+}
+
+interface MadeGroup {
+  groupId: string;
+  /** IDs by name. */
+  memberIds: Record<string, string>;
+  categoryIds: Record<string, string>;
+}
+
+async function userFor({ name, userId }: NewMember): Promise<string> {
+  if (userId !== undefined) {
+    return userId;
+  }
+  const id = randomUUID();
+  await database.insert(users).values({ id, name, email: `${id}@example.com` });
+  return id;
+}
+
+/** A Group with one Period. */
+export async function makeGroup(input: NewGroup): Promise<MadeGroup> {
+  const groupId = randomUUID();
+  const { month } = input;
+  await database.insert(groups).values({ id: groupId, name: 'Flat' });
+  await database.insert(periods).values({ groupId, month });
+
+  const memberIds: Record<string, string> = {};
+  for (const [position, member] of input.members.entries()) {
+    const id = randomUUID();
+    memberIds[member.name] = id;
+    // oxlint-disable-next-line eslint/no-await-in-loop -- one after another, in the order given
+    const userId = await userFor(member);
+    // oxlint-disable-next-line eslint/no-await-in-loop
+    await database
+      .insert(members)
+      .values({ id, groupId, userId, isOwner: position === 0, leftAt: member.leftAt });
+    // oxlint-disable-next-line eslint/no-await-in-loop
+    await database
+      .insert(periodMembers)
+      .values({ groupId, month, memberId: id, incomeCents: member.incomeCents });
+  }
+
+  const categoryIds: Record<string, string> = {};
+  for (const { selected, ...category } of input.categories ?? []) {
+    const categoryId = randomUUID();
+    categoryIds[category.name] = categoryId;
+    // oxlint-disable-next-line eslint/no-await-in-loop
+    await database.insert(categories).values({ id: categoryId, groupId });
+    // oxlint-disable-next-line eslint/no-await-in-loop
+    await database.insert(periodCategories).values({
+      ...category,
+      groupId,
+      month,
+      categoryId,
+      appliesToEveryone: selected === undefined,
+    });
+    for (const name of selected ?? []) {
+      // oxlint-disable-next-line eslint/no-await-in-loop
+      await database
+        .insert(periodCategoryMembers)
+        .values({ groupId, month, categoryId, memberId: memberIds[name] ?? '' });
+    }
+  }
+
+  return { groupId, memberIds, categoryIds };
+}
+
+/** The months the Group has a Period for, oldest first. */
+export async function monthsOf(groupId: string): Promise<string[]> {
+  const rows = await database
+    .select({ month: periods.month })
+    .from(periods)
+    .where(eq(periods.groupId, groupId))
+    .orderBy(asc(periods.month));
+  return rows.map((row) => row.month);
+}
+
+/** What one month of a Group holds, by name. */
+export async function periodOf(groupId: string, month: string) {
+  const incomes = await database
+    .select({ name: users.name, incomeCents: periodMembers.incomeCents })
+    .from(periodMembers)
+    .innerJoin(members, eq(members.id, periodMembers.memberId))
+    .innerJoin(users, eq(users.id, members.userId))
+    .where(and(eq(periodMembers.groupId, groupId), eq(periodMembers.month, month)))
+    .orderBy(asc(users.name));
+  const kept = await database
+    .select({
+      categoryId: periodCategories.categoryId,
+      name: periodCategories.name,
+      icon: periodCategories.icon,
+      amountCents: periodCategories.amountCents,
+      appliesToEveryone: periodCategories.appliesToEveryone,
+      showsAmountsOwed: periodCategories.showsAmountsOwed,
+      isEnding: periodCategories.isEnding,
+    })
+    .from(periodCategories)
+    .where(and(eq(periodCategories.groupId, groupId), eq(periodCategories.month, month)))
+    .orderBy(asc(periodCategories.name));
+  const selections = await database
+    .select({ categoryId: periodCategoryMembers.categoryId, name: users.name })
+    .from(periodCategoryMembers)
+    .innerJoin(members, eq(members.id, periodCategoryMembers.memberId))
+    .innerJoin(users, eq(users.id, members.userId))
+    .where(and(eq(periodCategoryMembers.groupId, groupId), eq(periodCategoryMembers.month, month)))
+    .orderBy(asc(users.name));
+
+  return {
+    members: incomes,
+    categories: kept.map((category) =>
+      Object.assign(category, {
+        selected: selections
+          .filter((selection) => selection.categoryId === category.categoryId)
+          .map((selection) => selection.name),
+      }),
+    ),
+  };
+}
