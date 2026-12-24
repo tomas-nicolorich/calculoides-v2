@@ -12,7 +12,8 @@ export interface Refusal {
   role: Role | null;
 }
 
-async function actorIn(
+/** Who the User is in the Group at this moment. */
+export async function actorIn(
   transaction: Transaction,
   groupId: string,
   userId: string,

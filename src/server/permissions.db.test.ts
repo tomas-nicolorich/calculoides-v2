@@ -7,9 +7,16 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { everyone, flat, type Who } from '../../test/flat.ts';
 import { database } from '../database/database.ts';
 import { attempts, groups, invitations, members } from '../database/schema.ts';
-import { deleteGroup } from './groups.ts';
+import { deleteGroup, myGroups, openGroup } from './groups.ts';
 import { invite, listInvitations, removeInvitation, resendInvitation } from './invitations.ts';
-import { changeOwner, membersPage, renameGroup } from './members.ts';
+import {
+  changeOwner,
+  departureBalances,
+  leaveGroup,
+  membersPage,
+  removeMember,
+  renameGroup,
+} from './members.ts';
 
 /** A Group of the four, with one Invitation that nobody has answered. */
 async function invitedFlat() {
@@ -90,6 +97,53 @@ const rows: Row[] = [
     attempt: async ({ groupId, people }, who) =>
       (await deleteGroup(people[who].headers, { groupId })).outcome === 'done',
   },
+  {
+    action: 'leave the Group',
+    allowed: ['Owner', 'Member'],
+    attempt: async ({ groupId, people }, who) => {
+      // Only the Owner has to say who takes over.
+      const nextOwnerId = people.Member.memberId;
+      const { outcome } = await leaveGroup(people[who].headers, { groupId, nextOwnerId });
+      return outcome === 'done';
+    },
+  },
+  {
+    action: 'remove another Member',
+    allowed: ['Owner'],
+    attempt: async ({ groupId, people }, who) => {
+      const { memberId } = people.Member;
+      const { outcome } = await removeMember(people[who].headers, { groupId, memberId });
+      return outcome === 'done';
+    },
+  },
+  {
+    action: 'see their own balances before leaving',
+    allowed: ['Owner', 'Member'],
+    attempt: async ({ groupId, people }, who) => {
+      const { headers, memberId } = people[who];
+      return (await departureBalances(headers, { groupId, memberId })) !== null;
+    },
+  },
+  {
+    action: 'see another Member’s balances before removing them',
+    allowed: ['Owner'],
+    attempt: async ({ groupId, people }, who) => {
+      const { memberId } = who === 'Member' ? people.Owner : people.Member;
+      return (await departureBalances(people[who].headers, { groupId, memberId })) !== null;
+    },
+  },
+  {
+    action: 'open the Group',
+    allowed: ['Owner', 'Member'],
+    attempt: async ({ groupId, people }, who) =>
+      (await openGroup(people[who].headers, groupId)) !== null,
+  },
+  {
+    action: 'see the Group on My Groups',
+    allowed: ['Owner', 'Member'],
+    attempt: async ({ groupId, people }, who) =>
+      (await myGroups(people[who].headers)).some((group) => group.id === groupId),
+  },
 ];
 
 /** What the actions of the table can change. */
@@ -140,6 +194,31 @@ describe.each(table)('to $action', ({ allowed, refused, attempt }) => {
     await expect(
       attempt({ ...group, people: { ...group.people, Owner: loggedOut } }, 'Owner'),
     ).rejects.toThrow('Not logged in.');
+
+    await expect(stored(group.groupId)).resolves.toStrictEqual(before);
+  });
+});
+
+/** The two ways a Member becomes a Former Member. */
+const departures = [
+  {
+    how: 'leaves',
+    depart: ({ groupId, people }: Flat) => leaveGroup(people.Member.headers, { groupId }),
+  },
+  {
+    how: 'is removed',
+    depart: ({ groupId, people }: Flat) =>
+      removeMember(people.Owner.headers, { groupId, memberId: people.Member.memberId }),
+  },
+];
+
+describe.each(departures)('a Member who $how', ({ depart }) => {
+  it.each(table)('is refused to $action from then on', async ({ attempt }) => {
+    const group = await invitedFlat();
+    await expect(depart(group)).resolves.toStrictEqual({ outcome: 'done' });
+    const before = await stored(group.groupId);
+
+    await expect(attempt(group, 'Member')).resolves.toBe(false);
 
     await expect(stored(group.groupId)).resolves.toStrictEqual(before);
   });

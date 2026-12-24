@@ -14,10 +14,12 @@ const ownerOnly = (actor: Actor): boolean => actor.role === 'owner';
 
 const rules = {
   'see-members': anyMember,
+  'leave-group': anyMember,
   'rename-group': ownerOnly,
   'change-owner': ownerOnly,
   'manage-invitations': ownerOnly,
   'delete-group': ownerOnly,
+  'remove-member': ownerOnly,
 };
 
 export type Action = keyof typeof rules;

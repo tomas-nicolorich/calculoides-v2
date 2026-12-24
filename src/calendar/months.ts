@@ -21,6 +21,31 @@ export function monthNumber(month: string): number {
   return Number(month.slice(0, -6)) * 12 + Number(month.slice(-5, -3)) - 1;
 }
 
+const names = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+];
+
+/** The month's name, for example "March". */
+export function monthName(month: string): string {
+  return names[monthNumber(month) % 12] ?? '';
+}
+
+/** The year a month is in, for example "2026". */
+export function yearOf(month: string): string {
+  return month.slice(0, -6);
+}
+
 /** The month that many months later. */
 export function monthAfter(month: string, months: number): string {
   const number = monthNumber(month) + months;

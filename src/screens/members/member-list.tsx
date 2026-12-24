@@ -1,6 +1,7 @@
 import type { ReactElement } from 'react';
 import { Avatar } from '../ui/avatar.tsx';
 import { Badge } from '../ui/badge.tsx';
+import { Button } from '../ui/button.tsx';
 import { Card } from '../ui/card.tsx';
 import { Skeleton } from '../ui/skeleton.tsx';
 import type { MembersPageData } from './queries.ts';
@@ -8,7 +9,17 @@ import type { MembersPageData } from './queries.ts';
 const rowClass =
   'flex items-center gap-3 border-b border-slate-100 py-3 last:border-0 dark:border-slate-800';
 
-export function MemberList({ members }: { members: MembersPageData['members'] }): ReactElement {
+/** A User leaves from their own row, and the Owner removes from the others. */
+export function MemberList({
+  members,
+  onLeave,
+  onRemove,
+}: {
+  members: MembersPageData['members'];
+  onLeave: () => void;
+  /** Missing for someone who isn't the Owner. */
+  onRemove?: (member: MembersPageData['members'][number]) => void;
+}): ReactElement {
   return (
     <Card className="py-3">
       <ul aria-label="Members">
@@ -30,6 +41,23 @@ export function MemberList({ members }: { members: MembersPageData['members'] })
                 {member.email}
               </div>
             </div>
+            {member.isSelf && (
+              <Button size="sm" variant="outline" className="ml-auto flex-none" onClick={onLeave}>
+                Leave
+              </Button>
+            )}
+            {!member.isSelf && onRemove !== undefined && (
+              <Button
+                size="sm"
+                variant="ghost"
+                className="ml-auto flex-none"
+                onClick={() => {
+                  onRemove(member);
+                }}
+              >
+                Remove
+              </Button>
+            )}
           </li>
         ))}
       </ul>

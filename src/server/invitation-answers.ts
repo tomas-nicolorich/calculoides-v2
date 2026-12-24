@@ -1,6 +1,6 @@
 // What an invited person sees and does: the page behind a link, and the answer.
 // Opening a link never answers it.
-import { and, asc, eq, gt, gte, isNull, notInArray, type SQL } from 'drizzle-orm';
+import { and, asc, eq, gt, gte, isNull, notInArray, sql, type SQL } from 'drizzle-orm';
 import { monthOf } from '../calendar/months.ts';
 import { currentInstant, today } from '../calendar/today.ts';
 import { database, type Transaction } from '../database/database.ts';
@@ -174,7 +174,11 @@ export async function signUpByInvitation(
   return signUpWithProvenEmail({ name, email: invitation.email, password }, headers);
 }
 
-/** A new Member, with their income in every month from `month` on. */
+/**
+ * A new Member, or a Former Member who continues their old record and restarts
+ * their Tenure, with their income in every month from `month` on. The months
+ * they were away stay without them.
+ */
 async function joinAsMember(
   transaction: Transaction,
   {
@@ -184,11 +188,14 @@ async function joinAsMember(
     incomeCents,
   }: { groupId: string; userId: string; month: string; incomeCents: number },
 ): Promise<void> {
-  // A Former Member still has their row, and a User has only one per Group, so
-  // this insert fails for them. Ticket 45 continues the old record here.
+  // A User has one row per Group, so the one a Former Member left behind is theirs.
   const [member] = await transaction
     .insert(members)
     .values({ groupId, userId })
+    .onConflictDoUpdate({
+      target: [members.groupId, members.userId],
+      set: { leftAt: null, joinedAt: sql`now()` },
+    })
     .returning({ id: members.id });
   if (member === undefined) {
     throw new Error('The new Member was not saved.');
@@ -203,7 +210,13 @@ async function joinAsMember(
     .insert(periodMembers)
     .values(
       counted.map((period) => ({ groupId, month: period.month, memberId: member.id, incomeCents })),
-    );
+    )
+    // Rejoining in the month they left: it counts them already, and a different
+    // income is a change like any other.
+    .onConflictDoUpdate({
+      target: [periodMembers.groupId, periodMembers.month, periodMembers.memberId],
+      set: { incomeCents },
+    });
 }
 
 /**

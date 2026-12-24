@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import type { ReactElement, SubmitEvent } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useNavigate } from '@tanstack/react-router';
 import { submitGroupDeletion } from '../../server/groups.functions.ts';
-import { groupQuery, groupsKey, myGroupsQuery, reloadGroups } from '../groups/queries.ts';
+import { reloadGroups } from '../groups/queries.ts';
+import { useForgetGroup } from '../groups/use-forget-group.ts';
 import { Button } from '../ui/button.tsx';
 import { Field, FormError } from '../ui/form.tsx';
 import { Input } from '../ui/input.tsx';
@@ -12,7 +12,7 @@ import { ResponsiveDialog } from '../ui/responsive-dialog.tsx';
 /** Deletes the Group, and then lands on My Groups without it. */
 function useGroupDeletion(groupId: string) {
   const queryClient = useQueryClient();
-  const navigate = useNavigate();
+  const forgetGroup = useForgetGroup();
   return useMutation({
     mutationFn: () => submitGroupDeletion({ data: { groupId } }),
     onSuccess: async ({ outcome }) => {
@@ -22,14 +22,7 @@ function useGroupDeletion(groupId: string) {
         await reloadGroups(queryClient);
         return;
       }
-      await queryClient.cancelQueries({ queryKey: groupsKey });
-      queryClient.setQueryData(myGroupsQuery.queryKey, (groups) =>
-        groups?.filter((group) => group.id !== groupId),
-      );
-      await navigate({ to: '/groups', replace: true });
-      // Only now, or the page of the Group would load it again on its way out.
-      queryClient.removeQueries({ queryKey: groupQuery(groupId).queryKey });
-      await reloadGroups(queryClient);
+      await forgetGroup(groupId);
     },
   });
 }
