@@ -6,20 +6,24 @@ type Outcome =
   | { outcome: 'done' | 'not-a-member' }
   | { outcome: 'refused'; role: 'owner' | 'member' | null };
 
+/** For a save whose answer never came. */
+export const unconfirmedSave = "We couldn't confirm that this was saved. Try again.";
+
+/** Why a save that only the Owner is offered was refused, by what the User still is. */
+export function refusedBecause(role: 'owner' | 'member' | null): string {
+  return role === null
+    ? "You are no longer a Member of this Group, so this wasn't saved."
+    : "You are no longer the Owner of this Group, so this wasn't saved.";
+}
+
 function failureOf(result: Outcome | undefined, lost: boolean): string | null {
   if (lost) {
-    return "We couldn't confirm that this was saved. Try again.";
+    return unconfirmedSave;
   }
   if (result?.outcome === 'not-a-member') {
     return 'That person is no longer a Member of this Group.';
   }
-  if (result?.outcome !== 'refused') {
-    return null;
-  }
-  // Only the Owner is offered these saves.
-  return result.role === null
-    ? "You are no longer a Member of this Group, so this wasn't saved."
-    : "You are no longer the Owner of this Group, so this wasn't saved.";
+  return result?.outcome === 'refused' ? refusedBecause(result.role) : null;
 }
 
 export function useGroupSave<Input>(

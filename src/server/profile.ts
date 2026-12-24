@@ -1,10 +1,9 @@
 // What a logged-in User changes about their own account. Every function here
 // checks the login itself.
-import { setTimeout as wait } from 'node:timers/promises';
 import { APIError } from 'better-auth';
 import { createEmailVerificationToken } from 'better-auth/api';
 import { EmailNotSentError, sendNewEmailLink } from '../email/send.tsx';
-import { currentUser } from './accounts.ts';
+import { atLeast, currentUser } from './accounts.ts';
 import { clearAttempts, countAttempt } from './attempts.ts';
 import type { Count, Refusal } from './attempts.ts';
 import { afterEmailChange, auth } from './auth.ts';
@@ -91,8 +90,7 @@ export async function changeEmail(
   if (typeof attempt === 'string') {
     return attempt;
   }
-  const [outcome] = await Promise.all([sendChangeLink(user, newEmail), wait(QUICKEST_ANSWER_MS)]);
-  return outcome;
+  return atLeast(QUICKEST_ANSWER_MS, sendChangeLink(user, newEmail));
 }
 
 /** Logs out every other device, and gives this one a new login. */

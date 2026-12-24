@@ -34,7 +34,7 @@ A User changes their name, password and email from Profile, on desktop and phone
 - **Signing out** drops the query cache, tells other tabs and sends `Clear-Site-Data: "cache"`. `useLeaveAfterSignOut` (`src/screens/shell/signed-out.ts`) covers every screen under `_app`. A screen that keeps anything in browser storage has to remove it at sign-out.
 - **Journey 6** (`e2e/profile.spec.ts`) runs full Chromium with the back/forward cache on. Use `history.back()` from the page there: `page.goBack` waits for a load that a kept page never makes.
 - **Email links:** `handleAuthRequest` now catches what Better Auth throws and logs it without values. Before, the handler printed database errors with their values.
-- **Emails** share `src/email/layout.tsx`.
+- **Emails** share `src/email/layout.tsx`: `ActionEmail` for one with a button, `EmailLayout` for a notice without one.
 - **Not run:** no real email has been sent, and `Clear-Site-Data` has only run on a local address.
 
 ### For review 46
@@ -51,6 +51,7 @@ Choices to check:
 
 - **The notice goes to the old address when the change takes effect**, not when it is asked for. A taken address gets no link and so no notice. A notice sent at the request would tell the User, who reads the old inbox, whether the new address has an account. The cost: the old address can't react before the change.
 - **Changing the email asks for no password**, and changing the password doesn't cancel a link that is waiting (it works for 24 hours). So someone at an open laptop can move the account to their own address.
-- **A taken address can still be told apart** by a logged-in User in two ways. While email is down, it answers "Check the new inbox" and a free one says the email couldn't be sent. Every answer is held for 500 ms, so a send that takes longer than that shows in the timing.
-- **A link opened while logged out** changes the email and lands on login without a word. An expired one opened that way says nothing either (expired links are part of 39).
+- **A taken address can still be told apart** by a logged-in User, which breaks the spec's "No page reveals whether an email has an account" ([ticket 39](39-password-reset.md) warned of the first way). While email is down, a taken address answers "Check the new inbox" and a free one says the email couldn't be sent. Every answer is held for 500 ms, so a send that takes longer than that shows in the timing. Closing it means dropping the "couldn't be sent" message, or emailing someone for a taken address too, and both change a spec rule.
+- **An address held by an unconfirmed signup counts as taken**, so a stranger who signed up with your address stops you moving your account to it.
+- **A link opened while logged out** changes the email and lands on login without a word.
 - **Profile** has the email field in "Personal Information", as the account menu prototype drew it, but with its own button.

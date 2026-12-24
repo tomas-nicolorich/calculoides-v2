@@ -4,7 +4,7 @@ import { useHydrated } from '@tanstack/react-router';
 import { Mail } from 'lucide-react';
 import { submitEmailChange } from '../../server/profile.functions.ts';
 import { FormField } from '../auth/auth-card.tsx';
-import { generalError, retryAction, tooMany, typed } from '../auth/submission.ts';
+import { generalError, tooMany, typed } from '../auth/submission.ts';
 import { Alert } from '../ui/alert.tsx';
 import { Button } from '../ui/button.tsx';
 import { FormError } from '../ui/form.tsx';
@@ -60,9 +60,13 @@ export function EmailForm({ email }: { email: string }): ReactElement {
       )}
       {outcome === 'email-not-sent' && (
         <Alert
-          action={retryAction(isPending, () => {
-            change.mutate(asked);
-          })}
+          action={{
+            label: isPending ? 'Sending…' : 'Try again',
+            onClick: () => {
+              change.mutate(asked);
+            },
+            disabled: isPending,
+          }}
         >
           The email couldn&apos;t be sent.
         </Alert>

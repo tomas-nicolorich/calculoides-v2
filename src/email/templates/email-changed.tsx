@@ -4,7 +4,10 @@ import { EmailLayout, EmailNote, EmailText } from '../layout.tsx';
 /** The notice to the old address. */
 function EmailChanged({ newEmail }: { newEmail: string }): ReactElement {
   return (
-    <EmailLayout preview="Your Calculoides account has a new email." title="Your email was changed">
+    <EmailLayout
+      preview="Your Calculoides account has a new email."
+      heading="Your email was changed"
+    >
       <EmailText>
         Your Calculoides account now uses {newEmail}. You log in with that address from now on, and
         this one no longer works.

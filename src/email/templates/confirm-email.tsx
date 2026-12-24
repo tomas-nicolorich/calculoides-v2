@@ -1,24 +1,23 @@
 import type { ReactElement } from 'react';
-import { EmailAction, EmailLayout, EmailNote, EmailText } from '../layout.tsx';
+import { ActionEmail } from '../layout.tsx';
 
 function ConfirmEmail({ link }: { link: string }): ReactElement {
   return (
-    <EmailLayout
+    <ActionEmail
       preview="Confirm your email to finish creating your account."
-      title="Confirm your email"
+      heading="Confirm your email"
+      link={link}
+      label="Confirm email"
+      note="If you didn't sign up, you can safely ignore this email."
     >
-      <EmailText>
-        Open this link to finish creating your Calculoides account. It works for 24 hours.
-      </EmailText>
-      <EmailAction href={link}>Confirm email</EmailAction>
-      <EmailNote>If you didn&apos;t sign up, you can safely ignore this email.</EmailNote>
-    </EmailLayout>
+      Open this link to finish creating your Calculoides account. It works for 24 hours.
+    </ActionEmail>
   );
 }
 
 // What the local preview shows.
 ConfirmEmail.PreviewProps = {
-  link: 'http://localhost:3000/api/auth/verify-email?token=example&callbackURL=%2Fgroups',
+  link: 'http://localhost:3000/api/auth/verify-email?token=example&callbackURL=%2Fconfirmation',
 };
 
 // oxlint-disable-next-line import/no-default-export -- React Email's preview shows each template's default export

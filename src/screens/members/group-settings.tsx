@@ -1,4 +1,4 @@
-import type { ReactElement, SubmitEvent } from 'react';
+import type { ReactElement, ReactNode, SubmitEvent } from 'react';
 import { submitGroupName } from '../../server/members.functions.ts';
 import { Button } from '../ui/button.tsx';
 import { Card } from '../ui/card.tsx';
@@ -54,13 +54,37 @@ function NameForm({ groupId, name, draft, onDraft }: NameFormProps): ReactElemen
   );
 }
 
+/** A row under the name: what it does, and its button. */
+function SettingRow({
+  title,
+  text,
+  children,
+}: {
+  title: string;
+  text: string;
+  children: ReactNode;
+}): ReactElement {
+  return (
+    <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4 dark:border-slate-800">
+      <div>
+        <div className="font-medium text-slate-900 dark:text-white">{title}</div>
+        <div className="text-sm text-slate-500 dark:text-slate-400">{text}</div>
+      </div>
+      {children}
+    </div>
+  );
+}
+
 /** What only the Owner sees. */
 export function GroupSettings({
   onChangeOwner,
+  onDelete,
   ...name
 }: NameFormProps & {
   /** Missing when there is nobody to hand the Group to. */
   onChangeOwner?: () => void;
+  /** Missing for someone who is no longer the Owner. */
+  onDelete?: () => void;
 }): ReactElement {
   return (
     <section aria-labelledby="group-settings">
@@ -73,17 +97,18 @@ export function GroupSettings({
         </h2>
         <NameForm {...name} />
         {onChangeOwner !== undefined && (
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4 dark:border-slate-800">
-            <div>
-              <div className="font-medium text-slate-900 dark:text-white">Owner</div>
-              <div className="text-sm text-slate-500 dark:text-slate-400">
-                Hand the Group over to another Member.
-              </div>
-            </div>
+          <SettingRow title="Owner" text="Hand the Group over to another Member.">
             <Button variant="outline" size="sm" onClick={onChangeOwner}>
               Change Owner
             </Button>
-          </div>
+          </SettingRow>
+        )}
+        {onDelete !== undefined && (
+          <SettingRow title="Delete Group" text="Removes all its data for every Member.">
+            <Button variant="expense" size="sm" onClick={onDelete}>
+              Delete
+            </Button>
+          </SettingRow>
         )}
       </Card>
     </section>

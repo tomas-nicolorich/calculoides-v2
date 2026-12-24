@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { requestConfirmation } from '../../server/accounts.functions.ts';
 
 /** For a failure the screen has nothing more exact to say about. */
 export const generalError = 'Something went wrong. Please try again.';
@@ -28,46 +27,22 @@ export function typed(event: { currentTarget: HTMLFormElement }, name: string): 
   return typeof value === 'string' ? value : '';
 }
 
-/** The "Try again" after a confirmation email that could not be sent. */
-export function useResend(): {
-  resending: boolean;
-  /** Set when trying again failed for another reason than the email. */
-  error: string | null;
-  forgetError: () => void;
-  resend: (email: string, onSent: () => void, onRefused?: () => void) => Promise<void>;
+/**
+ * For a form that asks for a new password twice. `compare` shows or clears the
+ * message, and says whether the two match. An empty second one is not a mistake
+ * yet. Forms compare again when submitted, because the fields may have been
+ * filled before the page was interactive.
+ */
+export function useRepeatedPassword(): {
+  mismatch: string | null;
+  compare: (event: { currentTarget: HTMLFormElement }) => boolean;
 } {
-  const [resending, setResending] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  function forgetError(): void {
-    setError(null);
+  const [mismatch, setMismatch] = useState<string | null>(null);
+  function compare(event: { currentTarget: HTMLFormElement }): boolean {
+    const repeated = typed(event, 'confirmPassword');
+    const differ = repeated !== '' && repeated !== typed(event, 'password');
+    setMismatch(differ ? 'Passwords do not match' : null);
+    return !differ;
   }
-
-  async function resend(email: string, onSent: () => void, onRefused?: () => void): Promise<void> {
-    setResending(true);
-    forgetError();
-    try {
-      // While the email still can't be sent, the message and its "Try again" stay.
-      const outcome = await requestConfirmation({ data: { email } });
-      if (outcome === 'check-email') {
-        onSent();
-      } else if (outcome !== 'email-not-sent') {
-        setError(tooMany[outcome]);
-        onRefused?.();
-      }
-    } catch {
-      setError(generalError);
-    }
-    setResending(false);
-  }
-
-  return { resending, error, forgetError, resend };
-}
-
-/** The action of the Alert that reports the failure. */
-export function retryAction(
-  resending: boolean,
-  onClick: () => void,
-): { label: string; onClick: () => void; disabled: boolean } {
-  return { label: resending ? 'Sending…' : 'Try again', onClick, disabled: resending };
+  return { mismatch, compare };
 }

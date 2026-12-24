@@ -17,7 +17,7 @@ async function inDatabase(url: string, run: (client: Client) => Promise<void>): 
   }
 }
 
-/** Puts a User into the Group, signing them up first if needed. No screen invites anyone yet. */
+/** Puts a User into the Group, signing them up first if needed. No screen accepts an Invitation yet. */
 async function addMember(
   url: string,
   groupId: string,
@@ -208,13 +208,119 @@ test('a lost answer keeps the name, and trying again saves it', async ({ page, a
   await expect(settings(page).getByRole('alert')).toHaveCount(0);
 });
 
+const noAccess = "This Group doesn't exist or you no longer have access";
+
+function deleteDialog(page: Page): Locator {
+  return page.getByRole('dialog', { name: 'Delete Flat?' });
+}
+
+/** Opens the delete dialog from Group settings and types the name. */
+async function confirmDelete(page: Page): Promise<Locator> {
+  await settings(page).getByRole('button', { name: 'Delete', exact: true }).click();
+  await deleteDialog(page).getByRole('textbox', { name: 'Type Flat to confirm' }).fill('Flat');
+  return deleteDialog(page).getByRole('button', { name: 'Delete Group' });
+}
+
+test('the Owner deletes the Group by typing its name, and it is gone for everyone', async ({
+  page,
+  browser,
+  app,
+}) => {
+  const { groupId } = await ownersPage(page, app, 'delete');
+  const theirs = await browser.newContext({ baseURL: app.url });
+  const member = await theirs.newPage();
+  await signUpAndConfirm(member, app.outbox, 'stays@example.com');
+  await addMember(app.databaseUrl, groupId, { name: 'Ada', email: 'stays@example.com' });
+  await member.goto(`/members/${groupId}`);
+  await expect(row(member, 'stays@example.com')).toBeVisible();
+  await expect(member.getByRole('button', { name: 'Delete', exact: true })).toHaveCount(0);
+  await page.goto('/groups');
+  await createGroup(page, 'Cabin');
+  await page.goto(`/members/${groupId}`);
+
+  await settings(page).getByRole('button', { name: 'Delete', exact: true }).click();
+  const dialog = deleteDialog(page);
+  await expect(dialog).toContainText("This can't be undone.");
+  const confirm = dialog.getByRole('button', { name: 'Delete Group' });
+  const typed = dialog.getByRole('textbox', { name: 'Type Flat to confirm' });
+  await expect(confirm).toBeDisabled();
+  for (const wrong of ['Fla', 'flat', 'Flat 2']) {
+    // oxlint-disable-next-line eslint/no-await-in-loop -- one after another
+    await typed.fill(wrong);
+    // oxlint-disable-next-line eslint/no-await-in-loop -- about what was just typed
+    await expect(confirm).toBeDisabled();
+  }
+  await typed.fill('Flat');
+  await confirm.click();
+
+  await expect(page).toHaveURL('/groups');
+  await expect(heading(page, 'My Groups')).toBeVisible();
+  const cards = page.getByRole('main').getByRole('listitem');
+  await expect(cards).toHaveCount(1);
+  await expect(cards).toContainText('Cabin');
+
+  await member.reload();
+  await expect(member.getByText(noAccess)).toBeVisible();
+  await member.goto(`/dashboard/${groupId}`);
+  await expect(member.getByText(noAccess)).toBeVisible();
+  await theirs.close();
+});
+
+test('losing the Owner role while deleting says why, and deletes nothing', async ({
+  page,
+  app,
+}) => {
+  const { groupId, mel } = await ownersPage(page, app, 'keep');
+  const confirm = await confirmDelete(page);
+  await makeOwner(app.databaseUrl, groupId, mel);
+
+  await confirm.click();
+
+  const dialog = deleteDialog(page);
+  await expect(dialog.getByRole('alert')).toHaveText(
+    "You are no longer the Owner of this Group, so it wasn't deleted.",
+  );
+  await expect(confirm).toBeDisabled();
+  // What is behind the dialog was reloaded.
+  await expect(page.locator('li', { hasText: mel })).toContainText('Owner');
+
+  await dialog.getByRole('button', { name: 'Cancel' }).click();
+  await expect(settings(page)).toHaveCount(0);
+  await expect(row(page, mel)).toBeVisible();
+});
+
+test('a lost answer to a delete leads to "no access" on the next try', async ({ page, app }) => {
+  await ownersPage(page, app, 'gone');
+  const confirm = await confirmDelete(page);
+  // The server gets the request, and the browser never hears back.
+  await page.route('**/_serverFn/**', async (route) => {
+    if (route.request().method() !== 'POST') {
+      await route.continue();
+      return;
+    }
+    await route.fetch();
+    await route.abort();
+  });
+  await confirm.click();
+  await expect(deleteDialog(page).getByRole('alert')).toHaveText(
+    "We couldn't confirm that the Group was deleted. Try again.",
+  );
+
+  await page.unroute('**/_serverFn/**');
+  await confirm.click();
+
+  await expect(page.getByText(noAccess)).toBeVisible();
+  await page.getByRole('button', { name: 'Go to Groups' }).click();
+  await expect(page.getByText('You are not part of any groups yet.')).toBeVisible();
+});
+
 test.describe('on a phone', () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
 
   test('the Owner sees one section at a time, a Member only the list', async ({ page, app }) => {
     const { groupId, mel, sam } = await ownersPage(page, app, 'phone');
     const tabs = page.getByRole('tablist');
-    await expect(tabs.getByRole('tab')).toHaveText(['Members', 'Settings']);
+    await expect(tabs.getByRole('tab')).toHaveText(['Members', 'Invitations', 'Settings']);
     await expect(row(page, mel)).toBeVisible();
     await expect(settings(page)).toBeHidden();
 

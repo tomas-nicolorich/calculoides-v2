@@ -1,14 +1,26 @@
 // The permissions table of the spec, row by row: each action is tried on the
 // server as each of the four, in a Group of its own. A ticket that builds an
 // action adds its row to `rows`.
+import { randomUUID } from 'node:crypto';
 import { eq } from 'drizzle-orm';
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { everyone, flat, type Who } from '../../test/flat.ts';
 import { database } from '../database/database.ts';
-import { groups, members } from '../database/schema.ts';
+import { attempts, groups, invitations, members } from '../database/schema.ts';
+import { deleteGroup } from './groups.ts';
+import { invite, listInvitations, removeInvitation, resendInvitation } from './invitations.ts';
 import { changeOwner, membersPage, renameGroup } from './members.ts';
 
-type Flat = Awaited<ReturnType<typeof flat>>;
+/** A Group of the four, with one Invitation that nobody has answered. */
+async function invitedFlat() {
+  const group = await flat();
+  const email = `${randomUUID()}@example.com`;
+  await invite(group.people.Owner.headers, { groupId: group.groupId, email });
+  const [invitation] = (await listInvitations(group.people.Owner.headers, group.groupId)) ?? [];
+  return { ...group, invitationId: invitation?.id ?? '' };
+}
+
+type Flat = Awaited<ReturnType<typeof invitedFlat>>;
 
 interface Row {
   action: string;
@@ -41,6 +53,43 @@ const rows: Row[] = [
       return outcome === 'done';
     },
   },
+  {
+    action: 'see Invitations',
+    allowed: ['Owner'],
+    attempt: async ({ groupId, people }, who) =>
+      (await listInvitations(people[who].headers, groupId)) !== null,
+  },
+  {
+    action: 'invite someone',
+    allowed: ['Owner'],
+    attempt: async ({ groupId, people }, who) => {
+      const email = `${randomUUID()}@example.com`;
+      const { outcome } = await invite(people[who].headers, { groupId, email });
+      return outcome === 'sent';
+    },
+  },
+  {
+    action: 'resend an Invitation',
+    allowed: ['Owner'],
+    attempt: async ({ groupId, invitationId, people }, who) => {
+      const { outcome } = await resendInvitation(people[who].headers, { groupId, invitationId });
+      return outcome === 'sent';
+    },
+  },
+  {
+    action: 'cancel or remove an Invitation',
+    allowed: ['Owner'],
+    attempt: async ({ groupId, invitationId, people }, who) => {
+      const { outcome } = await removeInvitation(people[who].headers, { groupId, invitationId });
+      return outcome === 'done';
+    },
+  },
+  {
+    action: 'delete the Group',
+    allowed: ['Owner'],
+    attempt: async ({ groupId, people }, who) =>
+      (await deleteGroup(people[who].headers, { groupId })).outcome === 'done',
+  },
 ];
 
 /** What the actions of the table can change. */
@@ -52,8 +101,18 @@ async function stored(groupId: string) {
       .from(members)
       .where(eq(members.groupId, groupId))
       .orderBy(members.id),
+    invitations: await database
+      .select()
+      .from(invitations)
+      .where(eq(invitations.groupId, groupId))
+      .orderBy(invitations.id),
   };
 }
+
+// The Groups of this file share their Owner, and so what they may still send.
+beforeEach(async () => {
+  await database.delete(attempts);
+});
 
 const table = rows.map((row) =>
   Object.assign(row, { refused: everyone.filter((who) => !row.allowed.includes(who)) }),
@@ -61,11 +120,11 @@ const table = rows.map((row) =>
 
 describe.each(table)('to $action', ({ allowed, refused, attempt }) => {
   it.each(allowed)('is allowed as %s', async (who) => {
-    await expect(attempt(await flat(), who)).resolves.toBe(true);
+    await expect(attempt(await invitedFlat(), who)).resolves.toBe(true);
   });
 
   it.each(refused)('is refused as %s, and changes nothing', async (who) => {
-    const group = await flat();
+    const group = await invitedFlat();
     const before = await stored(group.groupId);
 
     await expect(attempt(group, who)).resolves.toBe(false);
@@ -74,7 +133,7 @@ describe.each(table)('to $action', ({ allowed, refused, attempt }) => {
   });
 
   it('is refused to someone who is not logged in', async () => {
-    const group = await flat();
+    const group = await invitedFlat();
     const loggedOut = { ...group.people.Owner, headers: new Headers() };
     const before = await stored(group.groupId);
 

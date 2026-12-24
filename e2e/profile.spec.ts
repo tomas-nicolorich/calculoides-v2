@@ -183,7 +183,7 @@ test('changing the password logs out every other device and keeps this one', asy
   const alert = page.getByRole('alert');
 
   await typePasswords(page, password, newPassword, 'staple the batery');
-  await expect(alert).toHaveText("New passwords don't match.");
+  await expect(alert).toHaveText('Passwords do not match');
 
   await typePasswords(page, 'not the password', newPassword);
   await expect(alert).toHaveText('Current password is incorrect.');

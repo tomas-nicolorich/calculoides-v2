@@ -1,6 +1,7 @@
 // The parts every auth screen shares: the card, its fields and its footer.
 import { useState } from 'react';
 import type { ComponentProps, ReactElement, ReactNode } from 'react';
+import { Link } from '@tanstack/react-router';
 import { Eye, EyeOff } from 'lucide-react';
 import { Card } from '../ui/card.tsx';
 import { cn } from '../ui/cn.ts';
@@ -104,6 +105,32 @@ export function PasswordField({
         </IconButton>
       }
     />
+  );
+}
+
+/** The button under a message that leads on to another screen. */
+export function CardLink({
+  to,
+  primary = false,
+  children,
+}: {
+  to: '/login' | '/forgot-password';
+  /** Filled, when it is the one thing to do next. */
+  primary?: boolean;
+  children: ReactNode;
+}): ReactElement {
+  const look = primary
+    ? 'bg-brand-balance text-white font-semibold'
+    : 'border border-slate-200 dark:border-slate-800 font-medium';
+  return (
+    // A full load, so that nothing of a login that just ended stays in memory.
+    <Link
+      to={to}
+      reloadDocument
+      className={`block w-full text-center rounded-md h-10 leading-10 ${look}`}
+    >
+      {children}
+    </Link>
   );
 }
 

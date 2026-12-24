@@ -1,16 +1,18 @@
 import type { ReactElement } from 'react';
-import { EmailAction, EmailLayout, EmailNote, EmailText } from '../layout.tsx';
+import { ActionEmail } from '../layout.tsx';
 
 function ConfirmNewEmail({ link }: { link: string }): ReactElement {
   return (
-    <EmailLayout preview="Confirm your new email address." title="Confirm your new email">
-      <EmailText>
-        Open this link to use this address for your Calculoides account. Until then, you keep
-        logging in with your current email. The link works for 24 hours.
-      </EmailText>
-      <EmailAction href={link}>Use this email</EmailAction>
-      <EmailNote>If you didn&apos;t ask for this, you can safely ignore this email.</EmailNote>
-    </EmailLayout>
+    <ActionEmail
+      preview="Confirm your new email address."
+      heading="Confirm your new email"
+      link={link}
+      label="Use this email"
+      note="If you didn't ask for this, you can safely ignore this email."
+    >
+      Open this link to use this address for your Calculoides account. Until then, you keep logging
+      in with your current email. The link works for 24 hours.
+    </ActionEmail>
   );
 }
 

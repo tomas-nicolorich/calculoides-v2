@@ -1,11 +1,14 @@
 import { drizzleAdapter } from '@better-auth/drizzle-adapter/relations-v2';
 import { betterAuth } from 'better-auth';
 import { tanstackStartCookies } from 'better-auth/tanstack-start';
+import { eq } from 'drizzle-orm';
+import { currentInstant } from '../calendar/today.ts';
 import { authTables, database } from '../database/database.ts';
 import {
   EmailNotSentError,
   sendConfirmationEmail,
   sendEmailChangedNotice,
+  sendResetPasswordEmail,
 } from '../email/send.tsx';
 import { readSettings } from '../settings/settings.ts';
 import { logFailure } from './errors.ts';
@@ -63,7 +66,21 @@ export const auth = betterAuth({
       logFailure(`Better Auth ${level}: ${message}`, ...errors);
     },
   },
-  emailAndPassword: { enabled: true, requireEmailVerification: true },
+  emailAndPassword: {
+    enabled: true,
+    requireEmailVerification: true,
+    // A reset link lasts 1 hour, and using it logs every device out.
+    resetPasswordTokenExpiresIn: HOUR,
+    revokeSessionsOnPasswordReset: true,
+    sendResetPassword: ({ user, url }) => sendResetPasswordEmail({ to: user.email, link: url }),
+    // Opening the link proved access to the inbox, so the email is confirmed.
+    onPasswordReset: async ({ user }) => {
+      await database
+        .update(authTables.users)
+        .set({ emailVerified: true, updatedAt: currentInstant() })
+        .where(eq(authTables.users.id, user.id));
+    },
+  },
   emailVerification: {
     // Better Auth only logs a failure of the emails it sends by itself, so the
     // server functions ask for each one and wait for it (see accounts.ts).

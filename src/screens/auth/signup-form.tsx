@@ -5,81 +5,98 @@ import { submitSignup } from '../../server/accounts.functions.ts';
 import { Alert } from '../ui/alert.tsx';
 import { Button } from '../ui/button.tsx';
 import { FormError } from '../ui/form.tsx';
-import { AuthCard, AuthFooter, FormField, PasswordField } from './auth-card.tsx';
+import { AuthCard, AuthFooter, CardLink, FormField, PasswordField } from './auth-card.tsx';
 import {
   generalError,
-  retryAction,
   tooMany,
   typed,
   useClearPasswords,
-  useResend,
+  useRepeatedPassword,
 } from './submission.ts';
 
-/** The account that was just created, and whether its email left. */
-interface SignedUp {
+interface Signup {
+  name: string;
   email: string;
-  sent: boolean;
+  password: string;
 }
 
-function BackToLogin(): ReactElement {
-  return (
-    <Link
-      to="/login"
-      className="block w-full text-center rounded-md border border-slate-200 dark:border-slate-800 h-10 leading-10 font-medium"
-    >
-      Back to Login
-    </Link>
-  );
+/** The signup that went through, and whether its email left. */
+interface SignedUp {
+  signup: Signup;
+  sent: boolean;
 }
 
 function CheckYourEmail({ email }: { email: string }): ReactElement {
   return (
     <AuthCard title="Check your email" subtitle={`We've sent a confirmation link to ${email}.`}>
-      <BackToLogin />
+      <CardLink to="/login">Back to Login</CardLink>
     </AuthCard>
   );
 }
 
-function EmailNotSent({ email, onSent }: { email: string; onSent: () => void }): ReactElement {
-  const { resending, error, resend } = useResend();
+/**
+ * "Try again" signs up once more, which sends the email this address needs and
+ * says truly whether it left, the same for every address.
+ */
+function EmailNotSent({ signup, onSent }: { signup: Signup; onSent: () => void }): ReactElement {
+  const [resending, setResending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function resend(): Promise<void> {
+    setResending(true);
+    setError(null);
+    try {
+      // While the email still can't be sent, the message and its "Try again" stay.
+      const outcome = await submitSignup({ data: { ...signup, again: true } });
+      if (outcome === 'check-email') {
+        onSent();
+      } else if (outcome !== 'email-not-sent') {
+        setError(tooMany[outcome]);
+      }
+    } catch {
+      setError(generalError);
+    }
+    setResending(false);
+  }
+
   return (
     <AuthCard
       title="We couldn't send the email"
-      subtitle={`Your account is waiting for the confirmation link to ${email}.`}
+      subtitle={`Your account is waiting for the confirmation link to ${signup.email}.`}
     >
       <div className="space-y-4">
-        <Alert action={retryAction(resending, () => void resend(email, onSent))}>
+        <Alert
+          action={{
+            label: resending ? 'Sending…' : 'Try again',
+            onClick: () => void resend(),
+            disabled: resending,
+          }}
+        >
           The confirmation email couldn&apos;t be sent.
         </Alert>
         <FormError message={error} />
-        <BackToLogin />
+        <CardLink to="/login">Back to Login</CardLink>
       </div>
     </AuthCard>
   );
 }
 
-/** Whether the second password differs. An empty one is not a mistake yet. */
-function passwordsDiffer(event: { currentTarget: HTMLFormElement }): boolean {
-  const repeated = typed(event, 'confirmPassword');
-  return repeated !== '' && repeated !== typed(event, 'password');
-}
-
 export function SignupForm(): ReactElement {
   const hydrated = useHydrated();
-  const [mismatch, setMismatch] = useState(false);
+  const { mismatch, compare } = useRepeatedPassword();
   const [pending, setPending] = useState(false);
   /** Why the last signup didn't go through. */
   const [failure, setFailure] = useState<string | null>(null);
   const [signedUp, setSignedUp] = useState<SignedUp | null>(null);
   const { clearings, clearPasswords } = useClearPasswords();
 
-  async function signUp(data: { name: string; email: string; password: string }): Promise<void> {
+  async function signUp(signup: Signup): Promise<void> {
     setPending(true);
     setFailure(null);
     try {
-      const outcome = await submitSignup({ data });
+      const outcome = await submitSignup({ data: signup });
       if (outcome === 'check-email' || outcome === 'email-not-sent') {
-        setSignedUp({ email: data.email, sent: outcome === 'check-email' });
+        setSignedUp({ signup, sent: outcome === 'check-email' });
       } else {
         clearPasswords();
         setFailure(tooMany[outcome]);
@@ -92,10 +109,7 @@ export function SignupForm(): ReactElement {
 
   function submit(event: SubmitEvent<HTMLFormElement>): void {
     event.preventDefault();
-    // Checked again here, because the fields may have been filled before the page was interactive.
-    const differ = passwordsDiffer(event);
-    setMismatch(differ);
-    if (differ) {
+    if (!compare(event)) {
       return;
     }
     void signUp({
@@ -106,14 +120,14 @@ export function SignupForm(): ReactElement {
   }
 
   if (signedUp !== null) {
-    const { email, sent } = signedUp;
+    const { signup, sent } = signedUp;
     return sent ? (
-      <CheckYourEmail email={email} />
+      <CheckYourEmail email={signup.email} />
     ) : (
       <EmailNotSent
-        email={email}
+        signup={signup}
         onSent={() => {
-          setSignedUp({ email, sent: true });
+          setSignedUp({ signup, sent: true });
         }}
       />
     );
@@ -125,7 +139,7 @@ export function SignupForm(): ReactElement {
         method="post"
         onSubmit={submit}
         onChange={(event) => {
-          setMismatch(passwordsDiffer(event));
+          compare(event);
         }}
         className="space-y-4"
       >
@@ -150,7 +164,7 @@ export function SignupForm(): ReactElement {
           autoComplete="new-password"
         />
 
-        <FormError message={mismatch ? 'Passwords do not match' : null} />
+        <FormError message={mismatch} />
         <FormError message={failure} />
 
         <Button

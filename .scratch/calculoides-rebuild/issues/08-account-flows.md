@@ -24,6 +24,7 @@ A User must confirm their email before using the app, every link works on any de
 ### Signup and confirmation
 
 1. **Confirming:** the app refuses a login until the email is confirmed. The confirmation link lasts 24 hours and also logs the User in. An unconfirmed User who tries to log in is told so and gets a new link.
+   - **Changed with Tomas on 2026-12-24** ([ticket 39](39-password-reset.md)): the login no longer says the email is unconfirmed. It answers as for a wrong password, "Incorrect email or password, or the email isn't confirmed yet. Check your inbox.", and still sends the new link when the password is right. Telling them would show whether an email has a confirmed account: sign up with it, then log in.
 2. **Invitations:** signing up through an Invitation link confirms the invited email, so that User gets no confirmation email.
 3. **Email that already has a confirmed account:** signup shows the usual "Check your email" page. The email says the account exists and links to login and password reset.
 4. **Signing up again before confirming:** the latest name and password replace the earlier ones, and earlier confirmation links stop working. This also applies when the second signup comes through an Invitation. Otherwise, someone could sign up first with another person's email, and that person would later confirm an account with the wrong password.
