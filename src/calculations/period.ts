@@ -50,15 +50,17 @@ function add(cents: MemberCents, memberId: string, amount: number): void {
 
 /**
  * Every Member's Budget Quota in one category before Transfers. The quotas add up
- * to the amount, or are all €0 when nobody responsible has an income.
+ * to the amount: by income, or equally when nobody in the Group has one. They are
+ * all €0 when nobody is responsible, or only others have an income.
  */
 export function budgetQuotas(
   category: PeriodCategory,
   members: readonly PeriodMember[],
 ): MemberCents {
   const { appliesTo, amount } = category;
+  const weightOf = equallyIfNobodyEarns(members, (member) => member.income);
   return splitByWeight(amount, members, (member) =>
-    appliesTo === 'everyone' || appliesTo.includes(member.id) ? member.income : 0,
+    appliesTo === 'everyone' || appliesTo.includes(member.id) ? weightOf(member) : 0,
   );
 }
 

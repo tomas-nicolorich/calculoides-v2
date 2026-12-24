@@ -15,7 +15,7 @@ Pure functions in whole cents that work out each Member's Income Percentage, Bud
 - [x] Income Percentages have one decimal and add up to exactly 100.0.
 - [x] A category's Budget Quotas add up to exactly its amount. Leftover cents go to whoever lost most to rounding, then the higher income, then the lower ID. The order of the input never changes the result.
 - [x] A category for a Member Subset splits only among those Members.
-- [x] A Member with an income of 0 has a quota of €0. If all responsible Members have an income of 0, or none is selected, nobody has a quota.
+- [x] A Member with an income of 0 has a quota of €0. If nobody in the Group has an income, the responsible Members have equal quotas (changed by Tomas on 2026-12-24). If only Members outside the category have an income, or none is selected, nobody has a quota.
 - [x] Transfers lower the giver's quota and raise the receiver's, including a receiver outside the category. A quota can become negative after a change of selection.
 - [x] A payer outside the category has a quota of €0, and their Expense counts in the category's total.
 - [x] A Settlement is total paid minus total quota after Transfers. Remaining Balance is income minus total quota after Transfers.

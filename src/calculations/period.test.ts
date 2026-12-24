@@ -121,7 +121,16 @@ describe('Budget Quotas', () => {
     );
   });
 
-  it('are €0 for everyone when nobody responsible has an income', () => {
+  it('are equal when nobody in the Group has an income', () => {
+    const members = membersOf({ c: 0, b: 0, a: 0 });
+    expect(budgetQuotas(categoryOf(10_000), members)).toEqual(mapOf({ a: 3334, b: 3333, c: 3333 }));
+    expect(budgetQuotas(categoryOf(10_000, ['b', 'c']), members)).toEqual(
+      mapOf({ a: 0, b: 5000, c: 5000 }),
+    );
+    expect(budgetQuotas(categoryOf(10_000, []), members)).toEqual(mapOf({ a: 0, b: 0, c: 0 }));
+  });
+
+  it('are €0 for everyone when only Members outside the category have an income', () => {
     const members = membersOf({ a: 0, b: 0, c: 200_000 });
     expect(budgetQuotas(categoryOf(100_000, ['a', 'b']), members)).toEqual(
       mapOf({ a: 0, b: 0, c: 0 }),

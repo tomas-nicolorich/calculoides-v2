@@ -30,6 +30,6 @@ A pure function that takes a Period's marked categories and says who should send
 - It takes the `Period` of `period.ts` with `showsAmountsOwed` on each category (the column `shows_amounts_owed`). Pass every category and every Member of the month: it filters by itself.
 - It returns `{ senderId, receiverId, amount }`, one per pair, sorted by sender and then receiver. The screen puts the viewer's own first.
 - An empty result covers both "nothing marked" and "everything even", so the screen checks the marks to decide whether to hide the section.
-- "Nobody has a quota" means before Transfers. Such a category is skipped even if Transfers left quotas in it, though Settlements still count them.
+- "Nobody has a quota" means before Transfers. Such a category is skipped even if Transfers left quotas in it, though Settlements still count them. That includes a category with an amount of €0 (confirmed by Tomas on 2026-12-24).
 - Under budget, a Transfer's effect shrinks with the parts, and with nothing spent it has none.
 - The payments are the fewest possible up to 20 Members who owe or are owed. Above that they are fewer than those Members, but not always the fewest.

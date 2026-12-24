@@ -86,7 +86,7 @@ The **Members** who alone are responsible for a **Budget Category**, when it doe
 _Avoid_: Group, restricted list
 
 **Budget Quota**:
-The part of a **Budget Category**'s amount that a **Member** is responsible for in one **Period**, in proportion to the incomes of the Members responsible for that category.
+The part of a **Budget Category**'s amount that a **Member** is responsible for in one **Period**, in proportion to the incomes of the Members responsible for that category, or in equal parts when nobody in the **Group** has an income.
 _Avoid_: Share, portion
 
 **Expense**:

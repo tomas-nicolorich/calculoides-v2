@@ -279,6 +279,17 @@ describe('to the cent', () => {
   });
 });
 
+describe('a Group where nobody has an income', () => {
+  it('shares a bill equally among the Members responsible for it', () => {
+    const period = periodOf({
+      members: membersOf({ a: 0, b: 0, c: 0 }),
+      categories: [marked('rent', 90_000), marked('water', 10_000, ['a', 'b'])],
+      expenses: [expense('a', 90_000), expense('b', 10_000, 'water')],
+    });
+    expect(amountsOwed(period)).toEqual([sends('b', 'a', 25_000), sends('c', 'a', 30_000)]);
+  });
+});
+
 /** The result when `b` paid a second category, on top of a rent that `a` paid. */
 const withSecondBill = (category: ReturnType<typeof marked>, parts: Partial<MarkedPeriod> = {}) =>
   amountsOwed(
@@ -297,7 +308,7 @@ describe('a category that is skipped', () => {
     expect(withSecondBill(marked('water', 80_000, []))).toEqual(rentAlone);
   });
 
-  it('has nobody responsible with an income', () => {
+  it('has nobody responsible with an income, while others in the Group have one', () => {
     expect(withSecondBill(marked('water', 80_000, ['c']))).toEqual(rentAlone);
   });
 

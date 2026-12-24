@@ -277,7 +277,7 @@ The database enforces how records fit together, at most one Owner per Group, val
 ### Calculations
 
 - **Income Percentage:** one decimal, always adding up to 100.0, by largest remainder.
-- **Budget Quota:** the category's amount split by the incomes of its responsible Members, by largest remainder, so the quotas add up exactly to the amount. Transfers then move quota from giver to receiver. A Member with an income of 0 has a quota of €0.
+- **Budget Quota:** the category's amount split by the incomes of its responsible Members, by largest remainder, so the quotas add up exactly to the amount. Transfers then move quota from giver to receiver. A Member with an income of 0 has a quota of €0, unless nobody in the Group has an income: then the amount is split equally among the responsible Members.
 - **Rounding ties:** the higher income goes first, then the lower ID, so results never depend on row order.
 - **Settlement:** total paid minus total quota after Transfers, across every category.
 - **Remaining Balance and savings ceiling:** both are income minus total quotas after Transfers. The ceiling always uses the Current Period, whichever month is on screen.
@@ -285,7 +285,7 @@ The database enforces how records fit together, at most one Owner per Group, val
   1. A Member's part is their quota after Transfers. If the Group spent less than the amount, part = quota × spent ÷ amount.
   2. Spending above the amount stays with whoever paid. If several Members paid, they share the extra in proportion to what each paid.
   3. Across all marked categories, each Member's payments (without the extra) minus their parts gives one difference. Members below zero send money to Members above zero, in as few payments as possible.
-  4. Categories with "No Members selected" are skipped. Former Members count in the month they leave.
+  4. Categories with "No Members selected" or an amount of €0 are skipped, even if they have Transfers. Former Members count in the month they leave.
 - **Income Split:** the remaining amount divided by the months remaining, rounded up to the next cent. Leftover cents go one each to different Members, starting with whoever lost most to rounding.
 - **Months remaining** leaves out the Current Period and the target month. With no full month left, Income Split asks for the whole remainder in one Contribution.
 - **Projected Date** is the month of the last Contribution needed, counting from next month. A goal is On Track if that is the target month or earlier. The earliest target anyone can pick is next month.
@@ -410,7 +410,7 @@ Keep the current look. The clickable prototypes show the new screens. They live 
 - **What stays behind:** the Demo Group and Users who belong to no other Group, once Tomas confirms it is the right one.
 - **Passwords:** bcrypt hashes are copied unchanged. Better Auth's password check accepts them, and each one becomes scrypt at the next login.
 - **Import:** one script reads Supabase and writes to an empty Neon database in one transaction. It stops if two emails differ only in capitals, an amount breaks the new limits, an Owner isn't a Member, or a restricted category has no answer from Tomas.
-- **Comparison:** a second script checks incomes, category amounts, Savings Goals and Contributions to the cent against the old database, and Budget Quotas against the old `develop` calculation run without Transfers. Any difference stops the switch.
+- **Comparison:** a second script checks incomes, category amounts, Savings Goals and Contributions to the cent against the old database, and Budget Quotas against the old `develop` calculation run without Transfers. A Group where nobody has an income is the one intended difference: its old quotas are €0, and its new ones are equal. Any other difference stops the switch.
 - **Rehearsal, switch and going back** follow [Migration, switch and rollback](issues/18-migration-switch.md) step by step.
 
 ### Order of the build
@@ -491,7 +491,8 @@ The six journeys:
 ## Further Notes
 
 - **Gaps filled while writing this spec.** No ticket covers these. Tomas approved them on 2026-12-23:
-  - If every Member responsible for a category has an income of 0, nobody has a quota, as today. Who pays whom skips that category, like one with "No Members selected".
+  - If every Member responsible for a category has an income of 0, but someone else in the Group has an income, nobody has a quota, as today. Who pays whom skips that category, like one with "No Members selected".
+  - If nobody in the Group has an income, each category's amount is split equally among its responsible Members. Tomas decided this on 2026-12-24, after step 2 was built. In the old app these quotas are €0.
   - If every Member of the Group has an income of 0, Income Split divides equally.
   - "Delete all" needs the same typed confirmation for Expenses and Transfers. Today only Expenses has it.
   - A new category icon applies from the Current Period, like the amount. Only the name changes in every Open Period.

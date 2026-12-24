@@ -38,8 +38,8 @@ function paidAndParts(category: PeriodCategory, period: Period) {
 }
 
 /**
- * Whether anybody has a Budget Quota: not with "No Members selected", nobody
- * responsible earning, or an amount of €0. Transfers don't make one.
+ * Whether anybody has a Budget Quota: not with "No Members selected", incomes only
+ * outside the category, or an amount of €0. Transfers don't make one.
  */
 function hasQuotas(category: PeriodCategory, period: Period): boolean {
   return [...budgetQuotas(category, period.members).values()].some((quota) => quota > 0);
