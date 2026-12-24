@@ -6,6 +6,7 @@ import { render } from 'react-email';
 import { Resend } from 'resend';
 import { readSettings } from '../settings/settings.ts';
 import ConfirmEmail from './templates/confirm-email.tsx';
+import Invitation from './templates/invitation.tsx';
 
 const from = 'Calculoides <no-reply@calculoides.com>';
 
@@ -62,4 +63,24 @@ async function send(email: Email): Promise<void> {
 
 export function sendConfirmationEmail({ to, link }: { to: string; link: string }): Promise<void> {
   return send({ to, link, subject: 'Confirm your email', content: <ConfirmEmail link={link} /> });
+}
+
+export function sendInvitationEmail({
+  to,
+  link,
+  groupName,
+  inviter,
+}: {
+  to: string;
+  link: string;
+  groupName: string;
+  inviter: string;
+}): Promise<void> {
+  // The subject is logged when sending fails, so it holds no names.
+  return send({
+    to,
+    link,
+    subject: 'Your Invitation to a Calculoides Group',
+    content: <Invitation link={link} groupName={groupName} inviter={inviter} />,
+  });
 }
