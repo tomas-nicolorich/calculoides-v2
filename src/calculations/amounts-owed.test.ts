@@ -220,14 +220,15 @@ function copies(count: number): Record<string, number> {
 
 describe('the same input', () => {
   it('gives the same payments in any order, also where others would be as few', () => {
-    const period = differing({ a: 10_000, b: 10_000, c: -10_000, d: -10_000 });
+    // Settled in this order, `b` before `a`, it would give other payments.
+    const period = differing({ b: 10_000, a: 30_000, c: -20_000, d: -20_000 });
     const reversed = {
       members: period.members.toReversed(),
       categories: period.categories,
       transfers: period.transfers,
       expenses: period.expenses.toReversed(),
     };
-    const payments = [sends('c', 'a', 10_000), sends('d', 'b', 10_000)];
+    const payments = [sends('c', 'a', 20_000), sends('d', 'a', 10_000), sends('d', 'b', 10_000)];
     expect(amountsOwed(period)).toEqual(payments);
     expect(amountsOwed(reversed)).toEqual(payments);
   });
