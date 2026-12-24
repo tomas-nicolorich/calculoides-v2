@@ -1,26 +1,9 @@
 import type { ReactElement } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { useNavigate } from '@tanstack/react-router';
-import { Button } from '../ui/button.tsx';
-import { Card } from '../ui/card.tsx';
 import { LoadError } from '../ui/load-error.tsx';
 import { Skeleton } from '../ui/skeleton.tsx';
+import { NoAccess } from './no-access.tsx';
 import { groupQuery } from './queries.ts';
-
-/** The same for a Group that doesn't exist and one that isn't the User's. */
-function NoAccess(): ReactElement {
-  const navigate = useNavigate();
-  return (
-    <Card className="py-12 text-center">
-      <p className="text-slate-500 dark:text-slate-400 mb-6">
-        This Group doesn&apos;t exist or you no longer have access
-      </p>
-      <Button variant="cta" onClick={() => void navigate({ to: '/groups' })}>
-        Go to Groups
-      </Button>
-    </Card>
-  );
-}
 
 /** A Group's page, at the Dashboard's address until that screen is built. */
 export function GroupPage({ groupId }: { groupId: string }): ReactElement {
