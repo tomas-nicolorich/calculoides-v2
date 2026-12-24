@@ -7,6 +7,7 @@ import {
   LogOut,
   PanelLeftClose,
   PanelLeftOpen,
+  User,
   Users,
   UsersRound,
 } from 'lucide-react';
@@ -108,6 +109,12 @@ export function Sidebar(): ReactElement {
           label="Groups"
           icon={<Users size={20} aria-hidden="true" />}
           activeClass="bg-brand-category/10 text-violet-600 dark:text-violet-400"
+        />
+        <NavRow
+          link={{ to: '/profile' }}
+          label="Profile"
+          icon={<User size={20} aria-hidden="true" />}
+          activeClass="bg-brand-balance/10 text-blue-700 dark:text-blue-400"
         />
       </nav>
 

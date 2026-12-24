@@ -1,5 +1,5 @@
 import { createServerFn, createServerOnlyFn } from '@tanstack/react-start';
-import { getRequestHeaders } from '@tanstack/react-start/server';
+import { getRequestHeaders, setResponseHeader } from '@tanstack/react-start/server';
 import {
   currentUser,
   logIn,
@@ -45,9 +45,11 @@ export const submitNewPassword = createServerFn({ method: 'POST' })
   }))
   .handler(({ data }) => resetPassword(data));
 
-export const submitLogout = createServerFn({ method: 'POST' }).handler(() =>
-  logOut(getRequestHeaders()),
-);
+export const submitLogout = createServerFn({ method: 'POST' }).handler(async () => {
+  await logOut(getRequestHeaders());
+  // The browser drops what it kept of the app's pages and answers.
+  setResponseHeader('Clear-Site-Data', '"cache"');
+});
 
 export const fetchCurrentUser = createServerFn({ method: 'GET' }).handler(() =>
   currentUser(getRequestHeaders()),
