@@ -25,6 +25,14 @@ export function roundedDownShare(
   return { share: Number((product - lost) / divisor), lost: Number(lost) };
 }
 
+/**
+ * `total ÷ divisor`, rounded up. Both are whole numbers, `total` is 0 or more
+ * and `divisor` above 0.
+ */
+export function roundedUpQuotient(total: number, divisor: number): number {
+  return Math.ceil(total / divisor);
+}
+
 /** `€1,234.56` */
 export function formatMoney(cents: number): string {
   return full.format(cents / 100);
