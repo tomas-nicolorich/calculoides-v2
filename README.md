@@ -27,3 +27,5 @@ bun run check                      # plus tests, build and the browser tests
 ```
 
 After changing `src/database/schema.ts`, run `bun run db:generate`.
+
+`main` takes changes only through pull requests, and GitHub runs `bun run check` on each one. Merging deploys nothing.
