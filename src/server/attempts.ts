@@ -33,7 +33,7 @@ export interface Count {
 }
 
 /** An attempt above a limit, and how long the screen says to wait. */
-export type Refusal = 'too-many-for-minutes' | 'too-many-for-an-hour';
+export type TooMany = 'too-many-for-minutes' | 'too-many-for-an-hour';
 
 interface Attempt {
   /** For an attempt that turns out not to count. */
@@ -62,7 +62,7 @@ function keyOf({ limit, of }: Count): string {
  * and it is refused. It counts before the attempt is made, so that attempts
  * arriving at the same time can't all get through.
  */
-export async function countAttempt(...counts: Count[]): Promise<Attempt | Refusal> {
+export async function countAttempt(...counts: Count[]): Promise<Attempt | TooMany> {
   await database.delete(attempts).where(lte(attempts.expiresAt, currentInstant()));
   // Always locked in the same order, so that two attempts can't wait for each other.
   const sorted = counts
@@ -72,7 +72,7 @@ export async function countAttempt(...counts: Count[]): Promise<Attempt | Refusa
   return database.transaction(async (transaction) => {
     // Every count is looked at even after a full one, so that the hash order of
     // an email can't make its refusal quicker than another's.
-    let refusal: Refusal | null = null;
+    let refusal: TooMany | null = null;
     for (const {
       key,
       limit: { most, seconds },

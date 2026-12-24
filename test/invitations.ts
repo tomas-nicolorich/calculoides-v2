@@ -7,20 +7,9 @@ import { vi } from 'vitest';
 import { database } from '../src/database/database.ts';
 import { invitations } from '../src/database/schema.ts';
 import { invite, listInvitations } from '../src/server/invitations.ts';
-import { readSettings } from '../src/settings/settings.ts';
 import { flat } from './flat.ts';
 import { emailsTo, invitationLinkSentTo } from './outbox.ts';
-
-/** The folder that test/database-setup.ts set up for this file. */
-function outboxFolder(): string {
-  const { email } = readSettings();
-  if (!('outbox' in email)) {
-    throw new Error('Tests save their emails to a folder.');
-  }
-  return email.outbox;
-}
-
-export const outbox = outboxFolder();
+import { outbox } from './users.ts';
 
 let addresses = 0;
 

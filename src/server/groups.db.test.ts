@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { eq, sql } from 'drizzle-orm';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { signedIn } from '../../test/users.ts';
+import { secondsFromNow } from '../calendar/today.ts';
 import { database } from '../database/database.ts';
 import { groups, members, periodMembers, periods, users } from '../database/schema.ts';
 import { currentUser } from './accounts.ts';
@@ -58,9 +59,11 @@ async function addMember(
   await database
     .insert(users)
     .values({ id: userId, name: input.name, email: `${userId}@example.com` });
+  // By the test's date, as the app writes it, and after whoever is there already.
+  const joinedAt = secondsFromNow(1);
   const [member] = await database
     .insert(members)
-    .values({ groupId, userId, leftAt: input.leftAt })
+    .values({ groupId, userId, joinedAt, leftAt: input.leftAt })
     .returning({ id: members.id });
   const [period] = await database.select().from(periods).where(eq(periods.groupId, groupId));
   if (period === undefined || member === undefined) {

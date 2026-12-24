@@ -3,8 +3,8 @@
 import { and, asc, eq, exists, isNull } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 import type { AnyPgColumn } from 'drizzle-orm/pg-core';
-import { currentMonth } from '../calendar/today.ts';
-import { database } from '../database/database.ts';
+import { currentInstant, currentMonth } from '../calendar/today.ts';
+import { database, isUuid } from '../database/database.ts';
 import {
   expenses,
   groups,
@@ -16,8 +16,7 @@ import {
 } from '../database/schema.ts';
 import { createMissingPeriods } from '../periods/create.ts';
 import { changeGroup, type Refusal } from '../permissions/change-group.ts';
-import { currentUser } from './accounts.ts';
-import { isUuid } from './input.ts';
+import { loggedInUser } from './accounts.ts';
 
 /** A card on My Groups. */
 interface GroupSummary {
@@ -31,11 +30,8 @@ interface GroupSummary {
 }
 
 export async function signedInUserId(headers: Headers): Promise<string> {
-  const user = await currentUser(headers);
-  if (user === null) {
-    throw new Error('Not logged in.');
-  }
-  return user.id;
+  const { id } = await loggedInUser(headers);
+  return id;
 }
 
 /** The rows of the Member a User currently is in a Group. */
@@ -88,7 +84,7 @@ export async function createGroup(
 
     const [owner] = await transaction
       .insert(members)
-      .values({ groupId, userId, isOwner: true })
+      .values({ groupId, userId, isOwner: true, joinedAt: currentInstant() })
       .returning({ id: members.id });
     if (owner === undefined) {
       throw new Error('The new Member was not saved.');
@@ -108,9 +104,6 @@ export async function deleteGroup(
   { groupId }: { groupId: string },
 ): Promise<{ outcome: 'done' } | Refusal> {
   const userId = await signedInUserId(headers);
-  if (!isUuid(groupId)) {
-    return { outcome: 'refused', role: null };
-  }
   // The Group is held "for update" before anything else, so that the delete can't
   // deadlock with a write or with month creation, and nothing is added meanwhile.
   const change = { groupId, userId, action: 'delete-group', lock: 'update' } as const;

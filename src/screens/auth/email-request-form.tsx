@@ -4,7 +4,7 @@ import { useHydrated } from '@tanstack/react-router';
 import { Button } from '../ui/button.tsx';
 import { FormError } from '../ui/form.tsx';
 import { FormField } from './auth-card.tsx';
-import { generalError, tooMany, typed } from './submission.ts';
+import { generalError, tooMany, typed } from '../submission.ts';
 
 /**
  * Asks for an emailed link. The answer is the same whether or not the email has

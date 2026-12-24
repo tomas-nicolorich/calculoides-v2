@@ -46,7 +46,7 @@ function emailField(page: Page): Locator {
 }
 
 function send(page: Page): Locator {
-  return section(page).getByRole('button', { name: 'Send invitation' });
+  return section(page).getByRole('button', { name: 'Send Invitation' });
 }
 
 async function invite(page: Page, email: string): Promise<void> {
@@ -61,6 +61,29 @@ function message(page: Page): Locator {
 function buttons(page: Page, email: string): Locator {
   return row(page, email).getByRole('button');
 }
+
+/** Keeps every save from reaching the server until the returned function is called. */
+async function holdSaves(page: Page): Promise<() => void> {
+  const held = Promise.withResolvers<void>();
+  await page.route('**/_serverFn/**', async (route) => {
+    if (route.request().method() === 'POST') {
+      await held.promise;
+    }
+    await route.continue();
+  });
+  return held.resolve;
+}
+
+test('My Groups says so when the Invitations cannot be loaded', async ({ page, app }) => {
+  await signUpAndConfirm(page, app.outbox, 'unloaded@example.com');
+  await inDatabase(app.databaseUrl, 'alter table invitations rename to invitations_away', []);
+  await page.reload();
+  await expect(page.getByRole('alert')).toContainText("Couldn't load your Invitations.");
+
+  await inDatabase(app.databaseUrl, 'alter table invitations_away rename to invitations', []);
+  await page.getByRole('button', { name: 'Retry' }).click();
+  await expect(page.getByRole('alert')).toHaveCount(0);
+});
 
 test('the Owner invites by email, resends and cancels', async ({ page, app }) => {
   await ownersPage(page, app.outbox, 'inviter-invites@example.com');
@@ -92,10 +115,9 @@ test('the Owner invites by email, resends and cancels', async ({ page, app }) =>
   await buttons(page, 'jo@example.com').getByText('Resend').click();
   await expect(message(page)).toContainText('New link sent to jo@example.com.');
   await buttons(page, 'jo@example.com').getByText('Cancel').click();
-  await expect(message(page)).toHaveText(
-    'Invitation to jo@example.com cancelled. Its link no longer works.',
-  );
+  // The list shows it, so no message says it.
   await expect(row(page, 'jo@example.com')).toHaveCount(0);
+  await expect(message(page)).toHaveCount(0);
 });
 
 test('each state of an Invitation offers what can be done with it', async ({ page, app }) => {
@@ -138,8 +160,8 @@ test('each state of an Invitation offers what can be done with it', async ({ pag
   await buttons(page, 'unlucky@example.com').getByText('Resend').click();
   await expect(row(page, 'unlucky@example.com')).toContainText('Invited');
   await buttons(page, 'no-thanks@example.com').getByText('Remove').click();
-  await expect(message(page)).toHaveText('no-thanks@example.com removed from the list.');
   await expect(row(page, 'no-thanks@example.com')).toHaveCount(0);
+  await expect(message(page)).toHaveCount(0);
 });
 
 const notOwner = "You are no longer the Owner of this Group, so this wasn't saved.";
@@ -198,7 +220,7 @@ test('a User with an account logs in from the link and joins', async ({ page, br
   await guest.getByLabel('Confirm Password', { exact: true }).fill('another password');
   await guest.getByRole('button', { name: 'Sign Up' }).click();
   await expect(heading(guest, 'Check your email')).toBeVisible();
-  await guest.getByRole('link', { name: 'Back to Login' }).click();
+  await guest.getByRole('link', { name: 'Back to Sign In' }).click();
 
   await expect(guest.getByLabel('Email')).toHaveValue('guest-login@example.com');
   await guest.getByLabel('Password', { exact: true }).fill(password);
@@ -218,7 +240,7 @@ test('a User with an account logs in from the link and joins', async ({ page, br
   await guest.context().close();
 });
 
-test('someone logged in with another email can only log out and continue', async ({
+test('someone logged in with another email can only sign out and continue', async ({
   page,
   context,
   app,
@@ -236,7 +258,7 @@ test('someone logged in with another email can only log out and continue', async
   await expect(page.getByText('host-other@example.com')).toBeVisible();
   await expect(page.getByLabel('Your monthly income')).toHaveCount(0);
 
-  await page.getByRole('button', { name: 'Log out and continue' }).click();
+  await page.getByRole('button', { name: 'Sign Out and continue' }).click();
 
   await expect(page.getByRole('link', { name: 'Create account' })).toBeVisible();
   await expect(page).toHaveURL(link);
@@ -258,7 +280,10 @@ test('a User answers from the card on My Groups', async ({ page, browser, app })
   // Opening the card answered nothing.
   await guest.goto('/groups');
   await expect(invitation).toBeVisible();
+  const release = await holdSaves(guest);
   await invitation.getByRole('button', { name: 'Decline' }).click();
+  await expect(invitation.getByRole('button', { name: 'Saving…' })).toBeDisabled();
+  release();
   await expect(invitation).toHaveCount(0);
 
   await page.reload();
@@ -277,7 +302,10 @@ test('declining on the joining card, and a card whose Invitation was cancelled',
   const guest = await anotherDevice(browser, app.url);
   await signUpAndConfirm(guest, app.outbox, 'guest-cancel@example.com');
   await guest.goto(await invitationFor(page, app.outbox, 'guest-cancel@example.com'));
+  const release = await holdSaves(guest);
   await guest.getByRole('button', { name: 'Decline' }).click();
+  await expect(guest.getByRole('button', { name: 'Saving…' })).toBeDisabled();
+  release();
   await expect(guest).toHaveURL('/groups');
   await page.reload();
   await expect(row(page, 'guest-cancel@example.com')).toContainText('Declined');

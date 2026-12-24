@@ -3,9 +3,18 @@
 import { and, asc, eq, isNotNull, isNull } from 'drizzle-orm';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { inTurn, untilWaiting } from '../../test/locks.ts';
-import { rentFlat } from '../../test/rent-flat.ts';
+import { quotasOf, rentFlat } from '../../test/rent-flat.ts';
 import { database, type Transaction } from '../database/database.ts';
-import { expenses, members, users } from '../database/schema.ts';
+import {
+  expenses,
+  groups,
+  members,
+  periodCategories,
+  periodMembers,
+  periods,
+  users,
+} from '../database/schema.ts';
+import { createMissingPeriods } from '../periods/create.ts';
 import { writeToPeriods } from '../periods/write.ts';
 import { changeOwner, leaveGroup, removeMember } from './members.ts';
 
@@ -154,6 +163,70 @@ describe('leaving twice at once', () => {
     ]);
 
     await expect(leftIn(groupId)).resolves.toStrictEqual(['Olga Owner *']);
+  });
+});
+
+function inMay<Row extends { month: string }>(row: Row): Row {
+  return Object.assign(row, { month: '2026-05-01' });
+}
+
+/**
+ * Holds the Group as another request does, until `release` is called, which
+ * first gives it May with everyone who is in April, as that request would.
+ */
+async function holdingTheGroup(groupId: string) {
+  const held = Promise.withResolvers<void>();
+  const letGo = Promise.withResolvers<void>();
+  const other = database.transaction(async (transaction) => {
+    await transaction.select().from(groups).where(eq(groups.id, groupId)).for('no key update');
+    held.resolve();
+    await letGo.promise;
+    const counted = await transaction
+      .select()
+      .from(periodMembers)
+      .where(and(eq(periodMembers.groupId, groupId), eq(periodMembers.month, '2026-04-01')));
+    const kept = await transaction
+      .select()
+      .from(periodCategories)
+      .where(and(eq(periodCategories.groupId, groupId), eq(periodCategories.month, '2026-04-01')));
+    await transaction.insert(periods).values({ groupId, month: '2026-05-01' });
+    await transaction.insert(periodMembers).values(counted.map((row) => inMay(row)));
+    await transaction.insert(periodCategories).values(kept.map((row) => inMay(row)));
+  });
+  await held.promise;
+  return {
+    release: () => {
+      letGo.resolve();
+      return other;
+    },
+  };
+}
+
+describe('a departure asked for as the month turns', () => {
+  it.each([
+    ['leaving', 'melLeaves'],
+    ['being removed', 'olgaRemovesMel'],
+  ] as const)('counts the Member in no later month after %s', async (_how, depart) => {
+    // A minute before May in Madrid.
+    vi.setSystemTime(new Date('2026-04-30T21:59:00Z'));
+    const group = await sent();
+    const { groupId, olga, mel } = group;
+    await createMissingPeriods([groupId]);
+    const { release } = await holdingTheGroup(groupId);
+    const departing = group[depart]();
+    await untilWaiting(1);
+    vi.setSystemTime(new Date('2026-04-30T22:01:00Z'));
+    await release();
+
+    await expect(departing).resolves.toStrictEqual(done);
+
+    await expect(quotasOf(groupId, mel)).resolves.toStrictEqual([
+      ['2026-02-01', 25_000],
+      ['2026-03-01', 25_000],
+      ['2026-04-01', 25_000],
+      ['2026-05-01', undefined],
+    ]);
+    await expect(quotasOf(groupId, olga)).resolves.toContainEqual(['2026-05-01', 100_000]);
   });
 });
 

@@ -7,16 +7,9 @@ import { database } from '../src/database/database.ts';
 import { attempts, invitations, members, periodMembers, users } from '../src/database/schema.ts';
 import { removeInvitation, resendInvitation } from '../src/server/invitations.ts';
 import { periodOf } from './groups.ts';
-import {
-  invitationEmails,
-  invited,
-  newAddress,
-  outbox,
-  sha256,
-  tokenSentTo,
-} from './invitations.ts';
+import { invitationEmails, invited, newAddress, sha256, tokenSentTo } from './invitations.ts';
 import { linkSentTo } from './outbox.ts';
-import { signedIn } from './users.ts';
+import { outbox, signedIn } from './users.ts';
 
 /** Every email an address has had, oldest first. */
 export const emailsSentTo = invitationEmails;

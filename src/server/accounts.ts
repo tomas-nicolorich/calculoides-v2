@@ -1,23 +1,20 @@
-import { setTimeout as sleep } from 'node:timers/promises';
 import { APIError } from 'better-auth';
-import { and, eq, sql } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
+import { currentInstant } from '../calendar/today.ts';
 import { database } from '../database/database.ts';
 import { users } from '../database/schema.ts';
-import { EmailNotSentError, sendAccountExistsEmail } from '../email/send.tsx';
+import { emailLeft, sendAccountExistsEmail } from '../email/send.tsx';
 import { readSettings } from '../settings/settings.ts';
 import { clearAttempts, countAttempt, visitorAddress } from './attempts.ts';
-import type { Count, Refusal } from './attempts.ts';
+import type { Count, TooMany } from './attempts.ts';
 import { auth } from './auth.ts';
-import { inBackground } from './background.ts';
+import { heldAnswer, inBackground } from './background.ts';
 
 /** Where the confirmation link lands: on to Groups, or a link that no longer works. */
 const afterConfirming = '/confirmation';
 
-/** Better Auth holds the answer for a confirmation email at least this long. */
-const SIGNUP_ANSWER_MS = 500;
-
 type EmailOutcome = 'check-email' | 'email-not-sent';
-type LoginOutcome = 'logged-in' | 'wrong-credentials' | Refusal;
+type LoginOutcome = 'logged-in' | 'wrong-credentials' | TooMany;
 
 interface CurrentUser {
   id: string;
@@ -34,17 +31,8 @@ function confirmationsTo(email: string): Count {
   return { limit: 'confirmationsToEmail', of: [email.toLowerCase()] };
 }
 
-/** The sender logs a failed send, the one failure that is an outcome here. */
 async function outcomeOf(sending: Promise<unknown>): Promise<EmailOutcome> {
-  try {
-    await sending;
-    return 'check-email';
-  } catch (error) {
-    if (error instanceof EmailNotSentError) {
-      return 'email-not-sent';
-    }
-    throw error;
-  }
+  return (await emailLeft(sending)) ? 'check-email' : 'email-not-sent';
 }
 
 /**
@@ -62,7 +50,7 @@ function sendConfirmation(email: string): Promise<EmailOutcome> {
  * A new confirmation link, asked for by hand. Only an unconfirmed account gets
  * one, so the answer neither waits for the email nor says whether it was sent.
  */
-export async function resendConfirmation(email: string): Promise<'check-email' | Refusal> {
+export async function resendConfirmation(email: string): Promise<'check-email' | TooMany> {
   const attempt = await countAttempt(confirmationsTo(email));
   if (typeof attempt === 'string') {
     return attempt;
@@ -135,15 +123,6 @@ function sendAccountExists(email: string): Promise<EmailOutcome> {
   );
 }
 
-/** Waits for the work, and at least this long. */
-export async function atLeast<Result>(
-  milliseconds: number,
-  work: Promise<Result>,
-): Promise<Result> {
-  const [result] = await Promise.all([work, sleep(milliseconds)]);
-  return result;
-}
-
 /**
  * A new email, a taken one and an unconfirmed one are answered alike: the same
  * outcome, after about the same time. `again` is the "Try again" for an email
@@ -152,7 +131,7 @@ export async function atLeast<Result>(
 export async function signUp(
   input: { name: string; email: string; password: string; again?: boolean },
   headers: Headers,
-): Promise<EmailOutcome | Refusal> {
+): Promise<EmailOutcome | TooMany> {
   const attempt = await countAttempt({
     limit: 'signupsFromAddress',
     of: [visitorAddress(headers)],
@@ -173,21 +152,21 @@ export async function signUp(
   const saved = (await register({ name, email, password })) !== null;
   if (typeof counted !== 'string') {
     const sending = (await isConfirmed(email)) ? sendAccountExists : sendConfirmation;
-    return atLeast(SIGNUP_ANSWER_MS, sending(email));
+    return heldAnswer(sending(email));
   }
   // The count is full. Only an email that had no User still gets a link, its
   // first. No answer waits for it, so that every email is answered alike.
   if (saved && !replaced) {
     inBackground(sendConfirmation(email));
   }
-  return atLeast(SIGNUP_ANSWER_MS, Promise.resolve('check-email'));
+  return heldAnswer(Promise.resolve('check-email'));
 }
 
 /** Confirms the User of one signup, unless another has taken its place. */
 async function confirmSignup(userId: string, email: string): Promise<boolean> {
   const confirmed = await database
     .update(users)
-    .set({ emailVerified: true, updatedAt: sql`now()` })
+    .set({ emailVerified: true, updatedAt: currentInstant() })
     .where(and(eq(users.id, userId), eq(users.email, email)))
     .returning({ id: users.id });
   return confirmed.length > 0;
@@ -203,7 +182,7 @@ async function confirmSignup(userId: string, email: string): Promise<boolean> {
 export async function signUpWithProvenEmail(
   { name, email, password }: { name: string; email: string; password: string },
   headers: Headers,
-): Promise<'logged-in' | 'try-again' | EmailOutcome | Refusal> {
+): Promise<'logged-in' | 'try-again' | EmailOutcome | TooMany> {
   const attempt = await countAttempt({
     limit: 'signupsFromAddress',
     of: [visitorAddress(headers)],
@@ -261,39 +240,6 @@ export async function logIn(
   return 'logged-in';
 }
 
-/**
- * Emails a reset link to an account, and nothing to an email without one. The
- * answer waits for neither, and is counted and given the same for both.
- */
-export async function requestPasswordReset(email: string): Promise<'check-email' | Refusal> {
-  const attempt = await countAttempt({ limit: 'resetsToEmail', of: [email.toLowerCase()] });
-  if (typeof attempt === 'string') {
-    return attempt;
-  }
-  inBackground(auth.api.requestPasswordReset({ body: { email, redirectTo: '/reset-password' } }));
-  return 'check-email';
-}
-
-/** `link-invalid` when the link has expired, was used, or its signup was replaced. */
-export async function resetPassword({
-  token,
-  password,
-}: {
-  token: string;
-  password: string;
-}): Promise<'password-reset' | 'link-invalid'> {
-  try {
-    await auth.api.resetPassword({ body: { token, newPassword: password } });
-  } catch (error) {
-    const code = error instanceof APIError ? error.body?.code : undefined;
-    if (code === 'INVALID_TOKEN' || code === 'USER_NOT_FOUND') {
-      return 'link-invalid';
-    }
-    throw error;
-  }
-  return 'password-reset';
-}
-
 export async function logOut(headers: Headers): Promise<void> {
   await auth.api.signOut({ headers });
 }
@@ -306,4 +252,13 @@ export async function currentUser(headers: Headers): Promise<CurrentUser | null>
   }
   const { id, name, email } = session.user;
   return { id, name, email };
+}
+
+/** The same, for what only a logged-in User may ask. */
+export async function loggedInUser(headers: Headers): Promise<CurrentUser> {
+  const user = await currentUser(headers);
+  if (user === null) {
+    throw new Error('Not logged in.');
+  }
+  return user;
 }

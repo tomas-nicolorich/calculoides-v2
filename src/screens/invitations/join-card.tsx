@@ -4,8 +4,8 @@ import type { ReactElement, SubmitEvent } from 'react';
 import { useHydrated } from '@tanstack/react-router';
 import { centsOf, largestAmount } from '../../money/money.ts';
 import { AuthCard } from '../auth/auth-card.tsx';
-import { unconfirmedSave } from '../members/use-group-save.ts';
 import { useLeaveAfterSignOut } from '../shell/signed-out.ts';
+import { unconfirmedSave } from '../submission.ts';
 import { Button } from '../ui/button.tsx';
 import { Field, FormError } from '../ui/form.tsx';
 import { Input } from '../ui/input.tsx';
@@ -25,7 +25,7 @@ export function JoinCard({
   const hydrated = useHydrated();
   const [income, setIncome] = useState('');
   const [invalid, setInvalid] = useState(false);
-  const { answer, busy, joining, failed } = useAnswer(chosen);
+  const { join, decline, busy, joining, declining, failed } = useAnswer(chosen);
   // Outside the app's frame, so the card sees to this itself.
   useLeaveAfterSignOut();
 
@@ -34,7 +34,7 @@ export function JoinCard({
     const cents = centsOf(income);
     setInvalid(cents === null);
     if (cents !== null) {
-      answer(cents);
+      join(cents);
     }
   }
 
@@ -73,15 +73,8 @@ export function JoinCard({
         <Button type="submit" variant="cta" className="h-10 w-full" disabled={!hydrated || busy}>
           {joining ? 'Saving…' : `Join ${groupName}`}
         </Button>
-        <Button
-          variant="ghost"
-          className="w-full"
-          disabled={!hydrated || busy}
-          onClick={() => {
-            answer(null);
-          }}
-        >
-          Decline
+        <Button variant="ghost" className="w-full" disabled={!hydrated || busy} onClick={decline}>
+          {declining ? 'Saving…' : 'Decline'}
         </Button>
       </form>
     </AuthCard>

@@ -1,13 +1,12 @@
 import { useState } from 'react';
-import type { ReactElement, SubmitEvent } from 'react';
+import type { ReactElement } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { submitGroupDeletion } from '../../server/groups.functions.ts';
 import { reloadGroups } from '../groups/queries.ts';
 import { useForgetGroup } from '../groups/use-forget-group.ts';
-import { Button } from '../ui/button.tsx';
-import { Field, FormError } from '../ui/form.tsx';
+import { FormDialog } from '../ui/form-dialog.tsx';
+import { Field } from '../ui/form.tsx';
 import { Input } from '../ui/input.tsx';
-import { ResponsiveDialog } from '../ui/responsive-dialog.tsx';
 
 /** Deletes the Group, and then lands on My Groups without it. */
 function useGroupDeletion(groupId: string) {
@@ -57,68 +56,50 @@ export function DeleteGroupDialog({
     failure = "You are no longer the Owner of this Group, so it wasn't deleted.";
   }
 
-  function submit(event: SubmitEvent<HTMLFormElement>): void {
-    event.preventDefault();
-    deletion.mutate();
-  }
-
   return (
-    <ResponsiveDialog
+    <FormDialog
       open={open}
-      // Stays open while deleting, so that the outcome is seen.
-      onOpenChange={(next) => {
-        if (!next && !pending) {
-          onClose();
-        }
-      }}
+      onClose={onClose}
       title={`Delete ${groupName}?`}
       description={explanation}
-      hideCloseButton
+      pending={pending}
+      onSubmit={() => {
+        deletion.mutate();
+      }}
+      failure={failure}
+      submit={{
+        label: 'Delete Group',
+        pendingLabel: 'Deleting…',
+        variant: 'expense',
+        disabled: refused || !confirmed,
+      }}
     >
-      <form onSubmit={submit} className="space-y-4">
-        <p className="text-sm text-slate-600 dark:text-slate-300">
-          This permanently deletes the Group for all Members, with every Expense, Transfer, Savings
-          Goal and archived month in it. This can&apos;t be undone.
-        </p>
-        <Field
+      <p className="text-sm text-slate-600 dark:text-slate-300">
+        This permanently deletes the Group for all Members, with every Expense, Transfer, Savings
+        Goal and archived month in it. This can&apos;t be undone.
+      </p>
+      <Field
+        id="delete-group-name"
+        label={
+          <>
+            Type <strong className="whitespace-pre-wrap">{groupName}</strong> to confirm
+          </>
+        }
+      >
+        <Input
           id="delete-group-name"
-          label={
-            <>
-              Type <strong className="whitespace-pre-wrap">{groupName}</strong> to confirm
-            </>
-          }
-        >
-          <Input
-            id="delete-group-name"
-            value={typed}
-            onChange={(event) => {
-              setTyped(event.target.value);
-            }}
-            // A phone's keyboard must not change what is typed.
-            autoComplete="off"
-            autoCapitalize="off"
-            autoCorrect="off"
-            spellCheck={false}
-            readOnly={pending}
-          />
-        </Field>
-
-        <FormError message={failure} className="text-left" />
-
-        <div className="flex gap-3">
-          <Button variant="outline" className="flex-1" disabled={pending} onClick={onClose}>
-            Cancel
-          </Button>
-          <Button
-            type="submit"
-            variant="expense"
-            className="flex-1"
-            disabled={pending || refused || !confirmed}
-          >
-            {pending ? 'Deleting…' : 'Delete Group'}
-          </Button>
-        </div>
-      </form>
-    </ResponsiveDialog>
+          value={typed}
+          onChange={(event) => {
+            setTyped(event.target.value);
+          }}
+          // A phone's keyboard must not change what is typed.
+          autoComplete="off"
+          autoCapitalize="off"
+          autoCorrect="off"
+          spellCheck={false}
+          readOnly={pending}
+        />
+      </Field>
+    </FormDialog>
   );
 }

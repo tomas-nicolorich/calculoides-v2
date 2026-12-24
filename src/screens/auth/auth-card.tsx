@@ -151,6 +151,17 @@ export function SignupEnd({
   );
 }
 
+/**
+ * The look of a link that stands where a button would: filled, when it is the
+ * one thing to do next.
+ */
+export function linkButton(primary = false): string {
+  const look = primary
+    ? 'bg-brand-balance text-white font-semibold'
+    : 'border border-slate-200 dark:border-slate-800 font-medium';
+  return `block w-full text-center rounded-md h-10 leading-10 ${look}`;
+}
+
 /** The button under a message that leads on to another screen. */
 export function CardLink({
   to,
@@ -158,20 +169,12 @@ export function CardLink({
   children,
 }: {
   to: '/login' | '/forgot-password';
-  /** Filled, when it is the one thing to do next. */
   primary?: boolean;
   children: ReactNode;
 }): ReactElement {
-  const look = primary
-    ? 'bg-brand-balance text-white font-semibold'
-    : 'border border-slate-200 dark:border-slate-800 font-medium';
   return (
     // A full load, so that nothing of a login that just ended stays in memory.
-    <Link
-      to={to}
-      reloadDocument
-      className={`block w-full text-center rounded-md h-10 leading-10 ${look}`}
-    >
+    <Link to={to} reloadDocument className={linkButton(primary)}>
       {children}
     </Link>
   );

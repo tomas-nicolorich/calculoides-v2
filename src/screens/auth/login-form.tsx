@@ -5,8 +5,8 @@ import { submitLogin } from '../../server/accounts.functions.ts';
 import { Button } from '../ui/button.tsx';
 import { FormError } from '../ui/form.tsx';
 import { AuthCard, AuthFooter, FormField, PasswordField } from './auth-card.tsx';
+import { generalError, tooMany, typed, useClearPasswords } from '../submission.ts';
 import { pathAfterLogin } from './return-to.ts';
-import { generalError, tooMany, typed, useClearPasswords } from './submission.ts';
 
 const messages = {
   ...tooMany,

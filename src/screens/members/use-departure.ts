@@ -8,7 +8,7 @@ type Outcome = Awaited<ReturnType<typeof submitDeparture>>['outcome'];
 
 /** What to say after an answer that leaves the User in the Group. */
 const blocked: Partial<Record<Outcome, string>> = {
-  'not-a-member': 'That person is no longer a Member of this Group. Choose someone else.',
+  'not-a-member': 'That Member is no longer in this Group. Choose someone else.',
   'needs-next-owner': 'You are now the Owner of this Group. Choose who takes over.',
   'last-member': "You are the last Member, so you can't leave.",
 };

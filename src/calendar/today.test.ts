@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { currentMonth, today } from './today.ts';
+import { currentMonth, dayAndMonth, today } from './today.ts';
 
 function setNow(instant: string): void {
   vi.useFakeTimers({ toFake: ['Date'], now: new Date(instant) });
@@ -23,6 +23,12 @@ describe('the current month', () => {
     setNow(instant);
 
     expect(currentMonth()).toBe(month);
+  });
+});
+
+describe('the day of an instant', () => {
+  it('is the day in Madrid', () => {
+    expect(dayAndMonth(new Date('2026-12-13T23:30:00Z'))).toBe('14 December');
   });
 });
 

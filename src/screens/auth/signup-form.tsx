@@ -11,7 +11,7 @@ import {
   typed,
   useClearPasswords,
   useRepeatedPassword,
-} from './submission.ts';
+} from '../submission.ts';
 
 interface Signup {
   name: string;
@@ -28,7 +28,7 @@ interface SignedUp {
 function CheckYourEmail({ email }: { email: string }): ReactElement {
   return (
     <AuthCard title="Check your email" subtitle={`We've sent a confirmation link to ${email}.`}>
-      <CardLink to="/login">Back to Login</CardLink>
+      <CardLink to="/login">Back to Sign In</CardLink>
     </AuthCard>
   );
 }
@@ -74,7 +74,7 @@ function EmailNotSent({ signup, onSent }: { signup: Signup; onSent: () => void }
           The confirmation email couldn&apos;t be sent.
         </Alert>
         <FormError message={error} />
-        <CardLink to="/login">Back to Login</CardLink>
+        <CardLink to="/login">Back to Sign In</CardLink>
       </div>
     </AuthCard>
   );

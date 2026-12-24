@@ -59,7 +59,7 @@ The Owner invites someone by email and keeps track of every Invitation on the Me
 - `sent_by` is who sent it last. `email` is stored in lowercase.
 - Accepting and declining set `status`, under the Group's row lock (see ticket 41's comment). No row to lock means the Group was deleted (ticket 44). Resending and removing already leave `accepted` rows alone.
 - Tests: `test/invitations.ts` invites someone, reads the newest token and fakes an answer (`answered`). `invitationLinkSentTo` in `test/outbox.ts` reads the link, also in browser tests.
-- `tooMany` is still in `src/screens/auth/submission.ts`, and this screen imports it from there. Moving it would have clashed with 39 and 40.
+- `tooMany`, `generalError` and `unconfirmedSave` are in `src/screens/submission.ts`.
 
 **Members page (45)**
 

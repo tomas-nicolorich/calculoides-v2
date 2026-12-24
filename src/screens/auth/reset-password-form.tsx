@@ -5,7 +5,7 @@ import { submitNewPassword } from '../../server/accounts.functions.ts';
 import { Button } from '../ui/button.tsx';
 import { FormError } from '../ui/form.tsx';
 import { AuthCard, CardLink, PasswordField } from './auth-card.tsx';
-import { generalError, typed, useRepeatedPassword } from './submission.ts';
+import { generalError, typed, useRepeatedPassword } from '../submission.ts';
 
 function LinkExpired(): ReactElement {
   return (

@@ -14,8 +14,24 @@ interface Email extends Envelope {
 }
 
 /** An email that did not leave. The reason is in the log. */
-export class EmailNotSentError extends Error {
+class EmailNotSentError extends Error {
   override name = 'EmailNotSentError';
+}
+
+/**
+ * Waits for an email to be sent, and says whether it left. The failure is logged
+ * by then, and is an outcome. Anything else that goes wrong is thrown.
+ */
+export async function emailLeft(sending: Promise<unknown>): Promise<boolean> {
+  try {
+    await sending;
+    return true;
+  } catch (error) {
+    if (error instanceof EmailNotSentError) {
+      return false;
+    }
+    throw error;
+  }
 }
 
 /** Sends one email the way this environment does, and logs a failure before passing it on. */

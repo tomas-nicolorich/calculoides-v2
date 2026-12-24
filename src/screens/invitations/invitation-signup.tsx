@@ -4,14 +4,14 @@ import { useState } from 'react';
 import type { ReactElement, SubmitEvent } from 'react';
 import { Link, useHydrated, useNavigate, useRouter } from '@tanstack/react-router';
 import { submitInvitationSignup } from '../../server/invitation-answers.functions.ts';
-import { AuthCard, AuthFooter, FormField, SignupEnd } from '../auth/auth-card.tsx';
+import { AuthCard, AuthFooter, FormField, linkButton, SignupEnd } from '../auth/auth-card.tsx';
 import {
   generalError,
   tooMany,
   typed,
   useClearPasswords,
   useRepeatedPassword,
-} from '../auth/submission.ts';
+} from '../submission.ts';
 
 type Outcome = Awaited<ReturnType<typeof submitInvitationSignup>>;
 
@@ -69,9 +69,9 @@ function CheckYourEmail({ token, email }: { token: string; email: string }): Rea
         to="/invitations/$token"
         params={{ token }}
         search={{ form: 'login' }}
-        className="block w-full text-center rounded-md h-10 leading-10 border border-slate-200 dark:border-slate-800 font-medium"
+        className={linkButton()}
       >
-        Back to Login
+        Back to Sign In
       </Link>
     </AuthCard>
   );

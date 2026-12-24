@@ -1,11 +1,11 @@
 import { useState } from 'react';
-import type { ReactElement, SubmitEvent } from 'react';
+import type { ReactElement } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { submitNewGroup } from '../../server/groups.functions.ts';
-import { Button } from '../ui/button.tsx';
-import { Field, FormError } from '../ui/form.tsx';
+import { unconfirmedSave } from '../submission.ts';
+import { FormDialog } from '../ui/form-dialog.tsx';
+import { Field } from '../ui/form.tsx';
 import { Input } from '../ui/input.tsx';
-import { ResponsiveDialog } from '../ui/responsive-dialog.tsx';
 import { reloadGroups } from './queries.ts';
 
 interface CreateGroupDialogProps {
@@ -32,58 +32,40 @@ export function CreateGroupDialog({
     },
   });
 
-  function submit(event: SubmitEvent<HTMLFormElement>): void {
-    event.preventDefault();
-    save.mutate(name);
-  }
-
   let failure: string | null = null;
   if (save.isError) {
-    failure = "We couldn't confirm that this was saved. Try again.";
+    failure = unconfirmedSave;
   } else if (save.data === 'refused') {
     failure = "This Group couldn't be created. Close this window and try again.";
   }
 
   return (
-    <ResponsiveDialog
+    <FormDialog
       open={open}
-      // Stays open while saving, so that the outcome is seen.
-      onOpenChange={(next) => {
-        if (!next && !save.isPending) {
-          onClose();
-        }
-      }}
+      onClose={onClose}
       title="Create New Group"
       description="Set up a new shared budgeting group."
-      hideCloseButton
+      pending={save.isPending}
+      onSubmit={() => {
+        save.mutate(name);
+      }}
+      failure={failure}
+      submit={{ label: 'Create Group', disabled: name.trim() === '' }}
     >
-      <form onSubmit={submit} className="space-y-4">
-        <Field id="group-name" label="Group Name">
-          <Input
-            id="group-name"
-            value={name}
-            onChange={(event) => {
-              setName(event.target.value);
-            }}
-            placeholder="e.g. My Group"
-            required
-            autoFocus
-            autoComplete="off"
-            readOnly={save.isPending}
-          />
-        </Field>
-
-        <FormError message={failure} className="text-left" />
-
-        <div className="flex gap-3">
-          <Button variant="outline" className="flex-1" disabled={save.isPending} onClick={onClose}>
-            Cancel
-          </Button>
-          <Button type="submit" className="flex-1" disabled={save.isPending || name.trim() === ''}>
-            {save.isPending ? 'Saving…' : 'Create Group'}
-          </Button>
-        </div>
-      </form>
-    </ResponsiveDialog>
+      <Field id="group-name" label="Group Name">
+        <Input
+          id="group-name"
+          value={name}
+          onChange={(event) => {
+            setName(event.target.value);
+          }}
+          placeholder="e.g. My Group"
+          required
+          autoFocus
+          autoComplete="off"
+          readOnly={save.isPending}
+        />
+      </Field>
+    </FormDialog>
   );
 }
