@@ -2,53 +2,44 @@ import { useState } from 'react';
 import type { ReactElement, SubmitEvent } from 'react';
 import { Link, useHydrated, useNavigate } from '@tanstack/react-router';
 import { submitLogin } from '../../server/accounts.functions.ts';
-import { Alert } from '../ui/alert.tsx';
 import { Button } from '../ui/button.tsx';
 import { FormError } from '../ui/form.tsx';
 import { AuthCard, AuthFooter, FormField, PasswordField } from './auth-card.tsx';
-import {
-  generalError,
-  retryAction,
-  tooMany,
-  typed,
-  useClearPasswords,
-  useResend,
-} from './submission.ts';
+import { pathAfterLogin } from './return-to.ts';
+import { generalError, tooMany, typed, useClearPasswords } from './submission.ts';
 
 const messages = {
   ...tooMany,
-  'wrong-credentials': 'Incorrect email or password. Double-check and try again.',
-  unconfirmed: "Your email isn't confirmed yet. We've sent you a new link.",
+  // One message for both, so that it never shows which emails have accounts.
+  'wrong-credentials':
+    "Incorrect email or password, or the email isn't confirmed yet. Check your inbox.",
   failed: generalError,
 };
 
-/** Why the last login was refused. */
-type Refusal = keyof typeof messages | { notSentTo: string } | null;
-
-export function LoginForm(): ReactElement {
+/** `next` is the screen to return to, when a login expired. */
+export function LoginForm({ next }: { next: string | undefined }): ReactElement {
   const hydrated = useHydrated();
   const navigate = useNavigate();
   const [pending, setPending] = useState(false);
-  const [refusal, setRefusal] = useState<Refusal>(null);
-  const { resending, error: resendError, forgetError, resend } = useResend();
+  /** Why the last login was refused. */
+  const [refusal, setRefusal] = useState<keyof typeof messages | null>(null);
   const { clearings, clearPasswords } = useClearPasswords();
 
   async function logIn(email: string, password: string): Promise<void> {
     setPending(true);
     setRefusal(null);
-    forgetError();
     try {
       const outcome = await submitLogin({ data: { email, password } });
       if (outcome === 'logged-in') {
         // Stays pending: resetting the button here would leave no sign of
-        // progress while Groups loads.
-        await navigate({ to: '/groups' });
+        // progress while the next screen loads.
+        await navigate({ href: pathAfterLogin(next) });
         return;
       }
       if (outcome in tooMany) {
         clearPasswords();
       }
-      setRefusal(outcome === 'unconfirmed-email-not-sent' ? { notSentTo: email } : outcome);
+      setRefusal(outcome);
     } catch {
       setRefusal('failed');
     }
@@ -59,8 +50,6 @@ export function LoginForm(): ReactElement {
     event.preventDefault();
     void logIn(typed(event, 'email'), typed(event, 'password'));
   }
-
-  const notSentTo = refusal !== null && typeof refusal === 'object' ? refusal.notSentTo : null;
 
   return (
     <AuthCard title="Sign In" subtitle="Access your group budget overview">
@@ -75,23 +64,16 @@ export function LoginForm(): ReactElement {
         />
         <PasswordField key={clearings} autoComplete="current-password" />
 
-        <FormError message={typeof refusal === 'string' ? messages[refusal] : null} />
-        {notSentTo !== null && (
-          <Alert
-            action={retryAction(resending, () => {
-              void resend(
-                notSentTo,
-                () => {
-                  setRefusal('unconfirmed');
-                },
-                clearPasswords,
-              );
-            })}
+        <div className="flex items-center justify-end">
+          <Link
+            to="/forgot-password"
+            className="text-sm text-brand-balance hover:underline font-medium"
           >
-            Your email isn&apos;t confirmed yet, and we couldn&apos;t send you a new link.
-          </Alert>
-        )}
-        <FormError message={resendError} />
+            Forgot password?
+          </Link>
+        </div>
+
+        <FormError message={refusal === null ? null : messages[refusal]} />
 
         <Button
           type="submit"

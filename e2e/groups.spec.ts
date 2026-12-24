@@ -306,7 +306,7 @@ test("nobody but its Members can read a Group, on screen or from the server's fu
 
   const visitor = await stranger.newPage();
   await visitor.goto(String(groupPath));
-  await expect(visitor).toHaveURL('/login');
+  await expect(visitor).toHaveURL(`/login?next=${encodeURIComponent(String(groupPath))}`);
 
   await outsider.close();
   await stranger.close();

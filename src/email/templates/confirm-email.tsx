@@ -17,7 +17,7 @@ function ConfirmEmail({ link }: { link: string }): ReactElement {
 
 // What the local preview shows.
 ConfirmEmail.PreviewProps = {
-  link: 'http://localhost:3000/api/auth/verify-email?token=example&callbackURL=%2Fgroups',
+  link: 'http://localhost:3000/api/auth/verify-email?token=example&callbackURL=%2Fconfirmation',
 };
 
 // oxlint-disable-next-line import/no-default-export -- React Email's preview shows each template's default export

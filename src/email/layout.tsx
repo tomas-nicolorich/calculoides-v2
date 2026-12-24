@@ -39,8 +39,8 @@ export function ActionEmail({
   link: string;
   /** What the button says. */
   label: string;
-  /** For someone who did not expect the email. */
-  note: string;
+  /** The small print under the button, such as for someone who didn't expect the email. */
+  note: ReactNode;
   children: ReactNode;
 }): ReactElement {
   return (

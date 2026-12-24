@@ -2,7 +2,7 @@
 // the environment, as `bun run db:seed` provides them, and goes through the
 // app's own code wherever the app can already do the thing.
 import { randomUUID } from 'node:crypto';
-import { eq } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 import { database } from '../src/database/database.ts';
 import { users } from '../src/database/schema.ts';
 import { logOut, signUp } from '../src/server/accounts.ts';
@@ -55,6 +55,14 @@ function refuseUnlessLocal(): void {
 
 /** The ID of a confirmed User, who is signed up unless they already are. */
 async function confirmedUser({ name, email }: { name: string; email: string }): Promise<string> {
+  const [known] = await database
+    .select({ id: users.id })
+    .from(users)
+    .where(and(eq(users.email, email), eq(users.emailVerified, true)));
+  // Signing up again would email them that they have an account.
+  if (known !== undefined) {
+    return known.id;
+  }
   // An address of its own, so that seeding never uses up the developer's signups.
   const ownAddress = new Headers({ 'x-vercel-forwarded-for': randomUUID() });
   await signUp({ name, email, password: seedLogin.password }, ownAddress);
