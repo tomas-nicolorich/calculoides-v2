@@ -4,12 +4,12 @@ import { useHydrated } from '@tanstack/react-router';
 import { submitPasswordChange } from '../../server/profile.functions.ts';
 import { PasswordField } from '../auth/auth-card.tsx';
 import {
-  generalError,
   tooMany,
   typed,
+  unconfirmedSave,
   useClearPasswords,
   useRepeatedPassword,
-} from '../auth/submission.ts';
+} from '../submission.ts';
 import { Alert } from '../ui/alert.tsx';
 import { Button } from '../ui/button.tsx';
 import { FormError } from '../ui/form.tsx';
@@ -43,7 +43,7 @@ export function PasswordForm(): ReactElement {
     }
   }
 
-  let failure = change.isError ? generalError : null;
+  let failure = change.isError ? unconfirmedSave : null;
   if (change.data !== undefined && change.data !== 'changed') {
     failure = messages[change.data];
   }
@@ -91,7 +91,7 @@ export function PasswordForm(): ReactElement {
       <FormError message={mismatch} />
       <FormError message={failure} />
       <Button type="submit" className="w-full" disabled={!hydrated || change.isPending}>
-        {change.isPending ? 'Changing…' : 'Change Password'}
+        {change.isPending ? 'Saving…' : 'Change Password'}
       </Button>
     </form>
   );

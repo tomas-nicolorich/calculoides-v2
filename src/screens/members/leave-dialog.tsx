@@ -58,7 +58,7 @@ export function LeaveDialog({
         <DepartureBalances
           query={balances}
           before="You lose access at once. Your records stay under your name, and you still count"
-          label="Your balance in open months"
+          label="Your balance in Open Periods"
         />
         {isOwner && (
           <MemberField

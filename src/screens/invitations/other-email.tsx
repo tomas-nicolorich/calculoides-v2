@@ -4,12 +4,12 @@ import type { ReactElement } from 'react';
 import { useHydrated } from '@tanstack/react-router';
 import { submitLogout } from '../../server/accounts.functions.ts';
 import { AuthCard } from '../auth/auth-card.tsx';
-import { generalError } from '../auth/submission.ts';
+import { generalError } from '../submission.ts';
 import { announceSignOut } from '../shell/signed-out.ts';
 import { Button } from '../ui/button.tsx';
 import { FormError } from '../ui/form.tsx';
 
-/** Names both emails. This account can't answer, only log out and continue. */
+/** Names both emails. This User can't answer, only sign out and continue. */
 export function OtherEmail({
   groupName,
   email,
@@ -52,7 +52,7 @@ export function OtherEmail({
       </dl>
       <FormError message={failed ? generalError : null} className="mb-4" />
       <Button className="h-10 w-full" disabled={!hydrated || pending} onClick={() => void logOut()}>
-        Log out and continue
+        Sign Out and continue
       </Button>
     </AuthCard>
   );

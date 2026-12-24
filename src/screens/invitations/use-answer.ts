@@ -5,7 +5,7 @@ import { submitAcceptance, submitDecline } from '../../server/invitation-answers
 import { groupsKey } from '../groups/queries.ts';
 
 /** The Invitation behind a link, or one named on My Groups. */
-export type Chosen = { token: string } | { invitationId: string };
+export type Chosen = Parameters<typeof submitDecline>[0]['data'];
 
 type Result =
   | Awaited<ReturnType<typeof submitAcceptance>>
@@ -23,10 +23,12 @@ function send(chosen: Chosen, incomeCents: number | null): Promise<Result> {
  * again, which then says what is true now.
  */
 export function useAnswer(chosen: Chosen): {
-  answer: (incomeCents: number | null) => void;
+  join: (incomeCents: number) => void;
+  decline: () => void;
   /** Stays so after a success, until the next screen is there. */
   busy: boolean;
   joining: boolean;
+  declining: boolean;
   failed: boolean;
 } {
   const queryClient = useQueryClient();
@@ -47,9 +49,13 @@ export function useAnswer(chosen: Chosen): {
     },
   });
   return {
-    answer: mutation.mutate,
+    join: mutation.mutate,
+    decline: () => {
+      mutation.mutate(null);
+    },
     busy: mutation.isPending || mutation.isSuccess,
     joining: mutation.isPending && mutation.variables !== null,
+    declining: mutation.isPending && mutation.variables === null,
     failed: mutation.isError,
   };
 }

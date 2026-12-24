@@ -1,7 +1,12 @@
+// What the screens' forms share: reading what was typed, and what to say when
+// something didn't work.
 import { useState } from 'react';
 
 /** For a failure the screen has nothing more exact to say about. */
 export const generalError = 'Something went wrong. Please try again.';
+
+/** For a save whose answer never came. */
+export const unconfirmedSave = "We couldn't confirm that this was saved. Try again.";
 
 /** What to say when an attempt is above a limit, by how long the limit lasts. */
 export const tooMany = {

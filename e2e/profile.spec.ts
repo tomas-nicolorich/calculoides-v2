@@ -126,8 +126,9 @@ test('a new name shows everywhere the name appears', async ({ page, app }) => {
 
   await name.fill('  Grace ');
   await page.getByRole('button', { name: 'Update Profile' }).click();
-  await expect(page.getByRole('alert')).toHaveText('Profile updated successfully!');
+  // The field shows what was saved, so no message says it.
   await expect(name).toHaveValue('Grace');
+  await expect(page.getByRole('alert')).toHaveCount(0);
 
   await page.getByRole('link', { name: 'Groups', exact: true }).click();
   await expect(page.getByRole('main').getByTitle('Grace')).toHaveText('GR');
@@ -158,9 +159,9 @@ test('a save cannot be changed or sent again while it runs', async ({ page, app 
   await page.getByRole('button', { name: 'Change Email' }).click();
   await typePasswords(page, password, newPassword);
 
-  await expect(page.getByRole('button', { name: 'Saving…' })).toBeDisabled();
+  // The name and the password.
+  await expect(page.getByRole('button', { name: 'Saving…', disabled: true })).toHaveCount(2);
   await expect(page.getByRole('button', { name: 'Sending…' })).toBeDisabled();
-  await expect(page.getByRole('button', { name: 'Changing…' })).toBeDisabled();
   for (const label of ['Display Name', 'Email', 'Current Password', 'New Password']) {
     // oxlint-disable-next-line eslint/no-await-in-loop -- one field after another
     await expect(page.getByLabel(label, { exact: true })).not.toBeEditable();
@@ -169,6 +170,25 @@ test('a save cannot be changed or sent again while it runs', async ({ page, app 
   release.resolve();
   await expect(page.getByText('Password changed')).toBeVisible();
   await expect(page.getByLabel('Current Password', { exact: true })).toBeEditable();
+});
+
+test('each form says when the answer to its save was lost', async ({ page, app }) => {
+  await signUpAndConfirm(page, app.outbox, 'unanswered@example.com');
+  await openProfile(page);
+  await page.route('**/_serverFn/**', (route) =>
+    route.request().method() === 'POST' ? route.abort() : route.continue(),
+  );
+
+  await page.getByLabel('Display Name').fill('Grace');
+  await page.getByRole('button', { name: 'Update Profile' }).click();
+  await page.getByLabel('Email', { exact: true }).fill('answered@example.com');
+  await page.getByRole('button', { name: 'Change Email' }).click();
+  await typePasswords(page, password, newPassword);
+
+  await expect(page.getByRole('alert')).toHaveText(
+    Array.from({ length: 3 }, () => "We couldn't confirm that this was saved. Try again."),
+  );
+  await expect(page.getByLabel('Display Name')).toHaveValue('Grace');
 });
 
 test('changing the password logs out every other device and keeps this one', async ({

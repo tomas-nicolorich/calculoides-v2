@@ -7,7 +7,7 @@ import {
   submitDecline,
 } from '../../server/invitation-answers.functions.ts';
 import { groupsKey, myGroupsQuery, reloadGroups } from '../groups/queries.ts';
-import { unconfirmedSave } from '../members/use-group-save.ts';
+import { unconfirmedSave } from '../submission.ts';
 import { Alert } from '../ui/alert.tsx';
 import { Button } from '../ui/button.tsx';
 import { Card } from '../ui/card.tsx';
@@ -15,7 +15,11 @@ import { LoadError } from '../ui/load-error.tsx';
 
 type Received = Awaited<ReturnType<typeof fetchReceivedInvitations>>[number];
 
-/** The list, and what to say when it can't be loaded. */
+/**
+ * The list, and what to say when it can't be loaded. Nothing stands in for it
+ * while it loads: most Users have no Invitation, so a placeholder would only
+ * flicker above their Groups.
+ */
 function useReceivedInvitations(): { invitations: Received[]; loadError: ReactElement | null } {
   const groups = useQuery(myGroupsQuery);
   const { data, isError, refetch } = useQuery({
@@ -38,10 +42,12 @@ function useReceivedInvitations(): { invitations: Received[]; loadError: ReactEl
 function InvitationCard({
   invitation: { id, groupName, inviter },
   disabled,
+  declining,
   onDecline,
 }: {
   invitation: Received;
   disabled: boolean;
+  declining: boolean;
   onDecline: () => void;
 }): ReactElement {
   const navigate = useNavigate();
@@ -70,7 +76,7 @@ function InvitationCard({
             Accept
           </Button>
           <Button variant="outline" disabled={disabled} onClick={onDecline}>
-            Decline
+            {declining ? 'Saving…' : 'Decline'}
           </Button>
         </div>
       </Card>
@@ -106,6 +112,7 @@ export function ReceivedInvitations(): ReactElement | null {
           key={invitation.id}
           invitation={invitation}
           disabled={!hydrated || decline.isPending}
+          declining={decline.isPending && decline.variables === invitation.id}
           onDecline={() => {
             decline.mutate(invitation.id);
           }}

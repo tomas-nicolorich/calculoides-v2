@@ -1,13 +1,11 @@
 // The rule for saving something about a Group (see "Loading and saving" in the spec).
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { reloadGroups } from '../groups/queries.ts';
+import { unconfirmedSave } from '../submission.ts';
 
 type Outcome =
   | { outcome: 'done' | 'not-a-member' }
   | { outcome: 'refused'; role: 'owner' | 'member' | null };
-
-/** For a save whose answer never came. */
-export const unconfirmedSave = "We couldn't confirm that this was saved. Try again.";
 
 /** Why a save that only the Owner is offered was refused, by what the User still is. */
 export function refusedBecause(role: 'owner' | 'member' | null): string {
@@ -21,7 +19,7 @@ function failureOf(result: Outcome | undefined, lost: boolean): string | null {
     return unconfirmedSave;
   }
   if (result?.outcome === 'not-a-member') {
-    return 'That person is no longer a Member of this Group.';
+    return 'That Member is no longer in this Group.';
   }
   return result?.outcome === 'refused' ? refusedBecause(result.role) : null;
 }

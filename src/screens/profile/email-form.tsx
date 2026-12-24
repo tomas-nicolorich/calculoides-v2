@@ -4,7 +4,7 @@ import { useHydrated } from '@tanstack/react-router';
 import { Mail } from 'lucide-react';
 import { submitEmailChange } from '../../server/profile.functions.ts';
 import { FormField } from '../auth/auth-card.tsx';
-import { generalError, tooMany, typed } from '../auth/submission.ts';
+import { tooMany, typed, unconfirmedSave } from '../submission.ts';
 import { Alert } from '../ui/alert.tsx';
 import { Button } from '../ui/button.tsx';
 import { FormError } from '../ui/form.tsx';
@@ -27,7 +27,7 @@ export function EmailForm({ email }: { email: string }): ReactElement {
     change.mutate(typed(event, 'email'));
   }
 
-  let failure = change.isError ? generalError : null;
+  let failure = change.isError ? unconfirmedSave : null;
   if (outcome !== undefined && outcome !== 'check-email' && outcome !== 'email-not-sent') {
     failure = messages[outcome];
   }

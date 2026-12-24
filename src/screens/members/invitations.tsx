@@ -57,7 +57,7 @@ function Invitations({
             leadingIcon={<Send size={16} />}
             disabled={saves.running !== null || saves.refused}
           >
-            {inviting ? 'Saving…' : 'Send invitation'}
+            {inviting ? 'Saving…' : 'Send Invitation'}
           </Button>
         </form>
         {saves.notice !== null && (

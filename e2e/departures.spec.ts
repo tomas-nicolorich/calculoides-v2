@@ -99,7 +99,7 @@ test('a Member leaves after seeing their balance, and loses the Group', async ({
   const dialog = await openLeave(member);
 
   await expect(dialog).toContainText(`you still count until the end of ${monthName(month)}.`);
-  const balances = dialog.getByRole('list', { name: 'Your balance in open months' });
+  const balances = dialog.getByRole('list', { name: 'Your balance in Open Periods' });
   // Two Members earn €1,000 and two nothing, so this one's half of Rent is €150.
   await expect(balances.getByRole('listitem')).toHaveText(
     `${monthName(month)} ${yearOf(month)}€150.00under quota`,
@@ -122,7 +122,7 @@ test('the Owner removes a Member after seeing their balance', async ({ page, bro
 
   await row(page, 'removed@example.com').getByRole('button', { name: 'Remove' }).click();
   const dialog = page.getByRole('dialog', { name: 'Remove Ada?' });
-  await expect(dialog.getByRole('list', { name: 'Their balance in open months' })).toContainText(
+  await expect(dialog.getByRole('list', { name: 'Their balance in Open Periods' })).toContainText(
     '€150.00under quota',
   );
   await dialog.getByRole('button', { name: 'Remove' }).click();
@@ -183,7 +183,7 @@ test('the next Owner leaving first is said, and so is being the last', async ({ 
   await leave.click();
 
   await expect(dialog.getByRole('alert')).toHaveText(
-    'That person is no longer a Member of this Group. Choose someone else.',
+    'That Member is no longer in this Group. Choose someone else.',
   );
   await expect(nextOwner(dialog)).toContainText('Sam Saver');
   await takeOut(app.databaseUrl, sam);
@@ -254,7 +254,7 @@ test.describe('on a phone', () => {
 
     const dialog = await openLeave(page);
 
-    await expect(dialog.getByRole('list', { name: 'Your balance in open months' })).toContainText(
+    await expect(dialog.getByRole('list', { name: 'Your balance in Open Periods' })).toContainText(
       'even',
     );
     await expect(nextOwner(dialog)).toBeInViewport();

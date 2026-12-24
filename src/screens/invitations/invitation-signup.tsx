@@ -11,7 +11,7 @@ import {
   typed,
   useClearPasswords,
   useRepeatedPassword,
-} from '../auth/submission.ts';
+} from '../submission.ts';
 
 type Outcome = Awaited<ReturnType<typeof submitInvitationSignup>>;
 
@@ -71,7 +71,7 @@ function CheckYourEmail({ token, email }: { token: string; email: string }): Rea
         search={{ form: 'login' }}
         className="block w-full text-center rounded-md h-10 leading-10 border border-slate-200 dark:border-slate-800 font-medium"
       >
-        Back to Login
+        Back to Sign In
       </Link>
     </AuthCard>
   );

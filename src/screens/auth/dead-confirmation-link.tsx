@@ -15,7 +15,7 @@ export function DeadConfirmationLink(): ReactElement {
         title="Check your email"
         subtitle={`If ${sentTo} is waiting to be confirmed, a new link is on its way.`}
       >
-        <CardLink to="/login">Back to Login</CardLink>
+        <CardLink to="/login">Back to Sign In</CardLink>
       </AuthCard>
     );
   }

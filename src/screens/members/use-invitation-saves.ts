@@ -6,10 +6,9 @@ import {
   submitInvitationRemoval,
   submitInvitationResend,
 } from '../../server/invitations.functions.ts';
-// Ticket 68 gave this message to the login screens.
-import { tooMany } from '../auth/submission.ts';
 import { reloadGroups } from '../groups/queries.ts';
-import { refusedBecause, unconfirmedSave } from './use-group-save.ts';
+import { tooMany, unconfirmedSave } from '../submission.ts';
+import { refusedBecause } from './use-group-save.ts';
 
 export type InvitationSave =
   | { kind: 'invite'; email: string }
@@ -45,12 +44,15 @@ function failure(text: string): Notice {
   return { tone: 'error', text };
 }
 
-/** What to say about a save that the server answered. */
+/**
+ * What to say about a save that the server answered. Nothing after one whose
+ * result the list shows.
+ */
 function noticeOf(
   save: InvitationSave,
   result: Result,
   { groupName, run }: { groupName: string; run: (next: InvitationSave) => void },
-): Notice {
+): Notice | null {
   const email = save.email.trim().toLowerCase();
   switch (result.outcome) {
     case 'sent': {
@@ -66,11 +68,8 @@ function noticeOf(
       );
     }
     case 'done': {
-      return success(
-        save.kind === 'cancel'
-          ? `Invitation to ${email} cancelled. Its link no longer works.`
-          : `${email} removed from the list.`,
-      );
+      // Cancelled or removed: the row is gone.
+      return null;
     }
     case 'already-member': {
       return failure(`${result.name} is already a Member of ${groupName}.`);
@@ -103,7 +102,7 @@ function noticeOf(
 }
 
 /** The outcomes after which the typed email has been dealt with. */
-const taken = new Set<Result['outcome']>(['sent', 'email-not-sent', 'already-invited']);
+const dealtWith = new Set<Result['outcome']>(['sent', 'email-not-sent', 'already-invited']);
 
 export function useInvitationSaves({
   groupId,
@@ -131,7 +130,7 @@ export function useInvitationSaves({
       if (result.outcome !== 'refused' || result.role !== null) {
         await reloadGroups(queryClient);
       }
-      if (save.kind === 'invite' && taken.has(result.outcome)) {
+      if (save.kind === 'invite' && dealtWith.has(result.outcome)) {
         onInvited();
       }
     },

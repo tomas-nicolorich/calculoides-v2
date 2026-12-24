@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { ReactElement, SubmitEvent } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { submitNewGroup } from '../../server/groups.functions.ts';
+import { unconfirmedSave } from '../submission.ts';
 import { Button } from '../ui/button.tsx';
 import { Field, FormError } from '../ui/form.tsx';
 import { Input } from '../ui/input.tsx';
@@ -39,7 +40,7 @@ export function CreateGroupDialog({
 
   let failure: string | null = null;
   if (save.isError) {
-    failure = "We couldn't confirm that this was saved. Try again.";
+    failure = unconfirmedSave;
   } else if (save.data === 'refused') {
     failure = "This Group couldn't be created. Close this window and try again.";
   }

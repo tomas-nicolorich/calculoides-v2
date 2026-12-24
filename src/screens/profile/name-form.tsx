@@ -5,8 +5,8 @@ import { useHydrated, useRouter } from '@tanstack/react-router';
 import { Save, User } from 'lucide-react';
 import { submitName } from '../../server/profile.functions.ts';
 import { FormField } from '../auth/auth-card.tsx';
-import { generalError, typed } from '../auth/submission.ts';
 import { reloadGroups } from '../groups/queries.ts';
+import { typed, unconfirmedSave } from '../submission.ts';
 import { Alert } from '../ui/alert.tsx';
 import { Button } from '../ui/button.tsx';
 
@@ -32,7 +32,7 @@ export function NameForm({ name }: { name: string }): ReactElement {
     }
   }
 
-  let failure = save.isError ? generalError : null;
+  let failure = save.isError ? unconfirmedSave : null;
   if (empty) {
     failure = "Display name can't be empty.";
   }
@@ -60,7 +60,6 @@ export function NameForm({ name }: { name: string }): ReactElement {
         readOnly={save.isPending}
         leadingIcon={<User size={18} aria-hidden="true" />}
       />
-      {save.isSuccess && <Alert tone="success">Profile updated successfully!</Alert>}
       {failure !== null && <Alert>{failure}</Alert>}
       <Button
         type="submit"

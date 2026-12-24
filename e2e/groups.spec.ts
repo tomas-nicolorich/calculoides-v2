@@ -40,7 +40,7 @@ function menu(page: Page, name: 'Primary' | 'Tabs'): Locator {
 async function inviteAndJoin(page: Page, guest: Page, outbox: string, email: string) {
   await menu(page, 'Primary').filter({ hasText: 'Members' }).click();
   await page.getByRole('textbox', { name: 'Email address' }).fill(email);
-  await page.getByRole('button', { name: 'Send invitation' }).click();
+  await page.getByRole('button', { name: 'Send Invitation' }).click();
   await expect(page.getByRole('alert')).toHaveText(`Invitation sent to ${email}.`);
 
   await guest.goto(await invitationLinkSentTo(outbox, email));

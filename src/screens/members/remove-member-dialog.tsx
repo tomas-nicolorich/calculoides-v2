@@ -49,7 +49,7 @@ export function RemoveMemberDialog({
         <DepartureBalances
           query={balances}
           before="They lose access at once. Their records stay, and they still count"
-          label="Their balance in open months"
+          label="Their balance in Open Periods"
         />
 
         <FormError message={failure} className="text-left" />
