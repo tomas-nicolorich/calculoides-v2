@@ -20,10 +20,10 @@ export function textField(input: unknown, name: string): string {
 }
 
 /** A password, as typed: spaces count. Better Auth checks how long a new one is. */
-export function passwordField(input: unknown): string {
-  const value = textOf(input, 'password');
+export function passwordField(input: unknown, name = 'password'): string {
+  const value = textOf(input, name);
   if (value === '') {
-    throw missing('password');
+    throw missing(name);
   }
   return value;
 }

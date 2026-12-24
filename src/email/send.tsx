@@ -6,14 +6,16 @@ import { render } from 'react-email';
 import { Resend } from 'resend';
 import { readSettings } from '../settings/settings.ts';
 import ConfirmEmail from './templates/confirm-email.tsx';
+import ConfirmNewEmail from './templates/confirm-new-email.tsx';
+import EmailChanged from './templates/email-changed.tsx';
 
 const from = 'Calculoides <no-reply@calculoides.com>';
 
 interface Email {
   to: string;
   subject: string;
-  /** The link the email exists for, printed in the terminal locally. */
-  link: string;
+  /** The link the email exists for, if it has one, printed in the terminal locally. */
+  link?: string;
   content: ReactElement;
 }
 
@@ -35,9 +37,8 @@ async function saveToOutbox(outbox: string, email: Email, html: string): Promise
   const recipient = email.to.replaceAll(/[^a-z0-9@._+-]/giu, '_');
   const file = resolve(outbox, `${recipient}-${randomUUID()}.html`);
   await writeFile(file, html);
-  process.stdout.write(
-    `\nEmail to ${email.to}: ${email.subject}\n  Link: ${email.link}\n  Saved: ${file}\n\n`,
-  );
+  const link = email.link === undefined ? '' : `  Link: ${email.link}\n`;
+  process.stdout.write(`\nEmail to ${email.to}: ${email.subject}\n${link}  Saved: ${file}\n\n`);
 }
 
 /** An email that did not leave. The reason is in the log. */
@@ -62,4 +63,20 @@ async function send(email: Email): Promise<void> {
 
 export function sendConfirmationEmail({ to, link }: { to: string; link: string }): Promise<void> {
   return send({ to, link, subject: 'Confirm your email', content: <ConfirmEmail link={link} /> });
+}
+
+export function sendNewEmailLink({ to, link }: { to: string; link: string }): Promise<void> {
+  const content = <ConfirmNewEmail link={link} />;
+  return send({ to, link, subject: 'Confirm your new email', content });
+}
+
+export function sendEmailChangedNotice({
+  to,
+  newEmail,
+}: {
+  to: string;
+  newEmail: string;
+}): Promise<void> {
+  const content = <EmailChanged newEmail={newEmail} />;
+  return send({ to, subject: 'Your email was changed', content });
 }

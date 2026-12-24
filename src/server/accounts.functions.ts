@@ -1,5 +1,5 @@
 import { createServerFn, createServerOnlyFn } from '@tanstack/react-start';
-import { getRequestHeaders } from '@tanstack/react-start/server';
+import { getRequestHeaders, setResponseHeader } from '@tanstack/react-start/server';
 import { currentUser, logIn, logOut, resendConfirmation, signUp } from './accounts.ts';
 import { handleAuthRequest } from './auth.ts';
 import { passwordField, textField } from './input.ts';
@@ -25,9 +25,11 @@ export const requestConfirmation = createServerFn({ method: 'POST' })
   .validator((input: { email: string }) => ({ email: textField(input, 'email') }))
   .handler(({ data }) => resendConfirmation(data.email));
 
-export const submitLogout = createServerFn({ method: 'POST' }).handler(() =>
-  logOut(getRequestHeaders()),
-);
+export const submitLogout = createServerFn({ method: 'POST' }).handler(async () => {
+  await logOut(getRequestHeaders());
+  // The browser drops what it kept of the app's pages and answers.
+  setResponseHeader('Clear-Site-Data', '"cache"');
+});
 
 export const fetchCurrentUser = createServerFn({ method: 'GET' }).handler(() =>
   currentUser(getRequestHeaders()),

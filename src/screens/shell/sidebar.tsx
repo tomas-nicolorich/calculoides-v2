@@ -2,7 +2,7 @@ import type { ReactElement, ReactNode } from 'react';
 import { Tooltip } from '@base-ui/react/tooltip';
 import { Link } from '@tanstack/react-router';
 import type { LinkComponentProps } from '@tanstack/react-router';
-import { LayoutDashboard, LogOut, PanelLeftClose, PanelLeftOpen, Users } from 'lucide-react';
+import { LayoutDashboard, LogOut, PanelLeftClose, PanelLeftOpen, User, Users } from 'lucide-react';
 import { ThemeToggle } from '../theme/theme-toggle.tsx';
 import { Logo } from '../ui/logo.tsx';
 import { GroupSwitcher } from './group-switcher.tsx';
@@ -93,6 +93,12 @@ export function Sidebar(): ReactElement {
           label="Groups"
           icon={<Users size={20} aria-hidden="true" />}
           activeClass="bg-brand-category/10 text-violet-600 dark:text-violet-400"
+        />
+        <NavRow
+          link={{ to: '/profile' }}
+          label="Profile"
+          icon={<User size={20} aria-hidden="true" />}
+          activeClass="bg-brand-balance/10 text-blue-700 dark:text-blue-400"
         />
       </nav>
 

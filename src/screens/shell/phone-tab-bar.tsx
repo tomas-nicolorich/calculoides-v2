@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { ReactElement } from 'react';
-import { Link } from '@tanstack/react-router';
-import { Ellipsis, LayoutDashboard, LogOut, Users } from 'lucide-react';
+import { Link, useMatchRoute } from '@tanstack/react-router';
+import { Ellipsis, LayoutDashboard, LogOut, User, Users } from 'lucide-react';
 import { ThemeToggle } from '../theme/theme-toggle.tsx';
 import { ResponsiveDialog } from '../ui/responsive-dialog.tsx';
 import type { ShownUser } from './logged-in-user.ts';
@@ -41,6 +41,10 @@ function MoreSheet({
       <p className="px-3 py-2 text-xs text-slate-500 dark:text-slate-400 [overflow-wrap:anywhere]">
         {user.name} · {user.email}
       </p>
+      <Link to="/profile" className={sheetRow} onClick={onClose}>
+        <User size={20} aria-hidden="true" />
+        Profile
+      </Link>
       <ThemeToggle className="px-3 py-3" />
       <button type="button" className={sheetRow} disabled={disabled} onClick={signOut}>
         <LogOut size={20} aria-hidden="true" />
@@ -55,6 +59,8 @@ function MoreSheet({
 export function PhoneTabBar({ user }: { user: ShownUser }): ReactElement {
   const groupId = useCurrentGroupId();
   const [open, setOpen] = useState(false);
+  // Profile is reached through More, so More is the tab that stands for it.
+  const onProfile = useMatchRoute()({ to: '/profile' }) !== false;
 
   return (
     <>
@@ -87,7 +93,8 @@ export function PhoneTabBar({ user }: { user: ShownUser }): ReactElement {
         <button
           type="button"
           aria-haspopup="dialog"
-          className={`${tabClass} ${inactiveTab.className}`}
+          aria-current={onProfile ? 'page' : undefined}
+          className={`${tabClass} ${(onProfile ? activeTab : inactiveTab).className}`}
           onClick={() => {
             setOpen(true);
           }}

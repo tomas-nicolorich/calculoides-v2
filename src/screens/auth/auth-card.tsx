@@ -3,6 +3,7 @@ import { useState } from 'react';
 import type { ComponentProps, ReactElement, ReactNode } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
 import { Card } from '../ui/card.tsx';
+import { cn } from '../ui/cn.ts';
 import { Field } from '../ui/form.tsx';
 import { IconButton } from '../ui/icon-button.tsx';
 import { Input } from '../ui/input.tsx';
@@ -30,6 +31,8 @@ export function AuthCard({
 interface FieldProps extends ComponentProps<'input'> {
   id: string;
   label: string;
+  /** An icon drawn inside the start of the field. */
+  leadingIcon?: ReactNode;
   /** A control drawn inside the end of the field. */
   endAdornment?: ReactNode;
 }
@@ -38,16 +41,30 @@ interface FieldProps extends ComponentProps<'input'> {
  * A required field. Forms read it by its `id`, so it keeps what was typed even
  * before the page is interactive.
  */
-export function FormField({ id, label, endAdornment, ...props }: FieldProps): ReactElement {
-  const padding = endAdornment === undefined ? '' : ' pr-10';
+export function FormField({
+  id,
+  label,
+  leadingIcon,
+  endAdornment,
+  ...props
+}: FieldProps): ReactElement {
+  const padding = cn(leadingIcon !== undefined && 'pl-10', endAdornment !== undefined && 'pr-10');
   return (
     <Field id={id} label={label}>
       <div className="relative">
+        {leadingIcon !== undefined && (
+          <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">
+            {leadingIcon}
+          </span>
+        )}
         <Input
           id={id}
           name={id}
           required
-          className={`bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100 placeholder-slate-400 focus-visible:ring-brand-balance${padding}`}
+          className={cn(
+            'bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100 placeholder-slate-400 focus-visible:ring-brand-balance',
+            padding,
+          )}
           {...props}
         />
         {endAdornment}
