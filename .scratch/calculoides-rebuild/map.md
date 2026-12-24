@@ -17,7 +17,7 @@ One spec for the whole Calculoides rebuild, including moving the users and data 
 - **Users:** one real Group plus a Demo Group, 9 Users in total, so planned downtime is fine.
 - **Features:** the seven items in the brief, plus everything usable today, plus printing the Monthly Plan and Monthly Report, which Tomas added in [Archive, undo and history rules](issues/10-archive-rules.md), plus a dashboard section for [Who pays whom](issues/23-who-pays-whom.md). Report any feature that would be dropped before dropping it.
 - **Design:** keep the current look and layout. Design only the screens that don't exist today.
-- **Research** stays on local `research/<name>` branches, until the repo is published. Publish them with it, because tickets link to them.
+- **Research** is in [`docs/research/`](../../docs/research/), and tickets link to it.
 
 ## Decisions so far
 

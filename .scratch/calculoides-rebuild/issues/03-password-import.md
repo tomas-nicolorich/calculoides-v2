@@ -12,7 +12,7 @@ Cover how to read the bcrypt hashes out of Supabase, how Better Auth verifies th
 
 ## Answer
 
-Users can keep their UUIDs and current passwords. Full findings and the 10-item rehearsal list: `git show research/password-import:docs/research/password-import.md`.
+Users can keep their UUIDs and current passwords. [Full findings and the 10-item rehearsal list](../../../docs/research/password-import.md).
 
 1. Read `auth.users` over SQL, because the Auth API never returns hashes. Join `calculoides.users` for the name.
 2. Insert with Drizzle: keep the UUID as `user.id`, lowercase the email, and set `emailVerified` from `email_confirmed_at`. Add one `account` row per user with `providerId: 'credential'`, `accountId` set to the user id, and the hash unchanged in `password`.

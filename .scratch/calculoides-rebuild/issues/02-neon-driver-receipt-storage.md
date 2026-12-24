@@ -14,7 +14,7 @@ Three facts that later decisions wait on:
 
 ## Answer
 
-Full findings: `git show research/neon-driver-receipt-storage:docs/research/neon-driver-receipt-storage.md`.
+[Full findings](../../../docs/research/neon-driver-receipt-storage.md).
 
 1. **Backups:** Neon Free restores to any point in the last 6 hours (up to 1 GB of history) and keeps one manual snapshot, with no schedule. That is not enough alone. A free extra is a daily `pg_dump` from Tomas's machine with a systemd timer, using the direct connection string. **Tomas decided against it on 2026-12-22: no backups beyond Neon's own for now.**
 2. **Driver:** `drizzle-orm/node-postgres` with one shared `pg` `Pool`, Vercel's `attachDatabasePool`, the pooled connection string and Fluid compute on. `neon-http` has no interactive transactions.

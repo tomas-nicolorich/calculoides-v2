@@ -12,7 +12,7 @@ Read the current screens, the server code and the deleted `frontend/` screens in
 
 ## Answer
 
-Full inventory by screen, with audit items and spec mismatches: `git show research/feature-inventory:docs/research/feature-inventory.md`. It comes from reading the code; nobody ran the app.
+[Full inventory by screen](../../../docs/research/feature-inventory.md), with audit items and spec mismatches. It comes from reading the code; nobody ran the app.
 
 **Would be dropped** if the rebuild took only the brief's seven items plus today's features. [Lost features to bring back](19-lost-features.md) decides each one:
 
