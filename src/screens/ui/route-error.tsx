@@ -7,7 +7,7 @@ export function RouteError(): ReactElement {
   const router = useRouter();
   const hydrated = useHydrated();
   return (
-    <div className="min-h-screen flex items-center justify-center p-4">
+    <div className="min-h-dvh flex items-center justify-center p-4">
       <div className="w-full max-w-md">
         <Alert
           // Runs the checks and loaders again.

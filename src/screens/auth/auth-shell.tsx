@@ -5,7 +5,7 @@ import { Logo } from '../ui/logo.tsx';
 /** The page around an auth card: the brand, and the theme toggle in the corner. */
 export function AuthShell({ children }: { children: ReactNode }): ReactElement {
   return (
-    <div className="relative min-h-screen flex flex-col items-center justify-center gap-8 bg-slate-50 dark:bg-slate-950 px-4">
+    <div className="relative min-h-dvh flex flex-col items-center justify-center gap-8 bg-slate-50 dark:bg-slate-950 px-4">
       <div className="absolute top-4 right-4">
         <ThemeIconToggle />
       </div>
