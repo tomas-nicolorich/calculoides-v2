@@ -20,7 +20,7 @@ function outboxFolder(): string {
   return email.outbox;
 }
 
-const outbox = outboxFolder();
+export const outbox = outboxFolder();
 
 let addresses = 0;
 
@@ -71,7 +71,10 @@ export async function invited(email = newAddress()) {
   return { ...group, email, invitationId: only?.id ?? '' };
 }
 
-/** Answers the Invitations to an email. Nothing in the app can yet: ticket 43 builds it. */
+/**
+ * Answers the Invitations to an email without its User, for tests of what the
+ * Owner sees. `server/invitation-answers.ts` is what answers in the app.
+ */
 export async function answered(email: string, status: 'accepted' | 'declined'): Promise<void> {
   await database.update(invitations).set({ status }).where(eq(invitations.email, email));
 }

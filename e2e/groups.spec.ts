@@ -1,8 +1,9 @@
 import { randomUUID } from 'node:crypto';
 import { expect } from '@playwright/test';
 import type { APIRequestContext, Locator, Page, Request } from '@playwright/test';
+import { emailsTo, invitationLinkSentTo } from '../test/outbox.ts';
 import { test } from './app.ts';
-import { heading, signUpAndConfirm } from './journey.ts';
+import { anotherDevice, heading, password, signUpAndConfirm } from './journey.ts';
 
 const serverFunctions = '**/_serverFn/**';
 const noAccess = "This Group doesn't exist or you no longer have access";
@@ -35,7 +36,41 @@ function menu(page: Page, name: 'Primary' | 'Tabs'): Locator {
   return name === 'Primary' ? items.getByRole('link') : items.locator('a, button');
 }
 
-test('journey 1: sign up, confirm the email and create a Group', async ({ page, app }) => {
+/** The Owner of the open Group invites `email`, and `guest` joins through the link. */
+async function inviteAndJoin(page: Page, guest: Page, outbox: string, email: string) {
+  await menu(page, 'Primary').filter({ hasText: 'Members' }).click();
+  await page.getByRole('textbox', { name: 'Email address' }).fill(email);
+  await page.getByRole('button', { name: 'Send invitation' }).click();
+  await expect(page.getByRole('alert')).toHaveText(`Invitation sent to ${email}.`);
+
+  await guest.goto(await invitationLinkSentTo(outbox, email));
+  await expect(heading(guest, 'Join Flat 4B')).toBeVisible();
+  await expect(guest.getByText(`Ada invited ${email}`)).toBeVisible();
+  await guest.getByRole('link', { name: 'Create account' }).click();
+  await expect(guest.getByLabel('Email')).toHaveValue(email);
+  await guest.getByLabel('Name').fill('Grace');
+  await guest.getByLabel('Password', { exact: true }).fill(password);
+  await guest.getByLabel('Confirm Password', { exact: true }).fill(password);
+  await guest.getByRole('button', { name: 'Sign Up' }).click();
+
+  // Logged in without another email, and back at the Invitation.
+  const income = guest.getByLabel('Your monthly income');
+  await expect(income).toBeVisible();
+  await expect(emailsTo(outbox, email)).resolves.toHaveLength(1);
+  await guest.getByRole('button', { name: 'Join Flat 4B' }).click();
+  // An empty income is not 0.
+  await expect(income).toBeVisible();
+  await income.fill('2500.50');
+  await guest.getByRole('button', { name: 'Join Flat 4B' }).click();
+  await expect(guest).toHaveURL(/\/dashboard\/[0-9a-f-]{36}$/u);
+  await expect(heading(guest, 'Flat 4B')).toBeVisible();
+}
+
+test('journey 1: sign up, create a Group, invite someone and have them join', async ({
+  page,
+  browser,
+  app,
+}) => {
   await signUpAndConfirm(page, app.outbox, 'journey@example.com');
   await expect(page.getByText('You are not part of any groups yet.')).toBeVisible();
   await expect(menu(page, 'Primary')).toHaveText(['Groups', 'Profile']);
@@ -68,6 +103,15 @@ test('journey 1: sign up, confirm the email and create a Group', async ({ page, 
   await menu(page, 'Primary').filter({ hasText: 'Groups' }).click();
   await expect(page).toHaveURL('/groups');
   await expect(page.getByRole('button', { name: 'Switch group' })).toHaveText('Select a group');
+
+  await openGroup(page, 'Flat 4B');
+  const guest = await anotherDevice(browser, app.url);
+  await inviteAndJoin(page, guest, app.outbox, 'journey-guest@example.com');
+
+  await page.goto('/groups');
+  await expect(card(page, 'Flat 4B')).toContainText('2 members');
+  await expect(card(page, 'Flat 4B')).toContainText('€2,500.50');
+  await guest.context().close();
 });
 
 test('trying again after a lost answer creates the Group once', async ({ page, app }) => {

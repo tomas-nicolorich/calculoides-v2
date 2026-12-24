@@ -7,9 +7,12 @@ export function isUuid(value: string): boolean {
   return uuid.test(value);
 }
 
+function valueOf(input: unknown, name: string): unknown {
+  return typeof input === 'object' && input !== null ? Reflect.get(input, name) : undefined;
+}
+
 function textOf(input: unknown, name: string): string {
-  const value: unknown =
-    typeof input === 'object' && input !== null ? Reflect.get(input, name) : undefined;
+  const value = valueOf(input, name);
   return typeof value === 'string' ? value : '';
 }
 
@@ -21,6 +24,15 @@ function missing(name: string): Error {
 export function textField(input: unknown, name: string): string {
   const value = textOf(input, name);
   if (value.trim() === '') {
+    throw missing(name);
+  }
+  return value;
+}
+
+/** A number. Whoever takes it checks which numbers it can be. */
+export function numberField(input: unknown, name: string): number {
+  const value = valueOf(input, name);
+  if (typeof value !== 'number') {
     throw missing(name);
   }
   return value;
