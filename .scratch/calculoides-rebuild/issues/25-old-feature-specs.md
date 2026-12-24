@@ -12,7 +12,7 @@ Compare each file with the answers on [the map](../map.md) and list, per file, w
 
 ## Answer
 
-Of the 71 requirements, 38 stay, 21 change and 12 drop. The verdict on each one, with its reason, is in `git show research/old-feature-specs:docs/research/old-feature-specs.md`. It comes from reading the specs, tickets and code; nobody ran the app. No spec covers Expenses, the Transfers list, the login and signup forms, Members, Invitations or Archives, so the final spec takes those from the tickets and the [Feature inventory](04-feature-inventory.md).
+Of the 71 requirements, 38 stay, 21 change and 12 drop. The verdict on each one, with its reason, is in [the full report](../../../docs/research/old-feature-specs.md). It comes from reading the specs, tickets and code; nobody ran the app. No spec covers Expenses, the Transfers list, the login and signup forms, Members, Invitations or Archives, so the final spec takes those from the tickets and the [Feature inventory](04-feature-inventory.md).
 
 **Gaps that Tomas settled on 2026-12-23**
 

@@ -498,5 +498,5 @@ The six journeys:
   - The module table is new. The tickets settle only that calculations stay pure, that screens never import database code, and that one file each reads today's date and rounds money.
 - **What only Tomas can do:** create the final Neon and Vercel projects, the Resend key and the vault entries (step 1), publish the repo (step 1), run each deploy, review the restricted categories (step 7), and run the switch.
 - **Old app:** it lives at `/home/tomas/Work/calculoides`, stays live until the switch and must not be changed. Its behaviour on `develop`, not the deployed version, is the reference for "as today".
-- **Research** is on local `research/<name>` branches. Publish them with the repo, because the tickets refer to them.
+- **Research** is in [`docs/research/`](../../docs/research/), and the tickets link to it.
 - **Next:** split this spec into build tickets, step by step.
