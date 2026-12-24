@@ -220,10 +220,14 @@ test('a User with an account logs in from the link and joins', async ({ page, br
 
 test('someone logged in with another email can only log out and continue', async ({
   page,
+  context,
   app,
 }) => {
   await ownersPage(page, app.outbox, 'host-other@example.com');
   const link = await invitationFor(page, app.outbox, 'guest-other@example.com');
+  const otherTab = await context.newPage();
+  await otherTab.goto('/groups');
+  await expect(heading(otherTab, 'My Groups')).toBeVisible();
 
   // The Owner opens it, logged in with their own email.
   await page.goto(link);
@@ -236,6 +240,8 @@ test('someone logged in with another email can only log out and continue', async
 
   await expect(page.getByRole('link', { name: 'Create account' })).toBeVisible();
   await expect(page).toHaveURL(link);
+  // As after any sign-out, another tab doesn't go on showing the User's screens.
+  await expect(otherTab).toHaveURL('/login');
 });
 
 test('a User answers from the card on My Groups', async ({ page, browser, app }) => {
@@ -284,6 +290,21 @@ test('declining on the joining card, and a card whose Invitation was cancelled',
   await guest.getByRole('button', { name: 'Join Flat' }).click();
 
   await expect(heading(guest, deadLink)).toBeVisible();
+  await guest.context().close();
+});
+
+test('signing out in another tab takes the joining card away', async ({ page, browser, app }) => {
+  await ownersPage(page, app.outbox, 'host-tabs@example.com');
+  const guest = await anotherDevice(browser, app.url);
+  await signUpAndConfirm(guest, app.outbox, 'guest-tabs@example.com');
+  await guest.goto(await invitationFor(page, app.outbox, 'guest-tabs@example.com'));
+  await expect(heading(guest, 'Join Flat')).toBeVisible();
+
+  const otherTab = await guest.context().newPage();
+  await otherTab.goto('/groups');
+  await otherTab.getByRole('button', { name: 'Sign Out' }).click();
+
+  await expect(guest).toHaveURL('/login');
   await guest.context().close();
 });
 

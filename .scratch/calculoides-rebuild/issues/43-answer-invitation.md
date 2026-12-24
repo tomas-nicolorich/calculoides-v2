@@ -62,7 +62,8 @@ Not tried on Vercel: signing up through a link logs in from the same request. Ch
 - `centsOf` in `src/money/money.ts` turns a typed amount into cents (47).
 - `MyGroups` shows its `children` above the Groups; `routes/_app/groups.tsx` puts the Invitations there.
 - `SignupEnd` in `screens/auth/auth-card.tsx` ends both signup forms.
-- "Log out and continue" (`screens/invitations/other-email.tsx`) logs out and loads the page again.
+- "Log out and continue" (`screens/invitations/other-email.tsx`) logs out, tells the other tabs and loads the page again.
+- A screen outside `_app` that shows a User's data has to call `useLeaveAfterSignOut` itself, as the joining card does. The "another email" screen doesn't: its own log-out would send it to `/login`.
 
 **Tests**
 

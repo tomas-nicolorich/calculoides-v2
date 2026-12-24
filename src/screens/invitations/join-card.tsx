@@ -5,6 +5,7 @@ import { useHydrated } from '@tanstack/react-router';
 import { centsOf, largestAmount } from '../../money/money.ts';
 import { AuthCard } from '../auth/auth-card.tsx';
 import { unconfirmedSave } from '../members/use-group-save.ts';
+import { useLeaveAfterSignOut } from '../shell/signed-out.ts';
 import { Button } from '../ui/button.tsx';
 import { Field, FormError } from '../ui/form.tsx';
 import { Input } from '../ui/input.tsx';
@@ -25,6 +26,8 @@ export function JoinCard({
   const [income, setIncome] = useState('');
   const [invalid, setInvalid] = useState(false);
   const { answer, busy, joining, failed } = useAnswer(chosen);
+  // Outside the app's frame, so the card sees to this itself.
+  useLeaveAfterSignOut();
 
   function submit(event: SubmitEvent<HTMLFormElement>): void {
     event.preventDefault();
