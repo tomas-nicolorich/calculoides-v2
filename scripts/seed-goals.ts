@@ -5,7 +5,8 @@ import { monthAfter } from '../src/calendar/months.ts';
 import { currentMonth } from '../src/calendar/today.ts';
 import { database } from '../src/database/database.ts';
 import * as schema from '../src/database/schema.ts';
-import { createGoal, listGoals } from '../src/server/savings.ts';
+import { membersPage } from '../src/server/members.ts';
+import { createGoal, listGoals, saveContributions } from '../src/server/savings.ts';
 
 const goals = {
   vacation: {
@@ -37,20 +38,19 @@ const goals = {
 /** What Ada saves toward the sofa instead of her part by Income Split. */
 const customisedCents = 2000;
 
-/** No screen can customise a Contribution yet, so this writes Ada's. */
-async function customiseSofa(groupId: string): Promise<void> {
-  const [ada] = await database
-    .select({ id: schema.members.id })
-    .from(schema.members)
-    .innerJoin(schema.users, eq(schema.users.id, schema.members.userId))
-    .where(and(eq(schema.members.groupId, groupId), eq(schema.users.email, 'ada@example.com')));
-  if (ada === undefined) {
-    throw new Error('Ada is not in the Group.');
+/** `headers` are the Owner's, and so what is customised is their own Contribution. */
+async function customiseSofa(headers: Headers, groupId: string): Promise<void> {
+  const page = await membersPage(headers, groupId);
+  const memberId = page?.members.find((member) => member.isSelf)?.id;
+  if (memberId === undefined) {
+    throw new Error('The Owner is not in the Group.');
   }
-  const row = { groupId, goalId: goals.sofa.goalId, memberId: ada.id };
-  await database
-    .insert(schema.customContributions)
-    .values({ ...row, amountCents: customisedCents });
+  const contributions = [{ memberId, amountCents: customisedCents }];
+  const sent = { groupId, goalId: goals.sofa.goalId, contributions };
+  const { outcome } = await saveContributions(headers, sent);
+  if (outcome !== 'done') {
+    throw new Error(`The sofa's Contribution can't be seeded: ${outcome}.`);
+  }
 }
 
 /** A goal's month can't be picked once it has arrived, so this moves it there. */
@@ -79,6 +79,6 @@ export async function seedGoals(headers: Headers, groupId: string): Promise<void
       throw new Error(`${fields.name} can't be seeded: ${outcome}.`);
     }
   }
-  await customiseSofa(groupId);
+  await customiseSofa(headers, groupId);
   await arrive(groupId);
 }
