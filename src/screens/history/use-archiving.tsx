@@ -51,11 +51,37 @@ function ArchiveButton({
   );
 }
 
+/**
+ * Whether the month is archived, going by what the server said it did last until
+ * a newer load answers: a reload that fails leaves the month from before.
+ */
+function useConfirmed({
+  data,
+  dataUpdatedAt,
+}: {
+  data: FullMonth | null | undefined;
+  dataUpdatedAt: number;
+}) {
+  const [confirmed, setConfirmed] = useState<{ isArchived: boolean; loadedAt: number } | null>(
+    null,
+  );
+  let shown = data ?? undefined;
+  if (shown !== undefined && confirmed?.loadedAt === dataUpdatedAt) {
+    shown = { ...shown, isArchived: confirmed.isArchived };
+  }
+  const confirm = (isArchived: boolean): void => {
+    setConfirmed({ isArchived, loadedAt: dataUpdatedAt });
+  };
+  return [shown, confirm] as const;
+}
+
 export function useArchiving(
   groupId: string,
   month: string,
-  page: FullMonth | null | undefined,
+  loadedMonth: Parameters<typeof useConfirmed>[0],
 ): {
+  /** The month, saying whether it is archived as far as anyone knows. */
+  page: FullMonth | undefined;
   /** For the page's header. */
   button: ReactElement | null;
   /** For under the header. */
@@ -66,8 +92,14 @@ export function useArchiving(
   const asked = useOpening<Asked>();
   // The message stays until it is dismissed, or the page is left.
   const [justArchived, setJustArchived] = useState(false);
-  const loaded = page ?? null;
+  const [page, confirm] = useConfirmed(loadedMonth);
   const shared = { open: asked.open, groupId, month, onClose: asked.close };
+  const undo = {
+    label: 'Undo',
+    onClick: () => {
+      asked.show('undo');
+    },
+  };
 
   let dialog: ReactElement | null = null;
   // It stays while the page's button changes under it, to say what went wrong.
@@ -77,6 +109,7 @@ export function useArchiving(
         key={asked.opening}
         {...shared}
         onArchived={() => {
+          confirm(true);
           setJustArchived(true);
           asked.close();
         }}
@@ -88,6 +121,7 @@ export function useArchiving(
         key={asked.opening}
         {...shared}
         onUndone={() => {
+          confirm(false);
           setJustArchived(false);
           asked.close();
         }}
@@ -96,17 +130,14 @@ export function useArchiving(
   }
 
   return {
-    button: loaded && <ArchiveButton month={month} page={loaded} onAsk={asked.show} />,
+    page,
+    button:
+      page === undefined ? null : <ArchiveButton month={month} page={page} onAsk={asked.show} />,
     message:
-      justArchived && loaded?.isArchived === true ? (
+      justArchived && page?.isArchived === true ? (
         <Alert
           tone="success"
-          action={{
-            label: 'Undo',
-            onClick: () => {
-              asked.show('undo');
-            },
-          }}
+          action={page.budget.role === 'owner' ? undo : undefined}
           onDismiss={() => {
             setJustArchived(false);
           }}

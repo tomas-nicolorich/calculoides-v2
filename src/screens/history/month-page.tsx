@@ -23,8 +23,8 @@ function ToHistory({ groupId }: { groupId: string }): ReactElement {
 
 function Month({ groupId, month }: { groupId: string; month: string }): ReactElement {
   const page = useQuery(fullMonthQuery(groupId, month));
-  const archiving = useArchiving(groupId, month, page.data);
-  const printing = usePrinting(month, page.data);
+  const archiving = useArchiving(groupId, month, page);
+  const printing = usePrinting(month, page.data, archiving.page?.isArchived === true);
 
   // A month the Group doesn't have. The list says so when it is the Group that
   // the User doesn't have.
@@ -37,7 +37,7 @@ function Month({ groupId, month }: { groupId: string; month: string }): ReactEle
       {/* Paper gets the document instead, once there is one. */}
       <div className={cn(pageClass, printing.document !== null && 'print:hidden')}>
         <BackToHistory groupId={groupId} />
-        <MonthHeader groupId={groupId} month={month} data={page.data}>
+        <MonthHeader groupId={groupId} month={month} data={archiving.page}>
           {printing.buttons}
           {archiving.button}
         </MonthHeader>

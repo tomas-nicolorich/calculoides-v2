@@ -38,6 +38,8 @@ function usePrintDay(): [string, () => void] {
 export function usePrinting(
   month: string,
   page: FullMonth | null | undefined,
+  /** False once an undo is confirmed, even if the page couldn't load it. */
+  stillArchived: boolean,
 ): {
   /** For the page's header. */
   buttons: ReactElement | null;
@@ -50,9 +52,11 @@ export function usePrinting(
     return { buttons: null, document: null };
   }
 
-  // Only an archived month has a Report, and it is what its menu prints.
-  const kinds: DocumentKind[] = page.isArchived ? ['plan', 'report'] : ['plan'];
-  const kind: DocumentKind = page.isArchived ? (chosen ?? 'report') : 'plan';
+  // Only an archived month has a Report, made of an Archive's figures, and it is
+  // what its menu prints.
+  const hasReport = page.isArchived && stillArchived;
+  const kinds: DocumentKind[] = hasReport ? ['plan', 'report'] : ['plan'];
+  const kind: DocumentKind = hasReport ? (chosen ?? 'report') : 'plan';
   const print = (asked: DocumentKind): void => {
     // The print window takes the page as it is, so the document goes in first.
     flushSync(() => {
