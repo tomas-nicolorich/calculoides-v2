@@ -36,7 +36,7 @@ A new Calculoides at the same address, with the same look, in which:
 2. As a visitor, I want signup to tell me to check my email, so that I know what to do next.
 3. As a new User, I want the confirmation link to log me in, so that I don't type my password again.
 4. As a new User, I want the confirmation link to work on any device, so that I can sign up on my laptop and confirm on my phone.
-5. As an unconfirmed User, I want a login attempt to tell me that my email isn't confirmed and to send a new link, so that I'm not stuck.
+5. As an unconfirmed User, I want a login attempt to send me a new link and to tell me to check my inbox, under the same message as a wrong password, so that I'm not stuck and nobody learns which emails have accounts.
 6. As a visitor who signs up again before confirming, I want my latest name and password to count and earlier links to stop working, so that nobody else can set the password of my account.
 7. As a User who signs up with an email that already has an account, I want the email to say so and link to login and password reset, so that I can get in without the page revealing that the account exists.
 8. As a User, I want to stay logged in for 30 days, renewed as I use the app, so that I rarely have to log in.
@@ -222,7 +222,7 @@ A new Calculoides at the same address, with the same look, in which:
 ### Stack
 
 - **App:** TypeScript, TanStack Start on Nitro, deployed to Vercel in Frankfurt on Node 26. Bun runs installs and scripts. The app must pin its Node version, because Nitro otherwise picks Vercel's beta Bun runtime.
-- **Database:** Postgres 19 on Neon in Frankfurt, through Drizzle 1.0 RC with an exact pinned version. The app uses `node-postgres` with one shared pool on the pooled address, and `sslmode=verify-full`. Migrations use the direct address.
+- **Database:** Postgres 19 on Neon in Frankfurt, through Drizzle 1.0 RC with an exact pinned version. The app uses `node-postgres` with one shared pool on the pooled address, a small second one only for the lock on a User's account, and `sslmode=verify-full`. Migrations use the direct address.
 - **Drizzle and Better Auth traps:** pass the pool as `drizzle({ client: pool })`, because rc.6 silently ignores `drizzle(pool)`. Use Better Auth's Drizzle adapter from its `relations-v2` entry, with `transaction: true`, which is off by default.
 - **Auth:** Better Auth inside the app, with its tables in the same database and UUIDs as IDs.
 - **Versions:** the latest release, or the LTS line where one exists.
@@ -336,7 +336,9 @@ The server checks every action. The screens also hide actions the person can't d
 
 - A login is refused until the email is confirmed. Confirmation links last 24 hours, reset links 1 hour, logins 30 days.
 - New passwords need at least 8 characters, with no other rule.
-- No page reveals whether an email has an account. Signup and email change always show their usual message for a taken email. The reset page shows its usual message even if sending failed, and the app logs the failure.
+- No page reveals whether an email has an account. Signup and email change always show their usual message for a taken email. The reset page shows its usual message even if sending failed, and the app logs the failure. One exception, accepted by Tomas on 2026-12-24: while email is down or slow, a logged-in User who changes their email can tell a taken address from a free one.
+- A login with an unconfirmed email looks like a wrong password: "Incorrect email or password, or the email isn't confirmed yet. Check your inbox." The attempt counts, the refusals and roughly the response time match too, whether or not the new link could be sent. With the right password the app also sends that link. Otherwise, signing up with someone's email and then logging in would show whether it has a confirmed account. Decided with Tomas on 2026-12-24.
+- Asking for a new confirmation link answers the same whether or not one was sent, without waiting for it.
 - An email change to a taken address changes nothing and sends nothing. The old email stays in use until the new one is confirmed.
 - Better Auth needs our own code for three rules: a reset confirms the email, a second signup replaces the first one's name and password, and the old address gets a notice.
 - Every email comes from `Calculoides <no-reply@calculoides.com>` through Resend.

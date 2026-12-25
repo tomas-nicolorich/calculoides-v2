@@ -3,13 +3,20 @@
 import { and, asc, eq, exists, isNull } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 import type { AnyPgColumn } from 'drizzle-orm/pg-core';
-import { currentMonth } from '../calendar/today.ts';
-import { database } from '../database/database.ts';
-import { groups, members, periodMembers, periods, users } from '../database/schema.ts';
+import { currentInstant, currentMonth } from '../calendar/today.ts';
+import { database, isUuid } from '../database/database.ts';
+import {
+  expenses,
+  groups,
+  members,
+  periodMembers,
+  periods,
+  transfers,
+  users,
+} from '../database/schema.ts';
 import { createMissingPeriods } from '../periods/create.ts';
-import { currentUser } from './accounts.ts';
-
-const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iu;
+import { changeGroup, type Refusal } from '../permissions/change-group.ts';
+import { loggedInUser } from './accounts.ts';
 
 /** A card on My Groups. */
 interface GroupSummary {
@@ -22,12 +29,9 @@ interface GroupSummary {
   totalIncomeCents: number;
 }
 
-async function signedInUserId(headers: Headers): Promise<string> {
-  const user = await currentUser(headers);
-  if (user === null) {
-    throw new Error('Not logged in.');
-  }
-  return user.id;
+export async function signedInUserId(headers: Headers): Promise<string> {
+  const { id } = await loggedInUser(headers);
+  return id;
 }
 
 /** The rows of the Member a User currently is in a Group. */
@@ -46,7 +50,7 @@ export async function createGroup(
 ): Promise<'created' | 'refused'> {
   const userId = await signedInUserId(headers);
   const name = input.name.trim();
-  if (!uuid.test(input.id) || name === '') {
+  if (!isUuid(input.id) || name === '') {
     throw new Error('A Group needs a UUID and a name.');
   }
   const groupId = input.id;
@@ -80,7 +84,7 @@ export async function createGroup(
 
     const [owner] = await transaction
       .insert(members)
-      .values({ groupId, userId, isOwner: true })
+      .values({ groupId, userId, isOwner: true, joinedAt: currentInstant() })
       .returning({ id: members.id });
     if (owner === undefined) {
       throw new Error('The new Member was not saved.');
@@ -91,6 +95,26 @@ export async function createGroup(
       .insert(periodMembers)
       .values({ groupId, month, memberId: owner.id, incomeCents: 0 });
     return 'created';
+  });
+}
+
+/** Deletes the Group and everything in it, archived months included. */
+export async function deleteGroup(
+  headers: Headers,
+  { groupId }: { groupId: string },
+): Promise<{ outcome: 'done' } | Refusal> {
+  const userId = await signedInUserId(headers);
+  // The Group is held "for update" before anything else, so that the delete can't
+  // deadlock with a write or with month creation, and nothing is added meanwhile.
+  const change = { groupId, userId, action: 'delete-group', lock: 'update' } as const;
+  return changeGroup(change, async (transaction) => {
+    // In this order, because a single delete of the Group fails. The rest goes
+    // with the Periods and the Group. User accounts stay.
+    await transaction.delete(expenses).where(eq(expenses.groupId, groupId));
+    await transaction.delete(transfers).where(eq(transfers.groupId, groupId));
+    await transaction.delete(periods).where(eq(periods.groupId, groupId));
+    await transaction.delete(groups).where(eq(groups.id, groupId));
+    return { outcome: 'done' } as const;
   });
 }
 
@@ -149,7 +173,7 @@ export async function openGroup(
   groupId: string,
 ): Promise<{ id: string; name: string } | null> {
   const userId = await signedInUserId(headers);
-  if (!uuid.test(groupId)) {
+  if (!isUuid(groupId)) {
     return null;
   }
   const [group] = await database

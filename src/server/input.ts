@@ -1,8 +1,19 @@
 // What a browser sent, one field at a time.
 
+// One address, without the characters that would make it several, or a name too.
+const oneAddress = /^[^\s@,;:<>()[\]"\\]+@[^\s@,;:<>()[\]"\\]+\.[^\s@,;:<>()[\]"\\]+$/u;
+const longestAddress = 254;
+
+export function isEmailAddress(value: string): boolean {
+  return value.length <= longestAddress && oneAddress.test(value);
+}
+
+function valueOf(input: unknown, name: string): unknown {
+  return typeof input === 'object' && input !== null ? Reflect.get(input, name) : undefined;
+}
+
 function textOf(input: unknown, name: string): string {
-  const value: unknown =
-    typeof input === 'object' && input !== null ? Reflect.get(input, name) : undefined;
+  const value = valueOf(input, name);
   return typeof value === 'string' ? value : '';
 }
 
@@ -19,11 +30,20 @@ export function textField(input: unknown, name: string): string {
   return value;
 }
 
+/** A number. Whoever takes it checks which numbers it can be. */
+export function numberField(input: unknown, name: string): number {
+  const value = valueOf(input, name);
+  if (typeof value !== 'number') {
+    throw missing(name);
+  }
+  return value;
+}
+
 /** A password, as typed: spaces count. Better Auth checks how long a new one is. */
-export function passwordField(input: unknown): string {
-  const value = textOf(input, 'password');
+export function passwordField(input: unknown, name = 'password'): string {
+  const value = textOf(input, name);
   if (value === '') {
-    throw missing('password');
+    throw missing(name);
   }
   return value;
 }

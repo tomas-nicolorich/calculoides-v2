@@ -5,7 +5,7 @@ import { expect } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import { Client } from 'pg';
 import { test } from './app.ts';
-import { fillSignup, heading, password, signUpAndConfirm } from './journey.ts';
+import { fillSignup, heading, loginRefused, password, signUpAndConfirm } from './journey.ts';
 
 const inMinutes = 'Too many attempts. Try again in a few minutes.';
 const inAnHour = 'Too many attempts. Try again in an hour.';
@@ -40,7 +40,7 @@ test('the eleventh wrong password is refused, and so is the right one', async ({
     // oxlint-disable-next-line eslint/no-await-in-loop -- one click after another
     await press(page, 'Sign In');
   }
-  await expect(page.getByRole('alert')).toContainText('Incorrect email or password.');
+  await expect(page.getByRole('alert')).toHaveText(loginRefused);
 
   await typeLogin(page, 'guessed@example.com', password);
   await press(page, 'Sign In');
@@ -97,28 +97,17 @@ test.describe('the sixth confirmation email to one address in an hour', () => {
     await expect(page.getByText('waiting@example.com')).toBeVisible();
   });
 
-  test('is refused on the login screen, which keeps the email', async ({ page }) => {
-    await fillSignup(page, 'refused@example.com');
-    for (let attempt = 1; attempt <= 3; attempt += 1) {
+  // A refusal here would show that this email is waiting to be confirmed.
+  test('leaves the login screen saying what it always says', async ({ page }) => {
+    await fillSignup(page, 'quiet@example.com');
+    for (let attempt = 1; attempt <= 4; attempt += 1) {
       // oxlint-disable-next-line eslint/no-await-in-loop -- one click after another
       await press(page, 'Try again');
     }
     await page.goto('/login');
-    await typeLogin(page, 'refused@example.com', password);
-    await press(page, 'Sign In');
-    await expect(page.getByRole('alert')).toContainText("we couldn't send you a new link");
-
-    await press(page, 'Try again');
-
-    await expect(page.getByText(inAnHour)).toBeVisible();
-    await expect(page.getByLabel('Email')).toHaveValue('refused@example.com');
-    await expect(page.getByLabel('Password', { exact: true })).toHaveValue('');
-
-    await typeLogin(page, 'refused@example.com', password);
+    await typeLogin(page, 'quiet@example.com', password);
     await press(page, 'Sign In');
 
-    await expect(page.getByRole('alert')).toHaveText(inAnHour);
-    await expect(page.getByLabel('Email')).toHaveValue('refused@example.com');
-    await expect(page.getByLabel('Password', { exact: true })).toHaveValue('');
+    await expect(page.getByRole('alert')).toHaveText(loginRefused);
   });
 });

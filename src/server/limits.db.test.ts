@@ -1,21 +1,17 @@
 // The limits on login, signup and email attempts.
 import { eq } from 'drizzle-orm';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { emailsTo, linkSentTo } from '../../test/outbox.ts';
+import { backgroundWork, emailsOnceSent } from '../../test/background.ts';
 import { signedIn } from '../../test/users.ts';
 import { from, visitor } from '../../test/visitor.ts';
 import { database } from '../database/database.ts';
 import { attempts, users } from '../database/schema.ts';
 import { readSettings } from '../settings/settings.ts';
 import { logIn, resendConfirmation, signUp } from './accounts.ts';
-import { auth, handleAuthRequest } from './auth.ts';
+import { auth } from './auth.ts';
 
 // The folder that test/database-setup.ts set up for this file.
 const { outbox } = readSettings().email as { outbox: string };
-
-async function open(link: string): Promise<void> {
-  await handleAuthRequest(new Request(link));
-}
 
 /** The one `test/users.ts` signs up with. */
 const password = 'correct horse battery';
@@ -62,7 +58,8 @@ function at(time: string): void {
 // Each test here hashes dozens of passwords, and hashing is slow on purpose.
 vi.setConfig({ testTimeout: 30_000 });
 
-afterEach(() => {
+afterEach(async () => {
+  await backgroundWork();
   vi.useRealTimers();
   vi.restoreAllMocks();
 });
@@ -232,7 +229,7 @@ describe('signups from one network address', () => {
 
 /** How many emails the address has had. */
 async function received(email: string): Promise<number> {
-  const emails = await emailsTo(outbox, email);
+  const emails = await emailsOnceSent(outbox, email);
   return emails.length;
 }
 
@@ -267,8 +264,7 @@ describe('confirmation emails to one email', () => {
   it('are answered the same whether or not the email has an account', async () => {
     at('2026-03-01T08:00:00Z');
     await signUpAs('unconfirmed-holder@example.com', visitor());
-    await signUpAs('confirmed-holder@example.com', visitor());
-    await open(await linkSentTo(outbox, 'confirmed-holder@example.com'));
+    await signedUpAndConfirmed('confirmed-holder@example.com');
     // Two hours on, nothing is counted for any of these.
     at('2026-03-01T10:00:00Z');
     const emails = ['unconfirmed-holder', 'confirmed-holder', 'nobody'].map(
@@ -296,35 +292,6 @@ describe('confirmation emails to one email', () => {
     ]);
   });
 
-  it('leave room to sign up, log in before confirming and try again a few times', async () => {
-    const newcomer = visitor();
-    await expect(signUpAs('newcomer@example.com', newcomer)).resolves.toBe('check-email');
-
-    await expect(logIn({ email: 'newcomer@example.com', password }, newcomer)).resolves.toBe(
-      'unconfirmed',
-    );
-    await expect(
-      inTurn(3, () => resendConfirmation('newcomer@example.com')),
-    ).resolves.toStrictEqual(['check-email', 'check-email', 'check-email']);
-
-    await expect(logIn({ email: 'newcomer@example.com', password }, newcomer)).resolves.toBe(
-      'too-many-for-an-hour',
-    );
-    expect(await received('newcomer@example.com')).toBe(5);
-  });
-
-  it('do not count logins with the right password as wrong ones', async () => {
-    const owner = visitor();
-    await signUpAs('waiting@example.com', owner);
-
-    const answers = await inTurn(12, () =>
-      logIn({ email: 'waiting@example.com', password }, owner),
-    );
-
-    expect(tally(answers)).toStrictEqual({ unconfirmed: 4, 'too-many-for-an-hour': 8 });
-    await expect(wrongLogin('waiting@example.com', owner)).resolves.toBe('wrong-credentials');
-  });
-
   it('never stop a first signup, which is the first email the address gets', async () => {
     await inTurn(5, () => resendConfirmation('coming@example.com'));
 
@@ -332,6 +299,54 @@ describe('confirmation emails to one email', () => {
 
     expect(await received('coming@example.com')).toBe(1);
     await expect(resendConfirmation('coming@example.com')).resolves.toBe('too-many-for-an-hour');
+  });
+});
+
+/** Signs up, logs in with that password, then asks for links until refused. */
+async function probe(email: string): Promise<string[]> {
+  await signUp({ name: 'Eve', email, password: wrong }, visitor());
+  await wrongLogin(email, visitor());
+  await backgroundWork();
+  return inTurn(6, () => resendConfirmation(email));
+}
+
+// Nothing here may differ from a wrong password, or signing up with someone's
+// email and then logging in would show whether it has a confirmed account.
+describe('logging in with an email that is not confirmed', () => {
+  it('is counted and refused like a wrong password', async () => {
+    await signUpAs('waiting@example.com', visitor());
+    const owner = visitor();
+
+    const answers = await inTurn(12, () =>
+      logIn({ email: 'waiting@example.com', password }, owner),
+    );
+
+    expect(tally(answers)).toStrictEqual({ 'wrong-credentials': 10, 'too-many-for-minutes': 2 });
+  });
+
+  it('sends at most 5 links in an hour', async () => {
+    at('2026-03-01T10:00:00Z');
+    await signUpAs('often@example.com', visitor());
+
+    await inTurn(8, () => logIn({ email: 'often@example.com', password }, visitor()));
+
+    // The signup's own email, and 5.
+    expect(await received('often@example.com')).toBe(6);
+    at('2026-03-01T11:00:00Z');
+    await logIn({ email: 'often@example.com', password }, visitor());
+    expect(await received('often@example.com')).toBe(7);
+  });
+
+  it('leaves as many "Try again"s as when the email has a confirmed account', async () => {
+    at('2026-03-01T08:00:00Z');
+    await signedUpAndConfirmed('theirs@example.com');
+    at('2026-03-01T10:00:00Z');
+
+    const taken = await probe('theirs@example.com');
+    const free = await probe('unused@example.com');
+
+    expect(free).toStrictEqual(taken);
+    expect(tally(taken)).toStrictEqual({ 'check-email': 4, 'too-many-for-an-hour': 2 });
   });
 });
 

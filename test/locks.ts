@@ -39,6 +39,45 @@ export async function blockWrites(table: string): Promise<() => Promise<void>> {
 }
 
 /**
+ * Makes every new row of `table` wait, until the returned function is called.
+ * Unlike `blockWrites`, the rows that are there can still be changed and deleted.
+ */
+export async function holdInserts(table: string): Promise<() => Promise<void>> {
+  const holder = await connected();
+  await holder.query(`
+    create or replace function hold_insert() returns trigger language plpgsql
+    as 'begin perform pg_advisory_xact_lock(1); return new; end';
+    create or replace trigger hold_insert before insert on ${table}
+    for each row execute function hold_insert()`);
+  await holder.query('begin; select pg_advisory_xact_lock(1)');
+  return () => holder.end();
+}
+
+/**
+ * Starts `first` while nobody can write to `table`, and `second` once `first`
+ * waits there, then lets them go on. So `first` gets what both of them want,
+ * and `second` has to wait for it.
+ */
+export async function inTurn<First, Second>(
+  table: string,
+  first: () => Promise<First>,
+  second: () => Promise<Second>,
+): Promise<[First, Second]> {
+  const release = await blockWrites(table);
+  try {
+    const started = first();
+    await untilWaiting(1);
+    const next = second();
+    await untilWaiting(2);
+    await release();
+    return await Promise.all([started, next]);
+  } finally {
+    // Again does nothing: only a failure leaves the table blocked here.
+    await release();
+  }
+}
+
+/**
  * Starts the requests while nobody can write to `table`, and lets them go on
  * once all of them are waiting. So none of them can finish before the others start.
  */

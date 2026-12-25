@@ -3,6 +3,7 @@
 // the app, which reads its settings on import.
 import { randomUUID } from 'node:crypto';
 import { and, asc, eq } from 'drizzle-orm';
+import { secondsFromNow } from '../src/calendar/today.ts';
 import { database } from '../src/database/database.ts';
 import {
   categories,
@@ -70,10 +71,12 @@ export async function makeGroup(input: NewGroup): Promise<MadeGroup> {
     memberIds[member.name] = id;
     // oxlint-disable-next-line eslint/no-await-in-loop -- one after another, in the order given
     const userId = await userFor(member);
-    // oxlint-disable-next-line eslint/no-await-in-loop -- one statement each, or they would all join at the same instant and lose their order
+    // By the test's date, as the app writes it, and apart, so that they keep their order.
+    const joinedAt = secondsFromNow((position - input.members.length) / 1000);
+    // oxlint-disable-next-line eslint/no-await-in-loop -- it needs the User just added
     await database
       .insert(members)
-      .values({ id, groupId, userId, isOwner: position === 0, leftAt: member.leftAt });
+      .values({ id, groupId, userId, isOwner: position === 0, joinedAt, leftAt: member.leftAt });
     // oxlint-disable-next-line eslint/no-await-in-loop -- it points at the Member just added
     await database
       .insert(periodMembers)

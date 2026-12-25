@@ -12,12 +12,21 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AppRouteImport } from './routes/_app'
 import { Route as AuthRouteImport } from './routes/_auth'
+import { Route as OpenRouteImport } from './routes/_open'
 import { Route as AppGroupsRouteImport } from './routes/_app/groups'
+import { Route as AppProfileRouteImport } from './routes/_app/profile'
 import { Route as AuthLoginRouteImport } from './routes/_auth/login'
 import { Route as AuthSignupRouteImport } from './routes/_auth/signup'
+import { Route as OpenConfirmationRouteImport } from './routes/_open/confirmation'
+import { Route as OpenForgotPasswordRouteImport } from './routes/_open/forgot-password'
+import { Route as OpenResetPasswordRouteImport } from './routes/_open/reset-password'
 import { Route as ApiHealthRouteImport } from './routes/api/health'
 import { Route as AppDashboardGroupIdRouteImport } from './routes/_app/dashboard.$groupId'
+import { Route as AppMembersGroupIdRouteImport } from './routes/_app/members.$groupId'
+import { Route as OpenInvitationsTokenRouteImport } from './routes/_open/invitations.$token'
+import { Route as OpenJoinInvitationIdRouteImport } from './routes/_open/join.$invitationId'
 import { Route as ApiAuthVerifyEmailRouteImport } from './routes/api/auth/verify-email'
+import { Route as ApiAuthResetPasswordTokenRouteImport } from './routes/api/auth/reset-password.$token'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -32,9 +41,18 @@ const AuthRoute = AuthRouteImport.update({
   id: '/_auth',
   getParentRoute: () => rootRouteImport,
 } as any)
+const OpenRoute = OpenRouteImport.update({
+  id: '/_open',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AppGroupsRoute = AppGroupsRouteImport.update({
   id: '/groups',
   path: '/groups',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppProfileRoute = AppProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
   getParentRoute: () => AppRoute,
 } as any)
 const AuthLoginRoute = AuthLoginRouteImport.update({
@@ -47,6 +65,21 @@ const AuthSignupRoute = AuthSignupRouteImport.update({
   path: '/signup',
   getParentRoute: () => AuthRoute,
 } as any)
+const OpenConfirmationRoute = OpenConfirmationRouteImport.update({
+  id: '/confirmation',
+  path: '/confirmation',
+  getParentRoute: () => OpenRoute,
+} as any)
+const OpenForgotPasswordRoute = OpenForgotPasswordRouteImport.update({
+  id: '/forgot-password',
+  path: '/forgot-password',
+  getParentRoute: () => OpenRoute,
+} as any)
+const OpenResetPasswordRoute = OpenResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => OpenRoute,
+} as any)
 const ApiHealthRoute = ApiHealthRouteImport.update({
   id: '/api/health',
   path: '/api/health',
@@ -57,80 +90,153 @@ const AppDashboardGroupIdRoute = AppDashboardGroupIdRouteImport.update({
   path: '/dashboard/$groupId',
   getParentRoute: () => AppRoute,
 } as any)
+const AppMembersGroupIdRoute = AppMembersGroupIdRouteImport.update({
+  id: '/members/$groupId',
+  path: '/members/$groupId',
+  getParentRoute: () => AppRoute,
+} as any)
+const OpenInvitationsTokenRoute = OpenInvitationsTokenRouteImport.update({
+  id: '/invitations/$token',
+  path: '/invitations/$token',
+  getParentRoute: () => OpenRoute,
+} as any)
+const OpenJoinInvitationIdRoute = OpenJoinInvitationIdRouteImport.update({
+  id: '/join/$invitationId',
+  path: '/join/$invitationId',
+  getParentRoute: () => OpenRoute,
+} as any)
 const ApiAuthVerifyEmailRoute = ApiAuthVerifyEmailRouteImport.update({
   id: '/api/auth/verify-email',
   path: '/api/auth/verify-email',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiAuthResetPasswordTokenRoute =
+  ApiAuthResetPasswordTokenRouteImport.update({
+    id: '/api/auth/reset-password/$token',
+    path: '/api/auth/reset-password/$token',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/groups': typeof AppGroupsRoute
+  '/profile': typeof AppProfileRoute
   '/login': typeof AuthLoginRoute
   '/signup': typeof AuthSignupRoute
+  '/confirmation': typeof OpenConfirmationRoute
+  '/forgot-password': typeof OpenForgotPasswordRoute
+  '/reset-password': typeof OpenResetPasswordRoute
   '/api/health': typeof ApiHealthRoute
   '/dashboard/$groupId': typeof AppDashboardGroupIdRoute
+  '/members/$groupId': typeof AppMembersGroupIdRoute
+  '/invitations/$token': typeof OpenInvitationsTokenRoute
+  '/join/$invitationId': typeof OpenJoinInvitationIdRoute
   '/api/auth/verify-email': typeof ApiAuthVerifyEmailRoute
+  '/api/auth/reset-password/$token': typeof ApiAuthResetPasswordTokenRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/groups': typeof AppGroupsRoute
+  '/profile': typeof AppProfileRoute
   '/login': typeof AuthLoginRoute
   '/signup': typeof AuthSignupRoute
+  '/confirmation': typeof OpenConfirmationRoute
+  '/forgot-password': typeof OpenForgotPasswordRoute
+  '/reset-password': typeof OpenResetPasswordRoute
   '/api/health': typeof ApiHealthRoute
   '/dashboard/$groupId': typeof AppDashboardGroupIdRoute
+  '/members/$groupId': typeof AppMembersGroupIdRoute
+  '/invitations/$token': typeof OpenInvitationsTokenRoute
+  '/join/$invitationId': typeof OpenJoinInvitationIdRoute
   '/api/auth/verify-email': typeof ApiAuthVerifyEmailRoute
+  '/api/auth/reset-password/$token': typeof ApiAuthResetPasswordTokenRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_app': typeof AppRouteWithChildren
   '/_auth': typeof AuthRouteWithChildren
+  '/_open': typeof OpenRouteWithChildren
   '/_app/groups': typeof AppGroupsRoute
+  '/_app/profile': typeof AppProfileRoute
   '/_auth/login': typeof AuthLoginRoute
   '/_auth/signup': typeof AuthSignupRoute
+  '/_open/confirmation': typeof OpenConfirmationRoute
+  '/_open/forgot-password': typeof OpenForgotPasswordRoute
+  '/_open/reset-password': typeof OpenResetPasswordRoute
   '/api/health': typeof ApiHealthRoute
   '/_app/dashboard/$groupId': typeof AppDashboardGroupIdRoute
+  '/_app/members/$groupId': typeof AppMembersGroupIdRoute
+  '/_open/invitations/$token': typeof OpenInvitationsTokenRoute
+  '/_open/join/$invitationId': typeof OpenJoinInvitationIdRoute
   '/api/auth/verify-email': typeof ApiAuthVerifyEmailRoute
+  '/api/auth/reset-password/$token': typeof ApiAuthResetPasswordTokenRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
     | '/groups'
+    | '/profile'
     | '/login'
     | '/signup'
+    | '/confirmation'
+    | '/forgot-password'
+    | '/reset-password'
     | '/api/health'
     | '/dashboard/$groupId'
+    | '/members/$groupId'
+    | '/invitations/$token'
+    | '/join/$invitationId'
     | '/api/auth/verify-email'
+    | '/api/auth/reset-password/$token'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/groups'
+    | '/profile'
     | '/login'
     | '/signup'
+    | '/confirmation'
+    | '/forgot-password'
+    | '/reset-password'
     | '/api/health'
     | '/dashboard/$groupId'
+    | '/members/$groupId'
+    | '/invitations/$token'
+    | '/join/$invitationId'
     | '/api/auth/verify-email'
+    | '/api/auth/reset-password/$token'
   id:
     | '__root__'
     | '/'
     | '/_app'
     | '/_auth'
+    | '/_open'
     | '/_app/groups'
+    | '/_app/profile'
     | '/_auth/login'
     | '/_auth/signup'
+    | '/_open/confirmation'
+    | '/_open/forgot-password'
+    | '/_open/reset-password'
     | '/api/health'
     | '/_app/dashboard/$groupId'
+    | '/_app/members/$groupId'
+    | '/_open/invitations/$token'
+    | '/_open/join/$invitationId'
     | '/api/auth/verify-email'
+    | '/api/auth/reset-password/$token'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AppRoute: typeof AppRouteWithChildren
   AuthRoute: typeof AuthRouteWithChildren
+  OpenRoute: typeof OpenRouteWithChildren
   ApiHealthRoute: typeof ApiHealthRoute
   ApiAuthVerifyEmailRoute: typeof ApiAuthVerifyEmailRoute
+  ApiAuthResetPasswordTokenRoute: typeof ApiAuthResetPasswordTokenRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -156,11 +262,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_open': {
+      id: '/_open'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof OpenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_app/groups': {
       id: '/_app/groups'
       path: '/groups'
       fullPath: '/groups'
       preLoaderRoute: typeof AppGroupsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/profile': {
+      id: '/_app/profile'
+      path: '/profile'
+      fullPath: '/profile'
+      preLoaderRoute: typeof AppProfileRouteImport
       parentRoute: typeof AppRoute
     }
     '/_auth/login': {
@@ -177,6 +297,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthSignupRouteImport
       parentRoute: typeof AuthRoute
     }
+    '/_open/confirmation': {
+      id: '/_open/confirmation'
+      path: '/confirmation'
+      fullPath: '/confirmation'
+      preLoaderRoute: typeof OpenConfirmationRouteImport
+      parentRoute: typeof OpenRoute
+    }
+    '/_open/forgot-password': {
+      id: '/_open/forgot-password'
+      path: '/forgot-password'
+      fullPath: '/forgot-password'
+      preLoaderRoute: typeof OpenForgotPasswordRouteImport
+      parentRoute: typeof OpenRoute
+    }
+    '/_open/reset-password': {
+      id: '/_open/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof OpenResetPasswordRouteImport
+      parentRoute: typeof OpenRoute
+    }
     '/api/health': {
       id: '/api/health'
       path: '/api/health'
@@ -191,6 +332,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppDashboardGroupIdRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/members/$groupId': {
+      id: '/_app/members/$groupId'
+      path: '/members/$groupId'
+      fullPath: '/members/$groupId'
+      preLoaderRoute: typeof AppMembersGroupIdRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_open/invitations/$token': {
+      id: '/_open/invitations/$token'
+      path: '/invitations/$token'
+      fullPath: '/invitations/$token'
+      preLoaderRoute: typeof OpenInvitationsTokenRouteImport
+      parentRoute: typeof OpenRoute
+    }
+    '/_open/join/$invitationId': {
+      id: '/_open/join/$invitationId'
+      path: '/join/$invitationId'
+      fullPath: '/join/$invitationId'
+      preLoaderRoute: typeof OpenJoinInvitationIdRouteImport
+      parentRoute: typeof OpenRoute
+    }
     '/api/auth/verify-email': {
       id: '/api/auth/verify-email'
       path: '/api/auth/verify-email'
@@ -198,17 +360,28 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAuthVerifyEmailRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/auth/reset-password/$token': {
+      id: '/api/auth/reset-password/$token'
+      path: '/api/auth/reset-password/$token'
+      fullPath: '/api/auth/reset-password/$token'
+      preLoaderRoute: typeof ApiAuthResetPasswordTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 interface AppRouteChildren {
   AppGroupsRoute: typeof AppGroupsRoute
+  AppProfileRoute: typeof AppProfileRoute
   AppDashboardGroupIdRoute: typeof AppDashboardGroupIdRoute
+  AppMembersGroupIdRoute: typeof AppMembersGroupIdRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
   AppGroupsRoute: AppGroupsRoute,
+  AppProfileRoute: AppProfileRoute,
   AppDashboardGroupIdRoute: AppDashboardGroupIdRoute,
+  AppMembersGroupIdRoute: AppMembersGroupIdRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
@@ -225,12 +398,32 @@ const AuthRouteChildren: AuthRouteChildren = {
 
 const AuthRouteWithChildren = AuthRoute._addFileChildren(AuthRouteChildren)
 
+interface OpenRouteChildren {
+  OpenConfirmationRoute: typeof OpenConfirmationRoute
+  OpenForgotPasswordRoute: typeof OpenForgotPasswordRoute
+  OpenResetPasswordRoute: typeof OpenResetPasswordRoute
+  OpenInvitationsTokenRoute: typeof OpenInvitationsTokenRoute
+  OpenJoinInvitationIdRoute: typeof OpenJoinInvitationIdRoute
+}
+
+const OpenRouteChildren: OpenRouteChildren = {
+  OpenConfirmationRoute: OpenConfirmationRoute,
+  OpenForgotPasswordRoute: OpenForgotPasswordRoute,
+  OpenResetPasswordRoute: OpenResetPasswordRoute,
+  OpenInvitationsTokenRoute: OpenInvitationsTokenRoute,
+  OpenJoinInvitationIdRoute: OpenJoinInvitationIdRoute,
+}
+
+const OpenRouteWithChildren = OpenRoute._addFileChildren(OpenRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AppRoute: AppRouteWithChildren,
   AuthRoute: AuthRouteWithChildren,
+  OpenRoute: OpenRouteWithChildren,
   ApiHealthRoute: ApiHealthRoute,
   ApiAuthVerifyEmailRoute: ApiAuthVerifyEmailRoute,
+  ApiAuthResetPasswordTokenRoute: ApiAuthResetPasswordTokenRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

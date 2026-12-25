@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import type { ReactElement } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import type { ReactElement, ReactNode } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useHydrated } from '@tanstack/react-router';
 import { Plus } from 'lucide-react';
 import { Button } from '../ui/button.tsx';
@@ -10,9 +10,11 @@ import { CreateGroupDialog } from './create-group-dialog.tsx';
 import { GroupList, GroupListSkeleton } from './group-list.tsx';
 import { groupsKey, myGroupsQuery } from './queries.ts';
 
-export function MyGroups(): ReactElement {
+/** `children` come above the Groups: what waits for the User. */
+export function MyGroups({ children }: { children: ReactNode }): ReactElement {
   const hydrated = useHydrated();
-  const { data: groups, isError, refetch } = useQuery(myGroupsQuery);
+  const queryClient = useQueryClient();
+  const { data: groups, isError } = useQuery(myGroupsQuery);
   // The ID stays after closing, so that the closing dialog keeps what it shows.
   const [dialog, setDialog] = useState({ open: false, groupId: '' });
 
@@ -55,9 +57,11 @@ export function MyGroups(): ReactElement {
         <LoadError
           message="Couldn't load your Groups."
           stale={groups !== undefined}
-          onRetry={() => void refetch()}
+          // With everything else under the key, which failed with them.
+          onRetry={() => void queryClient.refetchQueries({ queryKey: groupsKey })}
         />
       )}
+      {children}
       {list}
 
       <CreateGroupDialog
