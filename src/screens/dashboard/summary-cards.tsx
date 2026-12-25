@@ -4,6 +4,7 @@ import { RecentExpenses } from '../expenses/recent-expenses.tsx';
 import { RecentTransfers } from '../transfers/recent-transfers.tsx';
 import { IncomeOverview } from './income-overview.tsx';
 import { RemainingBalance } from './remaining-balance.tsx';
+import { WhoPaysWhom } from './who-pays-whom.tsx';
 
 export function SummaryCards({
   groupId,
@@ -28,6 +29,7 @@ export function SummaryCards({
         isPastOpen={isPastOpen}
       />
       <RemainingBalance groupId={groupId} month={month} />
+      {isCurrent && <WhoPaysWhom groupId={groupId} month={month} />}
       <RecentExpenses groupId={groupId} month={month} onAdd={onAddExpense} />
       <RecentTransfers groupId={groupId} month={month} />
     </div>
