@@ -1,8 +1,53 @@
-// A field for an amount of money, with what to say when what was typed isn't one.
+// The fields for an amount of money: one with its label and what to say when what
+// was typed isn't an amount, and one that sits in a Member's line.
 import type { ReactElement } from 'react';
 import { centsOf, largestAmount } from '../../money/money.ts';
+import { cn } from './cn.ts';
 import { Field } from './form.tsx';
 import { Input } from './input.tsx';
+
+/** The field of one Member's line, without the arrows of a number field. */
+export function RowAmountInput({
+  label,
+  value,
+  isWrong,
+  readOnly,
+  onType,
+  prefix,
+  className,
+}: {
+  /** For a screen reader: the line says whose it is. */
+  label: string;
+  /** As typed. */
+  value: string;
+  isWrong: boolean;
+  readOnly: boolean;
+  onType: (typed: string) => void;
+  prefix?: string;
+  className?: string;
+}): ReactElement {
+  return (
+    <Input
+      type="number"
+      inputMode="decimal"
+      min="0"
+      max={largestAmount}
+      step="0.01"
+      {...(prefix !== undefined && { prefix })}
+      aria-label={label}
+      aria-invalid={isWrong}
+      value={value}
+      readOnly={readOnly}
+      onChange={(event) => {
+        onType(event.target.value);
+      }}
+      className={cn(
+        'h-8 font-mono text-xs tabular-nums [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none',
+        className,
+      )}
+    />
+  );
+}
 
 export function AmountField({
   id,
