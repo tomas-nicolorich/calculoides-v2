@@ -30,6 +30,9 @@ const rules = {
   // Both from the Current Period on. A new name shows in every Open Period.
   'create-category': anyMember,
   'edit-category': anyMember,
+  // In a past Open Period, for that month alone.
+  'correct-income': ownerOnly,
+  'correct-amount': ownerOnly,
   // In an Open Period. A change needs it for the old payer and for the new one,
   // so only the Owner can change who paid.
   'record-expense': ownerOrNamed,

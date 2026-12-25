@@ -1,9 +1,13 @@
-// The save of the income form.
+// The saves of the income forms: a change from the current month on, and the
+// Owner's correction of a past one.
+import { submitIncomeCorrection } from '../../server/corrections.functions.ts';
 import { submitIncomes } from '../../server/months.functions.ts';
 import { monthRefusal } from '../month/month-refusal.ts';
 import { useSave } from '../use-save.ts';
 
 type Result = Awaited<ReturnType<typeof submitIncomes>>;
+
+type Incomes = { memberId: string; incomeCents: number }[];
 
 function explain(result: Result): string | null {
   if (result.outcome === 'done') {
@@ -15,9 +19,18 @@ function explain(result: Result): string | null {
 }
 
 export function useIncomeSave(groupId: string, onDone: () => void) {
+  return useSave((incomes: Incomes) => submitIncomes({ data: { groupId, incomes } }), {
+    onDone,
+    explain,
+  });
+}
+
+export function useIncomeCorrection(
+  { groupId, month }: { groupId: string; month: string },
+  onDone: () => void,
+) {
   return useSave(
-    (incomes: { memberId: string; incomeCents: number }[]) =>
-      submitIncomes({ data: { groupId, incomes } }),
+    (incomes: Incomes) => submitIncomeCorrection({ data: { groupId, month, incomes } }),
     { onDone, explain },
   );
 }

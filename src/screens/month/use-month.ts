@@ -24,11 +24,14 @@ export function useMonth(groupId: string) {
     void navigate({ to: '.', search: { month: named } });
   }
 
+  const shown = months?.find((kept) => kept.month === month);
   return {
     group,
     month,
     isCurrent: month === current,
-    isArchived: months?.some((kept) => kept.month === month && kept.isArchived) === true,
+    isArchived: shown?.isArchived === true,
+    /** A past Open Period, which the Owner can correct. Known once the Group is. */
+    isPastOpen: month !== current && shown?.isArchived === false,
     select,
   };
 }

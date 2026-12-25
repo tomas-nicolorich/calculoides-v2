@@ -6,23 +6,20 @@ import { currentMonth, today } from '../src/calendar/today.ts';
 import { listExpenses } from '../src/server/expense-list.ts';
 import { createExpense, deleteExpense, editExpense } from '../src/server/expenses.ts';
 import { recordChoices } from '../src/server/record-choices.ts';
-import type { flat, Who } from './flat.ts';
-import type { Row } from './month-rows.ts';
-
-type Flat = Awaited<ReturnType<typeof flat>> & { categoryId: string };
+import type { MonthFlat, Row, Who } from './flat.ts';
 
 /** A flat with an Expense of today for each of those its month counts. */
-type RecordFlat = Flat & { expenseIds: Record<Who, string> };
+type RecordFlat = MonthFlat & { expenseIds: Record<Who, string> };
 
 /** Another of the flat's Members than the one asking. */
-const other = ({ people }: Flat, who: Who) =>
+const other = ({ people }: MonthFlat, who: Who) =>
   who === 'Member' ? people.Owner.memberId : people.Member.memberId;
 
 /** The one asking. The outsider is no Member, so they get an ID nobody has. */
-const own = ({ people }: Flat, who: Who) => people[who].memberId || randomUUID();
+const own = ({ people }: MonthFlat, who: Who) => people[who].memberId || randomUUID();
 
 /** What an Expense's form sends. */
-function expense({ groupId, categoryId }: Flat, expenseId: string, payerId: string) {
+function expense({ groupId, categoryId }: MonthFlat, expenseId: string, payerId: string) {
   return {
     groupId,
     expenseId,
@@ -35,7 +32,7 @@ function expense({ groupId, categoryId }: Flat, expenseId: string, payerId: stri
 }
 
 /** Gives the flat its Expenses, which its Owner records. */
-export async function withExpenses(group: Flat): Promise<RecordFlat> {
+export async function withExpenses(group: MonthFlat): Promise<RecordFlat> {
   const record = async (who: Who) => {
     const expenseId = randomUUID();
     const { memberId } = group.people[who];

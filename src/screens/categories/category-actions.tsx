@@ -10,11 +10,14 @@ export function CategoryActions({
   category,
   isCurrent,
   onEdit,
+  onCorrect,
 }: {
   category: Category;
   /** Past months can't be edited. */
   isCurrent: boolean;
   onEdit: () => void;
+  /** `null` unless this is the Owner looking at a past Open Period. */
+  onCorrect: (() => void) | null;
 }): ReactElement {
   const { groupId = '' } = useParams({ strict: false });
   return (
@@ -29,6 +32,17 @@ export function CategoryActions({
           onClick={onEdit}
         >
           Edit
+        </Button>
+      )}
+      {onCorrect !== null && (
+        <Button
+          variant="ghost"
+          size="sm"
+          leadingIcon={<Pencil size={14} aria-hidden="true" />}
+          aria-label={`Correct amount of ${category.name}`}
+          onClick={onCorrect}
+        >
+          Correct amount
         </Button>
       )}
     </div>

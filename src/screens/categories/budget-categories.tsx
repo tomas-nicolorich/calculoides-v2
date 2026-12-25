@@ -1,12 +1,15 @@
-// The month's Budget Categories, and the dialog that adds and changes them.
+// The month's Budget Categories, the dialog that adds and changes them, and the
+// Owner's correction of an amount in a past Open Period.
 import { useState } from 'react';
 import type { ReactElement } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { useOpening } from '../members/use-opening.ts';
 import { monthBudgetQuery } from '../month/queries.ts';
 import { DataCard } from '../ui/data-card.tsx';
 import { CategoryDialog } from './category-dialog.tsx';
-import type { Category } from './category-draft.ts';
+import type { Budget, Category } from './category-draft.ts';
 import { CategoriesSkeleton, CategoryList } from './category-list.tsx';
+import { CorrectAmountDialog } from './correct-amount-dialog.tsx';
 
 interface OpenedDialog {
   open: boolean;
@@ -17,18 +20,27 @@ interface OpenedDialog {
   category: Category | null;
 }
 
+/** The newest copy of the category, or the one a dialog opened with if it is gone. */
+function newest(budget: Budget, opened: Category): Category {
+  return budget.categories.find((kept) => kept.id === opened.id) ?? opened;
+}
+
 export function BudgetCategories({
   groupId,
   month,
   isCurrent,
+  isPastOpen,
 }: {
   groupId: string;
   month: string;
   isCurrent: boolean;
+  isPastOpen: boolean;
 }): ReactElement {
   const query = useQuery(monthBudgetQuery(groupId, month));
   // Kept after closing, so that the closing dialog keeps what it shows.
   const [dialog, setDialog] = useState<OpenedDialog | null>(null);
+  const correction = useOpening();
+  const [corrected, setCorrected] = useState<Category | null>(null);
   const budget = query.data;
 
   function openDialog(category: Category | null): void {
@@ -40,6 +52,11 @@ export function BudgetCategories({
     }));
   }
 
+  function openCorrection(category: Category): void {
+    setCorrected(category);
+    correction.show();
+  }
+
   return (
     <>
       <DataCard
@@ -48,7 +65,14 @@ export function BudgetCategories({
         message="Couldn't load the Budget Categories."
         skeleton={<CategoriesSkeleton />}
       >
-        {(data) => <CategoryList budget={data} isCurrent={isCurrent} onOpen={openDialog} />}
+        {(data) => (
+          <CategoryList
+            budget={data}
+            isCurrent={isCurrent}
+            onOpen={openDialog}
+            onCorrect={isPastOpen && data.role === 'owner' ? openCorrection : null}
+          />
+        )}
       </DataCard>
       {dialog !== null && budget !== undefined && budget !== null && (
         <CategoryDialog
@@ -56,16 +80,21 @@ export function BudgetCategories({
           open={dialog.open}
           groupId={groupId}
           categoryId={dialog.categoryId}
-          // The newest copy of it, or the one it opened with if it is gone.
-          category={
-            dialog.category === null
-              ? null
-              : (budget.categories.find((kept) => kept.id === dialog.categoryId) ?? dialog.category)
-          }
+          category={dialog.category === null ? null : newest(budget, dialog.category)}
           members={budget.members}
           onClose={() => {
             setDialog((before) => before && { ...before, open: false });
           }}
+        />
+      )}
+      {corrected !== null && budget !== undefined && budget !== null && (
+        <CorrectAmountDialog
+          key={correction.opening}
+          open={correction.open}
+          groupId={groupId}
+          month={month}
+          category={newest(budget, corrected)}
+          onClose={correction.close}
         />
       )}
     </>

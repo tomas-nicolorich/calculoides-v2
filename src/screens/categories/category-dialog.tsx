@@ -1,11 +1,11 @@
 // The form for a new Budget Category, and for changing one.
 import { useState } from 'react';
 import type { ReactElement } from 'react';
-import { centsOf, largestAmount } from '../../money/money.ts';
 import { FormDialog } from '../ui/form-dialog.tsx';
 import { Field } from '../ui/form.tsx';
 import { IconPicker } from '../ui/icon-picker.tsx';
 import { Input } from '../ui/input.tsx';
+import { AmountField } from './amount-field.tsx';
 import { draftOf, fieldsOf, type Category, type Draft, type Member } from './category-draft.ts';
 import { MemberPicks } from './member-picks.tsx';
 import { useCategorySave } from './use-category-save.ts';
@@ -35,7 +35,6 @@ export function CategoryDialog({
   const [draft, setDraft] = useState(() => draftOf(category));
   const { save, pending, blocked, failure } = useCategorySave(isNew, onClose);
   const fields = fieldsOf(draft, category, members);
-  const wrongAmount = draft.amount !== '' && centsOf(draft.amount.trim()) === null;
 
   function change(changed: Partial<Draft>): void {
     setDraft((before) => ({ ...before, ...changed }));
@@ -75,27 +74,13 @@ export function CategoryDialog({
           readOnly={pending}
         />
       </Field>
-      <Field id="category-amount" label="Monthly Budget (€)">
-        <Input
-          id="category-amount"
-          type="number"
-          inputMode="decimal"
-          min="0"
-          max={largestAmount}
-          step="0.01"
-          placeholder="0.00"
-          required
-          aria-invalid={wrongAmount}
-          value={draft.amount}
-          onChange={(event) => {
-            change({ amount: event.target.value });
-          }}
-          readOnly={pending}
-        />
-        {wrongAmount && (
-          <p className="text-sm text-brand-expense">Enter an amount of 0 or more, like 250.00.</p>
-        )}
-      </Field>
+      <AmountField
+        typed={draft.amount}
+        readOnly={pending}
+        onType={(amount) => {
+          change({ amount });
+        }}
+      />
       <IconPicker
         icon={draft.icon}
         onChange={(icon) => {

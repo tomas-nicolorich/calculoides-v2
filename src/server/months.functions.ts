@@ -1,7 +1,7 @@
 import { createServerFn } from '@tanstack/react-start';
 import { getRequestHeaders } from '@tanstack/react-start/server';
 import { changeIncomes, type NewIncome } from './incomes.ts';
-import { listField, numberField, textField } from './input.ts';
+import { incomesField, textField } from './input.ts';
 import { monthBudget, monthMembers } from './months.ts';
 
 const oneMonth = (input: { groupId: string; month: string }) => ({
@@ -20,9 +20,6 @@ export const fetchMonthBudget = createServerFn({ method: 'GET' })
 export const submitIncomes = createServerFn({ method: 'POST' })
   .validator((input: { groupId: string; incomes: NewIncome[] }) => ({
     groupId: textField(input, 'groupId'),
-    incomes: listField(input, 'incomes').map((income) => ({
-      memberId: textField(income, 'memberId'),
-      incomeCents: numberField(income, 'incomeCents'),
-    })),
+    incomes: incomesField(input, 'incomes'),
   }))
   .handler(({ data }) => changeIncomes(getRequestHeaders(), data));

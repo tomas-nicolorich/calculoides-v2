@@ -12,12 +12,14 @@ export function CategoryRow({
   budget,
   isCurrent,
   onEdit,
+  onCorrect,
 }: {
   category: Category;
   /** The month the category is in. */
   budget: Budget;
   isCurrent: boolean;
   onEdit: () => void;
+  onCorrect: (() => void) | null;
 }): ReactElement {
   const [open, setOpen] = useState(false);
   const detailsId = useId();
@@ -37,7 +39,12 @@ export function CategoryRow({
       {open && (
         <div id={detailsId} className="space-y-3 px-4 pb-4">
           <CategoryQuotas category={category} budget={budget} />
-          <CategoryActions category={category} isCurrent={isCurrent} onEdit={onEdit} />
+          <CategoryActions
+            category={category}
+            isCurrent={isCurrent}
+            onEdit={onEdit}
+            onCorrect={onCorrect}
+          />
         </div>
       )}
     </li>
