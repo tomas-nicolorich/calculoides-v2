@@ -432,9 +432,12 @@ const tiles = {
 export function CategoryIcon({
   icon,
   size = 'md',
+  className,
 }: {
   icon: string | null;
   size?: keyof typeof tiles;
+  /** For a list with a colour of its own. */
+  className?: string;
 }): ReactElement {
   const { box, glyph } = tiles[size];
   return (
@@ -443,6 +446,7 @@ export function CategoryIcon({
       className={cn(
         'inline-grid flex-none place-items-center bg-brand-category/10 text-brand-category',
         box,
+        className,
       )}
     >
       {createElement(icons.get(knownIcon(icon)) ?? Folder, { size: glyph })}

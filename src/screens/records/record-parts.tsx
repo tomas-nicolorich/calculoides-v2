@@ -6,14 +6,17 @@ import { cn } from '../ui/cn.ts';
 /** A Member by their first name, and whether they have left the Group. */
 export function RecordMemberName({
   member,
+  isFull = false,
 }: {
   member: { name: string; colorIndex: number; isFormer: boolean };
+  /** The whole name, beside a bigger circle. */
+  isFull?: boolean;
 }): ReactElement {
   const [first] = member.name.trim().split(/\s+/u);
   return (
     <span className="inline-flex min-w-0 items-center gap-1.5">
-      <Avatar size="xs" name={member.name} colorIndex={member.colorIndex} />
-      <span className="truncate">{first}</span>
+      <Avatar size={isFull ? 'sm' : 'xs'} name={member.name} colorIndex={member.colorIndex} />
+      <span className="truncate">{isFull ? member.name : first}</span>
       {member.isFormer && (
         <span className="flex-none text-xs text-slate-400 dark:text-slate-500">(Former)</span>
       )}

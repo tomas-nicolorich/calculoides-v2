@@ -1,7 +1,9 @@
 // What an open category shows: a tile for each Member of the month.
 import type { CSSProperties, ReactElement } from 'react';
+import { ArrowRightLeft } from 'lucide-react';
 import { categoryLines, spendState, type CategoryLine } from '../../calculations/category.ts';
 import { formatMoney, formatPercentage } from '../../money/money.ts';
+import { partiesOf } from '../transfers/transfer-draft.ts';
 import { Avatar, memberColour } from '../ui/avatar.tsx';
 import { cn } from '../ui/cn.ts';
 import { ProgressMeter } from '../ui/progress-meter.tsx';
@@ -34,14 +36,32 @@ function Share({ line, colorIndex }: { line: CategoryLine; colorIndex: number })
   );
 }
 
+/** Records a Transfer from this Member's row. */
+function TransferButton({ name, onClick }: { name: string; onClick: () => void }): ReactElement {
+  return (
+    <button
+      type="button"
+      title="Initiate Transfer"
+      aria-label={`Transfer from ${name}`}
+      onClick={onClick}
+      className="cursor-pointer rounded p-1.5 text-brand-transfer hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-transfer dark:hover:bg-slate-800"
+    >
+      <ArrowRightLeft size={14} aria-hidden="true" />
+    </button>
+  );
+}
+
 function MemberQuota({
   member,
   line,
   colorIndex,
+  onTransfer,
 }: {
   member: Member;
   line: CategoryLine;
   colorIndex: number;
+  /** `null` where the User can record no Transfer from this row. */
+  onTransfer: (() => void) | null;
 }): ReactElement {
   const state = spendState(line.spent, line.quota);
   return (
@@ -52,6 +72,7 @@ function MemberQuota({
           <span className="truncate">{member.name}</span>
         </span>
         <span className="flex flex-none items-center gap-2">
+          {onTransfer !== null && <TransferButton name={member.name} onClick={onTransfer} />}
           <Share line={line} colorIndex={colorIndex} />
           <span className="font-mono text-sm font-medium tnum">{formatMoney(line.quota)}</span>
         </span>
@@ -77,10 +98,20 @@ function MemberQuota({
 export function CategoryQuotas({
   category,
   budget,
+  onTransfer,
 }: {
   category: Category;
   budget: Budget;
+  /** Records a Transfer from a Member, or `null` in a month that takes none. */
+  onTransfer: ((giver: Member) => void) | null;
 }): ReactElement {
+  // Someone needs quota to give, and the User someone to name with them.
+  const givesFrom = (member: Member, line: CategoryLine) =>
+    onTransfer !== null && line.quota > 0 && partiesOf(budget, member.id).receivers.length > 0
+      ? () => {
+          onTransfer(member);
+        }
+      : null;
   // In the month's order of Members, which gives each their colour.
   const lines = categoryLines(category, budget);
   return (
@@ -88,7 +119,13 @@ export function CategoryQuotas({
       {budget.members.map((member, index) => {
         const line = lines[index];
         return line === undefined ? null : (
-          <MemberQuota key={member.id} member={member} line={line} colorIndex={index} />
+          <MemberQuota
+            key={member.id}
+            member={member}
+            line={line}
+            colorIndex={index}
+            onTransfer={givesFrom(member, line)}
+          />
         );
       })}
     </ul>

@@ -65,8 +65,11 @@ function MoreSheet({
 export function PhoneTabBar({ user }: { user: ShownUser }): ReactElement {
   const groupId = useCurrentGroupId();
   const [open, setOpen] = useState(false);
+  const matchRoute = useMatchRoute();
   // Profile is reached through More, so More is the tab that stands for it.
-  const onProfile = useMatchRoute()({ to: '/profile' }) !== false;
+  const onProfile = matchRoute({ to: '/profile' }) !== false;
+  // Records links to Expenses, and stands for Transfers too.
+  const onTransfers = matchRoute({ to: '/transfers/$groupId' }) !== false;
 
   return (
     <>
@@ -104,7 +107,9 @@ export function PhoneTabBar({ user }: { user: ShownUser }): ReactElement {
             search={keepMonth}
             className={tabClass}
             activeProps={activeTab}
-            inactiveProps={inactiveTab}
+            inactiveProps={
+              onTransfers ? { ...activeTab, 'aria-current': 'page' as const } : inactiveTab
+            }
           >
             <Receipt size={20} aria-hidden="true" />
             Records

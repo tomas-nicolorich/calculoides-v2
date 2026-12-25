@@ -1,9 +1,9 @@
 import type { ReactElement } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { RecordRowsSkeleton } from '../records/record-list.tsx';
 import { RecordsLoad, RecordsScreen, useRecordsView } from '../records/records-screen.tsx';
 import { AddButton } from '../ui/add-button.tsx';
 import { ExpenseResults } from './expense-results.tsx';
-import { ExpenseRowsSkeleton } from './expense-rows.tsx';
 import { expensesQuery } from './queries.ts';
 import { useExpenseDialog } from './use-expense-dialog.tsx';
 
@@ -29,13 +29,12 @@ function Expenses({
       view={view}
       title="All Expenses"
       subtitle="Every recorded spend for this group"
-      hasDates
       actions={add !== undefined && <AddButton label="Add Expense" onClick={add} />}
     >
       <RecordsLoad
         query={query}
         message="Couldn't load the Expenses."
-        skeleton={<ExpenseRowsSkeleton />}
+        skeleton={<RecordRowsSkeleton testId="expenses-skeleton" />}
       >
         {(found) => (
           <ExpenseResults
@@ -57,7 +56,7 @@ function Expenses({
 
 /** The Expenses of one month, or between two dates. */
 export function ExpensesPage({ groupId }: { groupId: string }): ReactElement {
-  const view = useRecordsView(groupId);
+  const view = useRecordsView(groupId, { hasDates: true });
   // The key drops what was typed or opened for one month when another comes up.
   return <Expenses key={`${groupId}:${view.month}`} groupId={groupId} view={view} />;
 }

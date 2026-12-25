@@ -1,19 +1,11 @@
 // The fields of an Expense's form.
 import type { ReactElement } from 'react';
-import { largestAmount, centsOf } from '../../money/money.ts';
+import { Problem, RecordAmountField } from '../records/record-fields.tsx';
 import { DateField } from '../ui/date-field.tsx';
 import { Field } from '../ui/form.tsx';
 import { Input } from '../ui/input.tsx';
 import { Select } from '../ui/select.tsx';
 import type { Choices, ExpenseDraft } from './expense-draft.ts';
-
-function Problem({ message }: { message: string | null }): ReactElement | null {
-  return message === null ? null : (
-    <p role="alert" className="text-sm text-brand-expense">
-      {message}
-    </p>
-  );
-}
 
 /** A select for the Owner. Everyone else sees their own name. */
 function PaidBy({
@@ -69,9 +61,6 @@ export function ExpenseFields({
   pending: boolean;
   onChange: (changed: Partial<ExpenseDraft>) => void;
 }): ReactElement {
-  const amount = draft.amount.trim();
-  const wrongAmount = amount !== '' && (centsOf(amount) ?? 0) === 0;
-
   return (
     <>
       <Field id="expense-description" label="Description">
@@ -89,27 +78,14 @@ export function ExpenseFields({
         />
       </Field>
       <div className="grid grid-cols-2 items-start gap-4">
-        <Field id="expense-amount" label="Amount (€)">
-          <Input
-            id="expense-amount"
-            type="number"
-            inputMode="decimal"
-            min="0.01"
-            max={largestAmount}
-            step="0.01"
-            placeholder="0.00"
-            required
-            aria-invalid={wrongAmount}
-            value={draft.amount}
-            onChange={(event) => {
-              onChange({ amount: event.target.value });
-            }}
-            readOnly={pending}
-          />
-          {wrongAmount && (
-            <p className="text-sm text-brand-expense">Enter an amount above 0, like 25.50.</p>
-          )}
-        </Field>
+        <RecordAmountField
+          id="expense-amount"
+          value={draft.amount}
+          pending={pending}
+          onChange={(amount) => {
+            onChange({ amount });
+          }}
+        />
         <DateField
           id="expense-date"
           label="Date"

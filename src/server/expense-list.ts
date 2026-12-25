@@ -6,8 +6,8 @@ import { isUuid, type Transaction } from '../database/database.ts';
 import { expenses, periodCategories, periods } from '../database/schema.ts';
 import { may, type Actor, type Role } from '../permissions/permissions.ts';
 import { readAsMember } from './month-access.ts';
-import { pageOf, recordsPerPage } from './record-pages.ts';
-import { recordMembers, type RecordMember } from './record-people.ts';
+import { readPage, recordsPerPage } from './record-pages.ts';
+import type { RecordMember } from './record-people.ts';
 
 export interface ExpenseQuery {
   groupId: string;
@@ -115,19 +115,14 @@ async function read(
     .select({ count: count(), total: sum(expenses.amountCents) })
     .from(expenses)
     .where(wanted);
-  const found = totals?.count ?? 0;
-  const page = pageOf(query.page, found);
-  const rows = await rowsOf(transaction, wanted, page);
-  const memberOf = await recordMembers(transaction, {
+  const { rows, memberOf, head } = await readPage(transaction, actor, {
     groupId: query.groupId,
-    months: rows.map((row) => row.month),
-    selfId: actor.memberId,
+    asked: query.page,
+    count: totals?.count ?? 0,
+    rowsAt: (page) => rowsOf(transaction, wanted, page),
   });
   return {
-    role: actor.role,
-    page,
-    pageSize: recordsPerPage,
-    count: found,
+    ...head,
     // A sum of whole numbers comes as text, because it can outgrow a column.
     totalCents: Number(totals?.total ?? 0),
     expenses: rows.map((row) => ({

@@ -11,7 +11,8 @@ export interface Actor {
 
 /**
  * A rule about a record is told the Members it is in the name of: an Expense's
- * payer. The other rules look at the actor only.
+ * payer, or a Transfer's giver and receiver. The other rules look at the actor
+ * only.
  */
 type Rule = (actor: Actor, inNameOf: readonly string[]) => boolean;
 
@@ -37,6 +38,11 @@ const rules = {
   // so only the Owner can change who paid.
   'record-expense': ownerOrNamed,
   'delete-expense': ownerOrNamed,
+  // In an Open Period, named: the giver and the receiver. Nothing edits one.
+  'record-transfer': ownerOrNamed,
+  'delete-transfer': ownerOrNamed,
+  // Needed as well to record a Transfer with someone who has left the Group.
+  'record-for-former-member': ownerOnly,
   'leave-group': anyMember,
   'rename-group': ownerOnly,
   'change-owner': ownerOnly,

@@ -2,10 +2,12 @@
 import { useNavigate, useSearch } from '@tanstack/react-router';
 import { filtersOf, validateRecordSearch, type RecordFilters } from './record-search.ts';
 
-export function useRecordSearch() {
+/** A list without date filters (`hasDates`) pays no heed to dates in its address. */
+export function useRecordSearch({ hasDates }: { hasDates: boolean }) {
   const search = useSearch({ strict: false, select: validateRecordSearch });
   const navigate = useNavigate();
-  const filters = filtersOf(search);
+  const named = filtersOf(search);
+  const filters = hasDates ? named : { ...named, from: null, to: null };
 
   /** Changing what is filtered goes back to the first page. */
   function filter(changed: Partial<RecordFilters>): void {

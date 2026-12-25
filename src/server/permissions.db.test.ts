@@ -5,7 +5,7 @@ import { eq } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { everyone, flat } from '../../test/flat.ts';
 import { monthRows, withCategory, type Row } from '../../test/month-rows.ts';
-import { recordRows, withExpenses } from '../../test/record-rows.ts';
+import { recordRows, withRecords } from '../../test/record-rows.ts';
 import { database } from '../database/database.ts';
 import {
   attempts,
@@ -15,6 +15,7 @@ import {
   members,
   periodCategories,
   periodMembers,
+  transfers,
 } from '../database/schema.ts';
 import { deleteGroup, myGroups, openGroup } from './groups.ts';
 import { invite, listInvitations, removeInvitation, resendInvitation } from './invitations.ts';
@@ -27,13 +28,13 @@ import {
   renameGroup,
 } from './members.ts';
 
-/** A Group of the four, with one unanswered Invitation, one category and its Expenses. */
+/** A Group of the four, with one unanswered Invitation, one category and its records. */
 async function invitedFlat() {
   const group = await flat();
   const email = `${crypto.randomUUID()}@example.com`;
   await invite(group.people.Owner.headers, { groupId: group.groupId, email });
   const [invitation] = (await listInvitations(group.people.Owner.headers, group.groupId)) ?? [];
-  const made = await withExpenses(await withCategory(group));
+  const made = await withRecords(await withCategory(group));
   return { ...made, invitationId: invitation?.id ?? '' };
 }
 
@@ -180,6 +181,11 @@ async function stored(groupId: string) {
       .from(expenses)
       .where(eq(expenses.groupId, groupId))
       .orderBy(expenses.id),
+    transfers: await database
+      .select()
+      .from(transfers)
+      .where(eq(transfers.groupId, groupId))
+      .orderBy(transfers.id),
   };
 }
 

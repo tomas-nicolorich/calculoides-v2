@@ -3,7 +3,7 @@
 import { useId, useState } from 'react';
 import type { ReactElement } from 'react';
 import { CategoryActions } from './category-actions.tsx';
-import type { Budget, Category } from './category-draft.ts';
+import type { Budget, Category, Member } from './category-draft.ts';
 import { CategoryHeader } from './category-header.tsx';
 import { CategoryQuotas } from './category-quotas.tsx';
 
@@ -13,6 +13,7 @@ export function CategoryRow({
   isCurrent,
   onEdit,
   onCorrect,
+  onTransfer,
 }: {
   category: Category;
   /** The month the category is in. */
@@ -20,6 +21,8 @@ export function CategoryRow({
   isCurrent: boolean;
   onEdit: () => void;
   onCorrect: (() => void) | null;
+  /** Records a Transfer from a Member, or `null` in a month that takes none. */
+  onTransfer: ((giver: Member) => void) | null;
 }): ReactElement {
   const [open, setOpen] = useState(false);
   const detailsId = useId();
@@ -38,7 +41,7 @@ export function CategoryRow({
       />
       {open && (
         <div id={detailsId} className="space-y-3 px-4 pb-4">
-          <CategoryQuotas category={category} budget={budget} />
+          <CategoryQuotas category={category} budget={budget} onTransfer={onTransfer} />
           <CategoryActions
             category={category}
             isCurrent={isCurrent}

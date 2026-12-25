@@ -15,22 +15,35 @@ import { useRecordSearch } from './use-record-search.ts';
 // The extra room below, on phones, keeps the round add button off the last row.
 const pageClass = 'p-4 pb-20 md:p-8 mx-auto space-y-8';
 
-/** The month on screen, and what its address filters. */
-export function useRecordsView(groupId: string) {
+/**
+ * The month on screen, and what its address filters. With `hasDates`, the list
+ * can be filtered between two dates.
+ */
+export function useRecordsView(groupId: string, { hasDates }: { hasDates: boolean }) {
   const month = useMonth(groupId);
-  const records = useRecordSearch();
-  return { ...month, records };
+  const records = useRecordSearch({ hasDates });
+  return { ...month, hasDates, records };
 }
 
 type View = ReturnType<typeof useRecordsView>;
 
+/** The filters of the list, above it in its card, or in a card of their own. */
+function ListCard({ filters, children }: { filters: ReactNode; children: ReactNode }) {
+  return (
+    <Card className="space-y-3">
+      {filters}
+      {children}
+    </Card>
+  );
+}
+
 export function RecordsScreen({
   groupId,
-  view: { group, month, isArchived, select, records },
+  view: { group, month, isArchived, select, hasDates, records },
   title,
   subtitle,
-  hasDates = false,
   width = 'max-w-7xl',
+  filtersApart = false,
   actions,
   children,
 }: {
@@ -38,9 +51,9 @@ export function RecordsScreen({
   view: View;
   title: string;
   subtitle: string;
-  /** The list can be filtered between two dates. */
-  hasDates?: boolean;
   width?: string;
+  /** The filters have a card of their own. */
+  filtersApart?: boolean;
   /** The page's own buttons, after "Filters". */
   actions?: ReactNode;
   /** The list, inside the card. */
@@ -56,6 +69,17 @@ export function RecordsScreen({
       </div>
     );
   }
+
+  const filters = filtersOpen && (
+    <RecordFilters
+      groupId={groupId}
+      month={records.isDated ? null : month}
+      filters={records.filters}
+      dates={hasDates ? dateLimits(group.data?.months) : undefined}
+      onChange={records.filter}
+      onClear={records.clear}
+    />
+  );
 
   return (
     <div className={`${pageClass} ${width}`}>
@@ -85,19 +109,8 @@ export function RecordsScreen({
         />
       )}
       {isArchived && <ArchivedNotice />}
-      <Card className="space-y-3">
-        {filtersOpen && (
-          <RecordFilters
-            groupId={groupId}
-            month={records.isDated ? null : month}
-            filters={records.filters}
-            dates={hasDates ? dateLimits(group.data?.months) : undefined}
-            onChange={records.filter}
-            onClear={records.clear}
-          />
-        )}
-        {children}
-      </Card>
+      {filtersApart && filtersOpen && <Card>{filters}</Card>}
+      <ListCard filters={!filtersApart && filters}>{children}</ListCard>
     </div>
   );
 }

@@ -1,11 +1,11 @@
 // The saves of an Expense: recording or changing it, and deleting it.
-import { monthAndYear } from '../../calendar/months.ts';
 import {
   submitExpense,
   submitExpenseDeletion,
   submitNewExpense,
 } from '../../server/expenses.functions.ts';
 import { monthRefusal } from '../month/month-refusal.ts';
+import { recordRefusal, type Named } from '../records/record-refusal.ts';
 import { useSave } from '../use-save.ts';
 import type { expenseFieldsOf } from './expense-draft.ts';
 
@@ -18,19 +18,6 @@ interface Which {
 }
 
 type Sent = NonNullable<ReturnType<typeof expenseFieldsOf>> & Which;
-
-/** The Group, to say when it starts. */
-interface Named {
-  name: string;
-  months: readonly { month: string }[];
-}
-
-function startOf(group: Named | null | undefined, month: string): string {
-  const first = group?.months[0]?.month;
-  return group === null || group === undefined || first === undefined
-    ? `This Group has no ${monthAndYear(month)}, so this wasn't saved.`
-    : `${group.name} starts in ${monthAndYear(first)}.`;
-}
 
 function explainFor(group: Named | null | undefined) {
   return (result: Result): string | null => {
@@ -47,20 +34,18 @@ function explainFor(group: Named | null | undefined) {
       case 'deleted': {
         return "This Expense was deleted, so this wasn't saved.";
       }
-      case 'missing': {
-        return startOf(group, result.month);
-      }
       case 'refused': {
         return result.role === null
           ? monthRefusal(result)
           : "Only the Owner can change an Expense someone else paid, so this wasn't saved.";
       }
       case 'archived':
+      case 'missing':
       case 'future': {
         break;
       }
     }
-    return monthRefusal(result);
+    return recordRefusal(result, group);
   };
 }
 

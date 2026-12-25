@@ -27,7 +27,7 @@ export function RecentList({
 }: {
   subtitle: string;
   /** Where "View All" leads, for the same month. */
-  page: '/expenses/$groupId';
+  page: '/expenses/$groupId' | '/transfers/$groupId';
   groupId: string;
   items: RecentItem[];
   /** What to say in place of the rows. */

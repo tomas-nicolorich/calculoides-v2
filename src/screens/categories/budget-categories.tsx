@@ -5,6 +5,7 @@ import type { ReactElement } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useOpening } from '../members/use-opening.ts';
 import { monthBudgetQuery } from '../month/queries.ts';
+import { useTransferDialog } from '../transfers/transfer-dialog.tsx';
 import { DataCard } from '../ui/data-card.tsx';
 import { CategoryDialog } from './category-dialog.tsx';
 import type { Budget, Category } from './category-draft.ts';
@@ -41,6 +42,7 @@ export function BudgetCategories({
   const [dialog, setDialog] = useState<OpenedDialog | null>(null);
   const correction = useOpening();
   const [corrected, setCorrected] = useState<Category | null>(null);
+  const transfer = useTransferDialog(groupId, month);
   const budget = query.data;
 
   function openDialog(category: Category | null): void {
@@ -71,6 +73,8 @@ export function BudgetCategories({
             isCurrent={isCurrent}
             onOpen={openDialog}
             onCorrect={isPastOpen && data.role === 'owner' ? openCorrection : null}
+            // Both kinds of Open Period take Transfers.
+            onTransfer={isCurrent || isPastOpen ? transfer.record : null}
           />
         )}
       </DataCard>
@@ -97,6 +101,7 @@ export function BudgetCategories({
           onClose={correction.close}
         />
       )}
+      {transfer.dialog}
     </>
   );
 }

@@ -7,6 +7,7 @@ import { listExpenses } from '../src/server/expense-list.ts';
 import { createExpense, deleteExpense, editExpense } from '../src/server/expenses.ts';
 import { recordChoices } from '../src/server/record-choices.ts';
 import type { MonthFlat, Row, Who } from './flat.ts';
+import { transferRows, withTransfers, type TransferFlat } from './transfer-rows.ts';
 
 /** A flat with an Expense of today for each of those its month counts. */
 type RecordFlat = MonthFlat & { expenseIds: Record<Who, string> };
@@ -31,8 +32,12 @@ function expense({ groupId, categoryId }: MonthFlat, expenseId: string, payerId:
   };
 }
 
-/** Gives the flat its Expenses, which its Owner records. */
-export async function withExpenses(group: MonthFlat): Promise<RecordFlat> {
+/** Gives the flat its Expenses and Transfers, which its Owner records. */
+export async function withRecords(group: MonthFlat): Promise<RecordFlat & TransferFlat> {
+  return withTransfers(await withExpenses(group));
+}
+
+async function withExpenses(group: MonthFlat): Promise<RecordFlat> {
   const record = async (who: Who) => {
     const expenseId = randomUUID();
     const { memberId } = group.people[who];
@@ -55,7 +60,7 @@ export async function withExpenses(group: MonthFlat): Promise<RecordFlat> {
 const othersExpense = ({ expenseIds }: RecordFlat, who: Who) =>
   who === 'Member' ? expenseIds.Owner : expenseIds.Member;
 
-export const recordRows: Row<RecordFlat>[] = [
+const expenseRows: Row<RecordFlat>[] = [
   {
     action: 'record an Expense they paid',
     allowed: ['Owner', 'Member'],
@@ -137,3 +142,5 @@ export const recordRows: Row<RecordFlat>[] = [
       (await recordChoices(people[who].headers, { groupId, month: null })) !== null,
   },
 ];
+
+export const recordRows: Row<RecordFlat & TransferFlat>[] = [...expenseRows, ...transferRows];

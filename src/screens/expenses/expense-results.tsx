@@ -1,10 +1,10 @@
 // What the Expenses page found: the count and total of every match, the rows of
 // this page, or what to say when there are none.
 import type { ReactElement } from 'react';
-import { Info, Plus } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { monthAndYear } from '../../calendar/months.ts';
 import { formatMoney } from '../../money/money.ts';
-import { ClearFilters } from '../records/record-filters.tsx';
+import { EmptyList, ListSummary, PhoneHint } from '../records/record-list.tsx';
 import { Button } from '../ui/button.tsx';
 import { Pagination } from '../ui/pagination.tsx';
 import { ExpenseRows } from './expense-rows.tsx';
@@ -25,13 +25,12 @@ function Empty({
   onClear,
   onAdd,
 }: Pick<Actions, 'onClear' | 'onAdd'> & { month: string; isFiltered: boolean }): ReactElement {
+  if (isFiltered) {
+    return <EmptyList message="No expenses match these filters." onClear={onClear} />;
+  }
   return (
-    <div className="flex flex-col items-center gap-3 py-12 text-center">
-      <p className="text-sm text-slate-400">
-        {isFiltered ? 'No expenses match these filters.' : `No expenses in ${monthAndYear(month)}.`}
-      </p>
-      {isFiltered && <ClearFilters onClick={onClear} />}
-      {!isFiltered && onAdd !== undefined && (
+    <EmptyList message={`No expenses in ${monthAndYear(month)}.`}>
+      {onAdd !== undefined && (
         <Button
           variant="cta"
           size="sm"
@@ -41,7 +40,7 @@ function Empty({
           Add Expense
         </Button>
       )}
-    </div>
+    </EmptyList>
   );
 }
 
@@ -51,12 +50,11 @@ function Hint({ found }: { found: ExpensePage }): ReactElement | null {
     return null;
   }
   return (
-    <p className="flex items-center gap-1.5 text-xs text-slate-500 md:hidden dark:text-slate-400">
-      <Info size={14} aria-hidden="true" />
+    <PhoneHint>
       {found.role === 'owner'
         ? 'Tap an Expense to edit it.'
         : 'Tap an Expense you paid to edit it.'}
-    </p>
+    </PhoneHint>
   );
 }
 
@@ -75,18 +73,20 @@ export function ExpenseResults({
   }
   return (
     <div className="space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-slate-500 dark:text-slate-400">
-        <p>
-          Showing <strong>{found.expenses.length}</strong> of {found.count}{' '}
-          {found.count === 1 ? 'expense' : 'expenses'}
-        </p>
-        <p>
-          Total{' '}
-          <strong className="font-mono text-slate-900 tnum dark:text-white">
-            {formatMoney(found.totalCents)}
-          </strong>
-        </p>
-      </div>
+      <ListSummary
+        shown={found.expenses.length}
+        count={found.count}
+        one="expense"
+        many="expenses"
+        total={
+          <p>
+            Total{' '}
+            <strong className="font-mono text-slate-900 tnum dark:text-white">
+              {formatMoney(found.totalCents)}
+            </strong>
+          </p>
+        }
+      />
       <Hint found={found} />
       <ExpenseRows expenses={found.expenses} onEdit={onEdit} onDelete={onDelete} />
       <Pagination page={found.page} pageSize={found.pageSize} total={found.count} onPage={onPage} />
