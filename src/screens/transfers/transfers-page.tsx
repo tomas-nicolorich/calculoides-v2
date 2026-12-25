@@ -1,10 +1,11 @@
 import type { ReactElement } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { monthAndYear } from '../../calendar/months.ts';
+import { DeleteAll } from '../records/delete-all.tsx';
 import { EmptyList, ListSummary, PhoneHint, RecordRowsSkeleton } from '../records/record-list.tsx';
 import { RecordsLoad, RecordsScreen, useRecordsView } from '../records/records-screen.tsx';
 import { Pagination } from '../ui/pagination.tsx';
-import { transfersQuery, type TransferPage } from './queries.ts';
+import { monthTransfersQuery, transfersQuery, type TransferPage } from './queries.ts';
 import { useTransferDetails } from './transfer-details.tsx';
 import { TransferRows } from './transfer-rows.tsx';
 
@@ -90,6 +91,7 @@ function Transfers({
   const query = useQuery(
     transfersQuery(groupId, { month, ...records.filters, page: records.page }),
   );
+  const total = useQuery(monthTransfersQuery(groupId, month));
 
   return (
     <RecordsScreen
@@ -99,6 +101,7 @@ function Transfers({
       subtitle={`History of transfers for ${group.data?.name ?? 'this group'}`}
       width="max-w-4xl"
       filtersApart
+      actions={<DeleteAll groupId={groupId} view={view} records="transfers" total={total} />}
     >
       <RecordsLoad
         query={query}

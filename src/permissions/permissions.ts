@@ -41,6 +41,8 @@ const rules = {
   // In an Open Period, named: the giver and the receiver. Nothing edits one.
   'record-transfer': ownerOrNamed,
   'delete-transfer': ownerOrNamed,
+  // "Delete all" the Expenses or the Transfers of one Open Period.
+  'delete-all-records': ownerOnly,
   // Needed as well to record a Transfer with someone who has left the Group.
   'record-for-former-member': ownerOnly,
   'leave-group': anyMember,

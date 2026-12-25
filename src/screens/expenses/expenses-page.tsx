@@ -1,10 +1,11 @@
 import type { ReactElement } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { DeleteAll } from '../records/delete-all.tsx';
 import { RecordRowsSkeleton } from '../records/record-list.tsx';
 import { RecordsLoad, RecordsScreen, useRecordsView } from '../records/records-screen.tsx';
 import { AddButton } from '../ui/add-button.tsx';
 import { ExpenseResults } from './expense-results.tsx';
-import { expensesQuery } from './queries.ts';
+import { expensesQuery, monthExpensesQuery } from './queries.ts';
 import { useExpenseDialog } from './use-expense-dialog.tsx';
 
 function Expenses({
@@ -22,6 +23,7 @@ function Expenses({
     addDescription: 'Record a spend and assign it to the member who paid.',
   });
   const add = isArchived ? undefined : dialogs.add;
+  const total = useQuery(monthExpensesQuery(groupId, month));
 
   return (
     <RecordsScreen
@@ -29,7 +31,12 @@ function Expenses({
       view={view}
       title="All Expenses"
       subtitle="Every recorded spend for this group"
-      actions={add !== undefined && <AddButton label="Add Expense" onClick={add} />}
+      actions={
+        <>
+          <DeleteAll groupId={groupId} view={view} records="expenses" total={total} />
+          {add !== undefined && <AddButton label="Add Expense" onClick={add} />}
+        </>
+      }
     >
       <RecordsLoad
         query={query}

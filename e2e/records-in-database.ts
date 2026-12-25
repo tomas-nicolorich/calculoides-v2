@@ -27,10 +27,15 @@ export async function transfersInDatabase(
   );
 }
 
-/** `count` Expenses in the category, paid by the Member of that name. */
+/** `count` Expenses in the category, paid by the Member of that name, today or on `date`. */
 export async function expensesInDatabase(
   { url, groupId }: Where,
-  { paidBy, description, count = 1 }: { paidBy: string; description: string; count?: number },
+  {
+    paidBy,
+    description,
+    count = 1,
+    date = today(),
+  }: { paidBy: string; description: string; count?: number; date?: string },
 ): Promise<void> {
   await inDatabase(url, (client) =>
     client.query(
@@ -41,7 +46,7 @@ export async function expensesInDatabase(
           where members.group_id = $1 and users.name = $2),
          $3, 100, $4
        from generate_series(1, $5)`,
-      [groupId, paidBy, description, today(), count],
+      [groupId, paidBy, description, date, count],
     ),
   );
 }

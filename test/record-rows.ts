@@ -3,6 +3,7 @@
 // database tests: it loads the app, which reads its settings on import.
 import { randomUUID } from 'node:crypto';
 import { currentMonth, today } from '../src/calendar/today.ts';
+import { deleteAll } from '../src/server/delete-all.ts';
 import { listExpenses } from '../src/server/expense-list.ts';
 import { createExpense, deleteExpense, editExpense } from '../src/server/expenses.ts';
 import { recordChoices } from '../src/server/record-choices.ts';
@@ -143,4 +144,17 @@ const expenseRows: Row<RecordFlat>[] = [
   },
 ];
 
-export const recordRows: Row<RecordFlat & TransferFlat>[] = [...expenseRows, ...transferRows];
+const emptyingRows: Row<MonthFlat>[] = (['expenses', 'transfers'] as const).map((records) => ({
+  action: `delete all the ${records} of a month`,
+  allowed: ['Owner'],
+  attempt: async ({ groupId, people }, who) => {
+    const sent = { groupId, month: currentMonth(), records };
+    return (await deleteAll(people[who].headers, sent)).outcome === 'done';
+  },
+}));
+
+export const recordRows: Row<RecordFlat & TransferFlat>[] = [
+  ...expenseRows,
+  ...transferRows,
+  ...emptyingRows,
+];
