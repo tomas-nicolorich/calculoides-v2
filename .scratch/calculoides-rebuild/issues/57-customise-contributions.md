@@ -33,10 +33,12 @@ A Member saves more or less than Income Split suggests and sees what that does t
 - "Over Balance" shows on a row inside and outside Adjust. The old-feature report kept it inside Adjust only. It reads: "What this Member saves across all Savings Goals is more than their Remaining Balance for {Month}. You can still save."
 - A Member whose Remaining Balance is below zero shows "Over Balance" on every card, even beside a Contribution of €0.
 - Several goals can be in Adjust at once. Each warning counts the other goals as they are saved.
-- Opening Edit on any goal ends every open Adjust, and drops what was typed there.
+- Opening Edit on a goal ends the Adjust of that goal, and drops what was typed there. The Adjust of other goals stays. Edit can't be picked while that goal's Adjust is saving; Delete can, because it leaves the card as it is.
 - A customised amount stays customised until it is reset, even when typed back to what Income Split gives. A row that follows Income Split and is typed back to its amount isn't saved.
+- Data that is loaded again during Adjust moves the rows the User didn't change. A row counts as changed when it asks for something other than what was stored when they changed it, so a row typed back, and a Reset on a row with nothing to reset, follow the new data. A changed row wins (last save wins).
 - Reset to Income Split resets only the rows the User may change. Undo Reset also drops what was typed since.
-- If the goal was deleted while someone adjusted it, its card goes, and the page says the Contributions weren't saved, with a Dismiss button.
+- A goal that is reached or deleted while someone adjusts it ends Adjust for good, and the page says the Contributions weren't saved, with a Dismiss button, once for each goal. It says so even if nothing was typed. After a save whose answer was lost, a reached goal keeps Adjust until Cancel, because nothing is known to be unsaved. The User's own save or Delete says nothing.
+- When the month turns, the cards and drafts stay, under the old month's name, until the new month has loaded. Then the figures and the ceiling follow it.
 
 To try it, run `bun run db:seed`, log in as Ada, open Savings in Example flat and press Adjust. Typing 5000 as Ada's Contribution shows the warning.
 
@@ -45,3 +47,4 @@ To try it, run `bun run db:seed`, log in as Ada, open Savings in Example flat an
 - `saveContributions` in `src/server/savings.ts` customises and resets (`amountCents: null`) rows of one goal, all or none. The actions are `change-own-contribution` and `change-others-contribution`.
 - `areCurrentMembers` in `src/permissions/change-group.ts` says whether Members are current.
 - `RowAmountInput` in `src/screens/ui/amount-field.tsx` is the amount field of a Member's line.
+- `useAdjusting` in `src/screens/savings/adjusting.tsx` holds which goals are in Adjust. Browser tests of Savings share `e2e/savings-screen.ts`, and Adjust meeting other changes is in `e2e/savings-adjust.spec.ts`.
