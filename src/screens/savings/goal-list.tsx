@@ -1,4 +1,5 @@
 // The Group's Savings Goals as cards, their skeleton, and what shows without any.
+import { useState } from 'react';
 import type { ReactElement } from 'react';
 import type { Budget } from '../month/queries.ts';
 import { Button } from '../ui/button.tsx';
@@ -6,6 +7,7 @@ import { Card } from '../ui/card.tsx';
 import { cn } from '../ui/cn.ts';
 import { Skeleton } from '../ui/skeleton.tsx';
 import { GoalCard } from './goal-card.tsx';
+import { viewOf } from './goal-view.ts';
 import type { Goal } from './queries.ts';
 
 export function GoalListSkeleton(): ReactElement {
@@ -35,12 +37,15 @@ export function NoGoals({ onAdd }: { onAdd: () => void }): ReactElement {
 }
 
 export function GoalList({
+  groupId,
   goals,
   budget,
   currentMonth,
   onEdit,
   onDelete,
+  onGone,
 }: {
+  groupId: string;
   goals: Goal[];
   /** The Current Period, whose incomes split the Contributions. */
   budget: Budget;
@@ -48,7 +53,13 @@ export function GoalList({
   onEdit: (goal: Goal) => void;
   /** Offered to the Owner only. */
   onDelete: (goal: Goal) => void;
+  /** Adjust's save found a goal deleted. */
+  onGone: (name: string) => void;
 }): ReactElement {
+  // The IDs of the goals in Adjust, which can be several.
+  const [adjusting, setAdjusting] = useState<ReadonlySet<string>>(() => new Set());
+  const saved = goals.map((goal) => viewOf(goal, budget.members, currentMonth).contributions);
+
   return (
     <section aria-labelledby="current-goals" className="space-y-4">
       <h2
@@ -61,13 +72,25 @@ export function GoalList({
       <div
         className={cn('grid grid-cols-1 items-start gap-6', goals.length > 1 && 'md:grid-cols-2')}
       >
-        {goals.map((goal) => (
+        {goals.map((goal, position) => (
           <GoalCard
             key={goal.id}
+            groupId={groupId}
             goal={goal}
-            members={budget.members}
+            budget={budget}
             currentMonth={currentMonth}
+            others={saved.filter((_, index) => index !== position)}
+            isAdjusting={adjusting.has(goal.id)}
+            onAdjust={() => {
+              setAdjusting((before) => new Set([...before, goal.id]));
+            }}
+            onAdjusted={() => {
+              setAdjusting((before) => new Set([...before].filter((id) => id !== goal.id)));
+            }}
+            onGone={onGone}
             onEdit={() => {
+              // The form and Adjust are never both at work.
+              setAdjusting(new Set());
               onEdit(goal);
             }}
             onDelete={

@@ -4,9 +4,9 @@
 import { randomUUID } from 'node:crypto';
 import { currentMonth } from '../src/calendar/today.ts';
 import { monthAfter } from '../src/calendar/months.ts';
-import { createGoal, deleteGoal, editGoal } from '../src/server/savings.ts';
+import { createGoal, deleteGoal, editGoal, saveContributions } from '../src/server/savings.ts';
 import { goalWith } from './rent-flat.ts';
-import type { flat, Row } from './flat.ts';
+import type { flat, Row, Who } from './flat.ts';
 
 type Group = Awaited<ReturnType<typeof flat>> & { goalId: string };
 
@@ -23,13 +23,49 @@ function goal(groupId: string, goalId: string) {
   };
 }
 
-/** Gives the flat one Savings Goal, in which its Member has a Contribution of their own. */
+/**
+ * Gives the flat one Savings Goal, in which its Owner and its Member each have a
+ * Contribution of their own.
+ */
 export async function withGoal<Flat extends Awaited<ReturnType<typeof flat>>>(
   group: Flat,
 ): Promise<Flat & { goalId: string }> {
-  const goalId = await goalWith(group.groupId, [group.people.Member.memberId]);
+  const { Owner, Member } = group.people;
+  const goalId = await goalWith(group.groupId, [Owner.memberId, Member.memberId]);
   return { ...group, goalId };
 }
+
+/** The two things a Member can do to a Contribution, and what each sends. */
+const changes = [
+  { verb: 'customise', amountCents: 100 },
+  { verb: 'reset', amountCents: null },
+];
+
+/** A Member's own Contribution, and then another's, which is the Owner's alone. */
+const contributionRows: Row<Group>[] = changes.flatMap(({ verb, amountCents }): Row<Group>[] => {
+  const attemptOn =
+    (of: (group: Group, who: Who) => string) =>
+    async (group: Group, who: Who): Promise<boolean> => {
+      const { groupId, goalId, people } = group;
+      const contributions = [{ memberId: of(group, who), amountCents }];
+      const sent = { groupId, goalId, contributions };
+      return (await saveContributions(people[who].headers, sent)).outcome === 'done';
+    };
+  return [
+    {
+      action: `${verb} their own Contribution`,
+      allowed: ['Owner', 'Member'],
+      attempt: attemptOn(({ people }, who) => people[who].memberId),
+    },
+    {
+      action: `${verb} another Member’s Contribution`,
+      allowed: ['Owner'],
+      attempt: attemptOn(
+        ({ people }, who) => (who === 'Member' ? people.Owner : people.Member).memberId,
+      ),
+    },
+  ];
+});
 
 export const goalRows: Row<Group>[] = [
   {
@@ -52,4 +88,5 @@ export const goalRows: Row<Group>[] = [
     attempt: async ({ groupId, goalId, people }, who) =>
       (await deleteGoal(people[who].headers, { groupId, goalId })).outcome === 'done',
   },
+  ...contributionRows,
 ];

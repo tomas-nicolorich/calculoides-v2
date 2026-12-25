@@ -98,6 +98,14 @@ function incomesField(input: unknown, name: string) {
   }));
 }
 
+/** A list of Contributions, each with whose it is: an amount, or `null` for Income Split. */
+export function contributionsField(input: unknown, name: string) {
+  return listField(input, name).map((row) => ({
+    memberId: textField(row, 'memberId'),
+    amountCents: isNull(row, 'amountCents') ? null : numberField(row, 'amountCents'),
+  }));
+}
+
 /** A password, as typed: spaces count. Better Auth checks how long a new one is. */
 export function passwordField(input: unknown, name = 'password'): string {
   const value = textOf(input, name);

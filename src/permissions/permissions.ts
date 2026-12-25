@@ -52,6 +52,9 @@ const rules = {
   'create-goal': anyMember,
   'edit-goal': anyMember,
   'delete-goal': ownerOnly,
+  // Customising and resetting alike. See server/savings.ts for which of the two it is.
+  'change-own-contribution': anyMember,
+  'change-others-contribution': ownerOnly,
   'leave-group': anyMember,
   'rename-group': ownerOnly,
   'change-owner': ownerOnly,

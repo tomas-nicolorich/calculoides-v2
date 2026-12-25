@@ -9,6 +9,7 @@ import { failAnswersWith } from './answers.ts';
 import { test } from './app.ts';
 import { heading, signUpAndConfirm } from './journey.ts';
 import { addMember, createGroup, inDatabase, makeOwner } from './members-page.ts';
+import { categoryInDatabase, monthBefore } from './months.ts';
 
 const month = currentMonth();
 /** Four months to save in, after this one and before the target month. */
@@ -75,6 +76,10 @@ async function pickMonth(dialog: Locator, wanted: string): Promise<void> {
   await expect(picker).toBeHidden();
 }
 
+const adjust = (goal: Locator) => goal.getByRole('button', { name: 'Adjust' }).click();
+
+const warning = (goal: Locator) => goal.getByRole('button', { name: /^Over Balance/u });
+
 async function chooseMenu(page: Page, item: 'Edit' | 'Delete'): Promise<void> {
   await page.getByRole('button', { name: 'Options for Sofa' }).click();
   await page.getByRole('menuitem', { name: item }).click();
@@ -136,6 +141,153 @@ test('the first Savings Goal is added, changed and deleted', async ({ page, app 
   await confirmation.getByRole('button', { name: 'Delete Savings Goal' }).click();
 
   await expect(page.getByRole('dialog')).toBeHidden();
+  await expect(page.getByText('No Savings Goals found.')).toBeVisible();
+});
+
+test('a Savings Goal is created, and a Contribution customised', async ({ page, app }) => {
+  await savings(page, app);
+  await page.getByRole('button', { name: 'Add your first Savings Goal' }).click();
+  const dialog = page.getByRole('dialog', { name: 'New Savings Goal' });
+  await dialog.getByLabel('Name').fill('Sofa');
+  await dialog.getByLabel('Target (€)').fill('1250');
+  await dialog.getByLabel('Current Amount (€)').fill('250');
+  await pickMonth(dialog, inFive);
+  await dialog.getByRole('button', { name: 'Save Savings Goal' }).click();
+  await expect(page.getByRole('dialog')).toBeHidden();
+  const goal = card(page);
+  const adas = goal.getByLabel('Contribution for Ada');
+  const onIncomeSplit = [/Ada75\.0%€187\.50$/u, /Mel Member25\.0%€62\.50$/u];
+  await expect(contributions(page)).toHaveText(onIncomeSplit);
+
+  await adjust(goal);
+  await expect(adas).toHaveValue('187.50');
+  await adas.fill('100');
+
+  // €162.50 a month takes seven months for the €1,000 still to save.
+  await expect(goal).toContainText('€162.50/mo');
+  await expect(goal).toContainText(`Projected Date: ${monthAndYear(monthAfter(month, 7))}`);
+  await expect(under(goal, 'Projected Date')).toContainText(monthAndYear(monthAfter(month, 4)));
+  await goal.getByRole('button', { name: 'Cancel' }).click();
+  await expect(contributions(page)).toHaveText(onIncomeSplit);
+
+  await adjust(goal);
+  await expect(adas).toHaveValue('187.50');
+  await adas.fill('-5');
+  await expect(goal.getByRole('alert')).toContainText('Enter a valid non-negative amount for Ada.');
+  await expect(goal.getByRole('button', { name: 'Save Changes' })).toBeDisabled();
+  await adas.fill('100');
+  await goal.getByRole('button', { name: 'Save Changes' }).click();
+
+  await expect(adas).toHaveCount(0);
+  await expect(goal).toContainText('Delayed 2mo');
+  await expect(under(goal, 'Projected Date')).toContainText(monthAndYear(monthAfter(month, 7)));
+  const custom = [/Ada75\.0%Customised Contribution€100\.00$/u, /€62\.50$/u];
+  await expect(contributions(page)).toHaveText(custom);
+  await page.reload();
+  await expect(contributions(page)).toHaveText(custom);
+
+  await adjust(goal);
+  await goal.getByRole('button', { name: 'Reset to Income Split' }).click();
+  await expect(adas).toHaveValue('187.50');
+  await goal.getByRole('button', { name: 'Undo Reset' }).click();
+  await expect(adas).toHaveValue('100.00');
+  await goal.getByRole('button', { name: 'Reset to Income Split' }).click();
+  await goal.getByRole('button', { name: 'Save Changes' }).click();
+
+  await expect(adas).toHaveCount(0);
+  await expect(contributions(page)).toHaveText(onIncomeSplit);
+  await expect(goal).toContainText('On Track');
+});
+
+test('Over Balance warns about all Savings Goals together, and lets them be saved', async ({
+  page,
+  app,
+}) => {
+  const { groupId } = await savings(page, app);
+  // Ada's quota is €2,610 of it, which leaves her €390. Mel is left with €130.
+  await categoryInDatabase(app.databaseUrl, groupId, { name: 'Rent', amountCents: 348_000 });
+  // A month with more left, which doesn't count.
+  const past = await monthBefore(app.databaseUrl, groupId);
+  await inDatabase(app.databaseUrl, (client) =>
+    client.query(
+      'update period_categories set amount_cents = 0 where group_id = $1 and month < $2',
+      [groupId, month],
+    ),
+  );
+  await goalInDatabase(app.databaseUrl, groupId, inFive);
+  await goalInDatabase(app.databaseUrl, groupId, inFive, 'Car');
+  await page.goto(`/dashboard/${groupId}`);
+  await expect(page.getByRole('list', { name: 'Remaining Balance per Member' })).toContainText(
+    '€390.00',
+  );
+  await page.goto(`/savings/${groupId}?month=${past}`);
+  const sofa = card(page);
+  const car = card(page, 'Car');
+  // Ada saves €187.50 toward each, and €375 of €390 is fine.
+  await expect(contributions(page)).toHaveText([/€187\.50$/u, /€62\.50$/u]);
+  await expect(warning(sofa)).toHaveCount(0);
+
+  await adjust(sofa);
+  await sofa.getByLabel('Contribution for Ada').fill('210');
+
+  await expect(warning(sofa)).toHaveCount(1);
+  // The other card still counts what is saved.
+  await expect(warning(car)).toHaveCount(0);
+  await warning(sofa).click();
+  await expect(page.getByRole('dialog', { name: 'Over Balance' })).toContainText(
+    `What this Member saves across all Savings Goals is more than their Remaining Balance for ${monthAndYear(month)}. You can still save.`,
+  );
+  await page.keyboard.press('Escape');
+  await sofa.getByRole('button', { name: 'Save Changes' }).click();
+
+  await expect(sofa.getByLabel('Contribution for Ada')).toHaveCount(0);
+  await expect(warning(sofa)).toHaveCount(1);
+  await expect(warning(car)).toHaveCount(1);
+});
+
+test('opening Edit ends Adjust, and another Member adjusts only their own row', async ({
+  page,
+  app,
+}) => {
+  const { groupId, mel } = await savings(page, app);
+  await goalInDatabase(app.databaseUrl, groupId, inFive);
+  await page.reload();
+  const goal = card(page);
+  await adjust(goal);
+  await goal.getByLabel('Contribution for Ada').fill('100');
+
+  await chooseMenu(page, 'Edit');
+  await page
+    .getByRole('dialog', { name: 'Edit Savings Goal' })
+    .getByRole('button', { name: 'Cancel' })
+    .click();
+
+  await expect(goal.getByRole('spinbutton')).toHaveCount(0);
+  await expect(contributions(page)).toHaveText([/€187\.50$/u, /€62\.50$/u]);
+
+  await makeOwner(app.databaseUrl, groupId, mel);
+  await page.reload();
+  await adjust(goal);
+  await expect(goal.getByRole('spinbutton')).toHaveCount(1);
+  await expect(goal.getByLabel('Contribution for Ada')).toBeVisible();
+});
+
+test('Adjust says why a Savings Goal that was deleted wasn’t saved', async ({ page, app }) => {
+  const { groupId } = await savings(page, app);
+  await goalInDatabase(app.databaseUrl, groupId, inFive);
+  await page.reload();
+  const goal = card(page);
+  await adjust(goal);
+  await goal.getByLabel('Contribution for Ada').fill('100');
+  await inDatabase(app.databaseUrl, (client) =>
+    client.query('delete from savings_goals where group_id = $1', [groupId]),
+  );
+
+  await goal.getByRole('button', { name: 'Save Changes' }).click();
+
+  await expect(page.getByRole('alert')).toContainText(
+    '"Sofa" was deleted, so its Contributions weren\'t saved.',
+  );
   await expect(page.getByText('No Savings Goals found.')).toBeVisible();
 });
 

@@ -44,9 +44,11 @@ export async function goalWith(groupId: string, memberIds: string[]): Promise<st
   await database
     .insert(savingsGoals)
     .values({ id: goalId, groupId, name: 'Sofa', targetCents: 100, targetMonth: '2026-09-01' });
-  await database
-    .insert(customContributions)
-    .values(memberIds.map((memberId) => ({ groupId, goalId, memberId, amountCents: 5 })));
+  if (memberIds.length > 0) {
+    await database
+      .insert(customContributions)
+      .values(memberIds.map((memberId) => ({ groupId, goalId, memberId, amountCents: 5 })));
+  }
   return goalId;
 }
 
