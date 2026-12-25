@@ -28,7 +28,7 @@ All of this ran on made-up data on the local Postgres. Nothing has read Supabase
 
 ### For Tomas to review (2026-12-25)
 
-Choices made where the tickets and the spec say nothing or disagree. Each one needs Tomas's yes or no.
+Choices made where the tickets and the spec say nothing or disagree. **Tomas agreed with all of them on 2026-12-26.** If an unconfirmed User has someone else's address, he decides what to do when the rehearsal finds one.
 
 **Who moves**
 

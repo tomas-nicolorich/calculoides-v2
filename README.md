@@ -66,3 +66,7 @@ bun run deploy
 ```
 
 It needs a clean `main` that matches GitHub, a logged-in Vercel CLI and an unlocked vault. It runs the check, migrates production, deploys, and looks at the live app. If the live app is wrong, it prints how to return to the previous version. [First deploy](docs/first-deploy.md) lists what has to exist before the first one.
+
+An app with a Resend key must be told who may be emailed in `EMAIL_RECIPIENTS`, or it doesn't start. `bun run deploy` sets `everyone` on what it deploys, so production needs no setting. The [rehearsal](docs/rehearsal.md) sets one address, and every email to anyone else goes to the log.
+
+`.vercelignore` keeps local files, such as `.env.import`, off Vercel. Its header says why `.gitignore` doesn't.

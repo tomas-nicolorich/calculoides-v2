@@ -3,13 +3,20 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { emailsTo, linkSentTo } from '../../test/outbox.ts';
-import { sendConfirmationEmail } from './send.tsx';
+import {
+  sendAccountExistsEmail,
+  sendConfirmationEmail,
+  sendEmailChangedNotice,
+  sendInvitationEmail,
+  sendNewEmailLink,
+  sendResetPasswordEmail,
+} from './send.tsx';
 
 const link = 'https://calculoides.example/api/auth/verify-email?token=abc&callbackURL=%2Fgroups';
 
 let outbox = '';
-let terminal: string[] = [];
-let log: string[] = [];
+let stdout: string[] = [];
+let stderr: string[] = [];
 
 function capture(lines: string[]): (text: string | Uint8Array) => boolean {
   return (text) => {
@@ -20,10 +27,10 @@ function capture(lines: string[]): (text: string | Uint8Array) => boolean {
 
 beforeEach(async () => {
   outbox = await mkdtemp(join(tmpdir(), 'calculoides-send-'));
-  terminal = [];
-  log = [];
-  vi.spyOn(process.stdout, 'write').mockImplementation(capture(terminal));
-  vi.spyOn(process.stderr, 'write').mockImplementation(capture(log));
+  stdout = [];
+  stderr = [];
+  vi.spyOn(process.stdout, 'write').mockImplementation(capture(stdout));
+  vi.spyOn(process.stderr, 'write').mockImplementation(capture(stderr));
   vi.stubEnv('DATABASE_URL', 'postgres://unused');
   vi.stubEnv('BETTER_AUTH_URL', 'http://localhost:3000');
   vi.stubEnv('BETTER_AUTH_SECRET', 'made-up');
@@ -48,7 +55,7 @@ describe('the local sender', () => {
   it('prints the link in the terminal and saves the whole email as an HTML file', async () => {
     await sendConfirmationEmail({ to: 'ada@example.com', link });
 
-    expect(terminal.join('')).toContain(`Link: ${link}\n`);
+    expect(stdout.join('')).toContain(`Link: ${link}\n`);
     const [html] = await emailsTo(outbox, 'ada@example.com');
     expect(html).toMatch(/^<!DOCTYPE html/u);
     expect(html).toContain('Confirm your email');
@@ -61,6 +68,7 @@ describe('the Resend sender', () => {
   beforeEach(() => {
     vi.stubEnv('EMAIL_OUTBOX', '');
     vi.stubEnv('RESEND_API_KEY', 're_made_up');
+    vi.stubEnv('EMAIL_RECIPIENTS', 'everyone');
   });
 
   it('asks Resend to send from no-reply@calculoides.com', async () => {
@@ -83,7 +91,7 @@ describe('the Resend sender', () => {
       subject: 'Confirm your email',
     });
     expect(sent.html).toContain('href="https://calculoides.example/api/auth/verify-email');
-    expect(terminal.join('')).not.toContain(link);
+    expect(stdout.join('')).not.toContain(link);
   });
 
   it('fails and logs it when Resend refuses the email', async () => {
@@ -99,13 +107,78 @@ describe('the Resend sender', () => {
     await expect(sendConfirmationEmail({ to: 'ada@example.com', link })).rejects.toThrow(
       'The domain is not verified.',
     );
-    expect(log.join('')).toContain('Could not send the "Confirm your email" email');
+    expect(stderr.join('')).toContain('Could not send the "Confirm your email" email');
   });
 
   it('fails and logs it when Resend cannot be reached', async () => {
     vi.stubGlobal('fetch', () => Promise.reject(new TypeError('fetch failed')));
 
     await expect(sendConfirmationEmail({ to: 'ada@example.com', link })).rejects.toThrow(Error);
-    expect(log.join('')).toContain('Could not send the "Confirm your email" email');
+    expect(stderr.join('')).toContain('Could not send the "Confirm your email" email');
+  });
+});
+
+describe('the Resend sender that emails one address only, as in the rehearsal', () => {
+  let requests: Request[] = [];
+
+  beforeEach(() => {
+    requests = [];
+    vi.stubEnv('EMAIL_OUTBOX', '');
+    vi.stubEnv('RESEND_API_KEY', 're_made_up');
+    vi.stubEnv('EMAIL_RECIPIENTS', 'tomas@example.com');
+    vi.stubGlobal('fetch', (input: string | URL, init?: RequestInit) => {
+      requests.push(new Request(input, init));
+      return Promise.resolve(Response.json({ id: 'sent' }));
+    });
+  });
+
+  it('writes an email to anyone else to the log, and sends nothing', async () => {
+    await sendConfirmationEmail({ to: 'ada@example.com', link });
+
+    expect(requests).toHaveLength(0);
+    expect(stdout.join('')).toBe(
+      `Email not sent, because only one address gets email here. To: ada@example.com | Subject: Confirm your email | Link: ${link}\n`,
+    );
+  });
+
+  it('sends to that address, however it is capitalised', async () => {
+    await sendConfirmationEmail({ to: 'Tomas@Example.com', link });
+
+    expect(requests).toHaveLength(1);
+    await expect(requests[0]?.json()).resolves.toMatchObject({ to: 'Tomas@Example.com' });
+    expect(stdout.join('')).toBe('');
+  });
+
+  it.each([
+    'tomas+rehearsal@example.com',
+    'tomas@example.com.evil.example',
+    'not-tomas@example.com',
+  ])('does not send to %s, which only looks like it', async (to) => {
+    await sendConfirmationEmail({ to, link });
+
+    expect(requests).toHaveLength(0);
+  });
+
+  it('holds back every kind of email the app has', async () => {
+    const to = 'ada@example.com';
+
+    await sendConfirmationEmail({ to, link });
+    await sendNewEmailLink({ to, link });
+    await sendResetPasswordEmail({ to, link });
+    await sendAccountExistsEmail({ to, loginLink: link, resetLink: link });
+    await sendEmailChangedNotice({ to, newEmail: 'grace@example.com' });
+    await sendInvitationEmail({ to, link, groupName: 'Flat', inviter: 'Ada' });
+
+    expect(requests).toHaveLength(0);
+    expect(stdout).toHaveLength(6);
+  });
+
+  it('sends nothing when the setting is missing', async () => {
+    vi.stubEnv('EMAIL_RECIPIENTS', '');
+
+    await expect(sendConfirmationEmail({ to: 'tomas@example.com', link })).rejects.toThrow(
+      'EMAIL_RECIPIENTS',
+    );
+    expect(requests).toHaveLength(0);
   });
 });

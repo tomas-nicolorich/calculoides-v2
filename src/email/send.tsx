@@ -13,14 +13,17 @@ interface Email extends Envelope {
   content: ReactElement;
 }
 
-/** An email that did not leave. The reason is in the log. */
+/** `deliver` failed on an email. The reason is in the log. */
 class EmailNotSentError extends Error {
   override name = 'EmailNotSentError';
 }
 
 /**
- * Waits for an email to be sent, and says whether it left. The failure is logged
- * by then, and is an outcome. Anything else that goes wrong is thrown.
+ * Waits for an email, and says whether it left. "Left" means that `deliver` did
+ * what this environment does with an email, so it is also true for one that only
+ * went to the folder or the log: the app then behaves as if it had been sent. A
+ * failure is logged by then, and is an outcome. Anything else that goes wrong is
+ * thrown.
  */
 export async function emailLeft(sending: Promise<unknown>): Promise<boolean> {
   try {

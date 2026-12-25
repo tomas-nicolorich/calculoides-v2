@@ -183,7 +183,11 @@ export async function deploy({ folder, readProduction, pause }: Deploy): Promise
 
   say('Deploying…');
   const [command, cli] = VERCEL;
-  const target = ['--prod', '--project', PROJECT, '--env', `APP_VERSION=${commit}`];
+  // `everyone` is set here, on the deployment itself, because this script deploys only
+  // production. No vault entry or Vercel setting holds the value, so copying production's
+  // settings can't bring it along. An app with a Resend key and no EMAIL_RECIPIENTS doesn't start.
+  const settings = ['--env', 'EMAIL_RECIPIENTS=everyone', '--env', `APP_VERSION=${commit}`];
+  const target = ['--prod', '--project', PROJECT, ...settings];
   if (!succeeds(folder, command, cli, 'deploy', ...target)) {
     throw new Error(
       `Vercel reported a failure, after the migrations ran. Look at ${url} before anything else.\n${wayBack(previous)}`,

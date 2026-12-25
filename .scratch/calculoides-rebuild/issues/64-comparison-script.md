@@ -26,7 +26,7 @@ All of this ran on made-up data on the local Postgres. The expected quotas are a
 
 ### For Tomas to review (2026-12-25)
 
-Choices made where the ticket and the spec say nothing. Each one needs Tomas's yes or no.
+Choices made where the ticket and the spec say nothing. **Tomas agreed with all of them on 2026-12-26.**
 
 **What it compares beyond the first criterion**
 

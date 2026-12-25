@@ -65,7 +65,7 @@ async function setUp(): Promise<Setup> {
 const tables = `select 1 from pg_tables where schemaname = 'public'`;
 const previous = JSON.stringify({ name: 'calculoides-v2', url: 'older-version.vercel.app' });
 
-it('checks, migrates, deploys the commit and confirms it', async () => {
+it('checks, migrates, deploys the commit with EMAIL_RECIPIENTS=everyone, and confirms it', async () => {
   const { folder, databaseUrl, run, log } = await setUp();
 
   await run();
@@ -74,7 +74,7 @@ it('checks, migrates, deploys the commit and confirms it', async () => {
   const lines = log().trim().split('\n');
   expect(lines.slice(-2)).toStrictEqual([
     'bun run check',
-    `vercel@69.10.0 deploy --prod --project calculoides-v2 --env APP_VERSION=${commit}`,
+    `vercel@69.10.0 deploy --prod --project calculoides-v2 --env EMAIL_RECIPIENTS=everyone --env APP_VERSION=${commit}`,
   ]);
   await expect(query(databaseUrl, 'select * from users')).resolves.toStrictEqual([]);
 });
