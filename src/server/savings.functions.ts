@@ -12,15 +12,15 @@ import {
   type GoalInput,
 } from './savings.ts';
 
-/** One Savings Goal of a Group. */
-const theGoal = (input: { groupId: string; goalId: string }) => ({
+/** A Group and one of its Savings Goals. */
+const goalOfGroup = (input: { groupId: string; goalId: string }) => ({
   groupId: textField(input, 'groupId'),
   goalId: textField(input, 'goalId'),
 });
 
 /** A goal's form without its Target Date, which a change can leave out. */
 const fields = (input: GoalInput | GoalChange) => ({
-  ...theGoal(input),
+  ...goalOfGroup(input),
   name: textField(input, 'name'),
   icon: textField(input, 'icon'),
   targetCents: numberField(input, 'targetCents'),
@@ -47,11 +47,11 @@ export const submitGoal = createServerFn({ method: 'POST' })
 
 export const submitContributions = createServerFn({ method: 'POST' })
   .validator((input: { groupId: string; goalId: string; contributions: ContributionChange[] }) => ({
-    ...theGoal(input),
+    ...goalOfGroup(input),
     contributions: contributionsField(input, 'contributions'),
   }))
   .handler(({ data }) => saveContributions(getRequestHeaders(), data));
 
 export const submitGoalDeletion = createServerFn({ method: 'POST' })
-  .validator(theGoal)
+  .validator(goalOfGroup)
   .handler(({ data }) => deleteGoal(getRequestHeaders(), data));
