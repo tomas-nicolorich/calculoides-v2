@@ -50,6 +50,7 @@ const listed = (month: string, changed = {}) => ({
   hasRecords: false,
   isCurrent: false,
   isArchived: false,
+  settlements: null,
   ...changed,
 });
 
@@ -94,6 +95,24 @@ describe('the History list', () => {
       [false, false],
       [true, false],
       [true, true],
+    ]);
+  });
+
+  it('gives each archived month its Settlements as they were saved', async () => {
+    const group = await openFlat();
+    const { groupId, people, olga, mel } = group;
+    await spend(group, { date: '2026-02-03', amountCents: 90_000 });
+    await archive(groupId, '2026-02-01');
+
+    const months = await listHistory(people.Member.headers, groupId);
+
+    expect(months?.map((month) => month.settlements)).toStrictEqual([
+      null,
+      null,
+      [
+        { memberId: olga, name: 'Olga Owner', colorIndex: 0, cents: -75_000 },
+        { memberId: mel, name: 'Mel Member', colorIndex: 1, cents: 65_000 },
+      ],
     ]);
   });
 

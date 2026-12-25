@@ -14,6 +14,7 @@ import {
   transfers,
   users,
 } from '../database/schema.ts';
+import { savedResults } from './saved-results.ts';
 
 function byMonth<Row extends { month: string }>(rows: Row[]): (month: string) => Row[] {
   const grouped = Map.groupBy(rows, (row) => row.month);
@@ -96,7 +97,7 @@ export interface MonthMember {
 export interface Month extends Period {
   members: MonthMember[];
   categories: MonthCategory[];
-  /** What screens show of its figures. */
+  /** What screens show of its figures: saved ones for an archived month. */
   results: MonthResults;
 }
 
@@ -136,8 +137,11 @@ export async function readMonth(
   groupId: string,
   month: string,
 ): Promise<Month | null> {
-  const wanted = and(eq(periods.groupId, groupId), eq(periods.month, month));
-  if ((await transaction.$count(periods, wanted)) === 0) {
+  const [kept] = await transaction
+    .select({ archivedAt: periods.archivedAt })
+    .from(periods)
+    .where(and(eq(periods.groupId, groupId), eq(periods.month, month)));
+  if (kept === undefined) {
     return null;
   }
   const rows = await rowsOf(transaction, groupId, [month]);
@@ -146,7 +150,9 @@ export async function readMonth(
     members: await membersIn(transaction, groupId, month),
     categories: categoriesFrom(rows, month),
   };
-  return { ...period, results: resultsOf(period) };
+  const results =
+    kept.archivedAt === null ? resultsOf(period) : await savedResults(transaction, groupId, month);
+  return { ...period, results };
 }
 
 /**

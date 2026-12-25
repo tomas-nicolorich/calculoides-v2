@@ -9,6 +9,8 @@ import { monthRows, withCategory, type Row } from '../../test/month-rows.ts';
 import { recordRows, withRecords } from '../../test/record-rows.ts';
 import { database } from '../database/database.ts';
 import {
+  archivedAmountsOwed,
+  archivedQuotas,
   attempts,
   customContributions,
   expenses,
@@ -17,7 +19,9 @@ import {
   members,
   periodCategories,
   periodMembers,
+  periods,
   savingsGoals,
+  settlements,
   transfers,
 } from '../database/schema.ts';
 import { deleteGroup, myGroups, openGroup } from './groups.ts';
@@ -180,6 +184,26 @@ async function stored(groupId: string) {
       .from(invitations)
       .where(eq(invitations.groupId, groupId))
       .orderBy(invitations.id),
+    months: await database
+      .select()
+      .from(periods)
+      .where(eq(periods.groupId, groupId))
+      .orderBy(periods.month),
+    settlements: await database
+      .select()
+      .from(settlements)
+      .where(eq(settlements.groupId, groupId))
+      .orderBy(settlements.month, settlements.memberId),
+    archivedQuotas: await database
+      .select()
+      .from(archivedQuotas)
+      .where(eq(archivedQuotas.groupId, groupId))
+      .orderBy(archivedQuotas.month, archivedQuotas.categoryId, archivedQuotas.memberId),
+    amountsOwed: await database
+      .select()
+      .from(archivedAmountsOwed)
+      .where(eq(archivedAmountsOwed.groupId, groupId))
+      .orderBy(archivedAmountsOwed.fromMemberId, archivedAmountsOwed.toMemberId),
     incomes: await database
       .select()
       .from(periodMembers)
@@ -222,13 +246,22 @@ const table = rows.map((row) =>
   Object.assign(row, { refused: everyone.filter((who) => !row.allowed.includes(who)) }),
 );
 
-describe.each(table)('to $action', ({ allowed, refused, attempt }) => {
+/** The flat, ready for one action of the table. */
+async function flatFor({ prepare }: Row<Flat>): Promise<Flat> {
+  const group = await invitedFlat();
+  await prepare?.(group);
+  return group;
+}
+
+describe.each(table)('to $action', (row) => {
+  const { allowed, refused, attempt } = row;
+
   it.each(allowed)('is allowed as %s', async (who) => {
-    await expect(attempt(await invitedFlat(), who)).resolves.toBe(true);
+    await expect(attempt(await flatFor(row), who)).resolves.toBe(true);
   });
 
   it.each(refused)('is refused as %s, and changes nothing', async (who) => {
-    const group = await invitedFlat();
+    const group = await flatFor(row);
     const before = await stored(group.groupId);
 
     await expect(attempt(group, who)).resolves.toBe(false);
@@ -237,7 +270,7 @@ describe.each(table)('to $action', ({ allowed, refused, attempt }) => {
   });
 
   it('is refused to someone who is not logged in', async () => {
-    const group = await invitedFlat();
+    const group = await flatFor(row);
     const loggedOut = { ...group.people.Owner, headers: new Headers() };
     const before = await stored(group.groupId);
 
@@ -264,8 +297,9 @@ const departures = [
 ];
 
 describe.each(departures)('a Member who $how', ({ depart }) => {
-  it.each(table)('is refused to $action from then on', async ({ attempt }) => {
-    const group = await invitedFlat();
+  it.each(table)('is refused to $action from then on', async (row) => {
+    const { attempt } = row;
+    const group = await flatFor(row);
     await expect(depart(group)).resolves.toStrictEqual({ outcome: 'done' });
     const before = await stored(group.groupId);
 

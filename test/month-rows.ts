@@ -3,10 +3,12 @@
 // database tests: it loads the app, which reads its settings on import.
 import { randomUUID } from 'node:crypto';
 import { currentMonth } from '../src/calendar/today.ts';
+import { archiveMonth, undoArchive } from '../src/server/archives.ts';
 import { createCategory, editCategory } from '../src/server/categories.ts';
 import { fullMonth, listHistory } from '../src/server/history.ts';
 import { changeIncomes } from '../src/server/incomes.ts';
 import { monthBudget, monthMembers } from '../src/server/months.ts';
+import { archive } from './categories.ts';
 import { categoryDeletionRows } from './category-deletion-rows.ts';
 import { addPastMonth, correctionRows } from './correction-rows.ts';
 import type { flat, MonthFlat, Row } from './flat.ts';
@@ -38,6 +40,19 @@ export async function withCategory(group: Awaited<ReturnType<typeof flat>>): Pro
 export const monthRows: Row<MonthFlat>[] = [
   ...correctionRows,
   ...categoryDeletionRows,
+  {
+    action: 'archive a past month',
+    allowed: ['Owner'],
+    attempt: async ({ groupId, pastMonth: month, people }, who) =>
+      (await archiveMonth(people[who].headers, { groupId, month })).outcome === 'done',
+  },
+  {
+    action: 'undo the Archive of a past month',
+    allowed: ['Owner'],
+    prepare: ({ groupId, pastMonth }) => archive(groupId, pastMonth),
+    attempt: async ({ groupId, pastMonth: month, people }, who) =>
+      (await undoArchive(people[who].headers, { groupId, month })).outcome === 'done',
+  },
   {
     action: 'create a Budget Category',
     allowed: ['Owner', 'Member'],

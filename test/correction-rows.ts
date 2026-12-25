@@ -72,9 +72,7 @@ export const correctionRows: Row<MonthFlat>[] = [
   ...corrections.map(({ action, attempt }) => ({
     action: `${action} that is archived`,
     allowed: [],
-    attempt: async (group: MonthFlat, who: Who) => {
-      await archive(group.groupId, group.pastMonth);
-      return attempt(group, who);
-    },
+    prepare: (group: MonthFlat) => archive(group.groupId, group.pastMonth),
+    attempt,
   })),
 ];

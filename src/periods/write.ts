@@ -1,5 +1,5 @@
 // Every write to a Period goes through here, so that an Archive and a change
-// can't collide, and nothing reaches an archived month.
+// can't collide, and nothing reaches an archived month but undoing its Archive.
 import { and, asc, eq, gte } from 'drizzle-orm';
 import { isDay, monthOf } from '../calendar/months.ts';
 import { today } from '../calendar/today.ts';
@@ -47,6 +47,67 @@ export async function writeToPeriods<Result>(
   const months = [...new Set(dates.map((date) => monthOf(date)))].toSorted();
   const [earliest = ''] = months;
 
+  return holding(groupId, holdsEveryMonth ? null : earliest, async (transaction, held) => {
+    const missing = months.find((month) => held.every((period) => period.month !== month));
+    if (missing !== undefined) {
+      return { outcome: 'missing', month: missing };
+    }
+    const archived = held.find(
+      (period) => period.archivedAt !== null && months.includes(period.month),
+    );
+    if (archived !== undefined) {
+      return { outcome: 'archived', month: archived.month };
+    }
+    return { outcome: 'written', result: await write(transaction) };
+  });
+}
+
+type ArchiveWrite<Result> =
+  | { outcome: 'written'; result: Result }
+  /** Nothing was written: `month` isn't archived, or the Group has no Period for it. */
+  | { outcome: 'not-archived' | 'missing' | 'future'; month: string };
+
+/**
+ * `writeToPeriods` for the one change an archived month takes: undoing its
+ * Archive. It holds the same Periods in the same order, so it takes its turn
+ * with every other write, and `write` runs only while `month` is archived.
+ */
+export async function writeToArchivedPeriod<Result>(
+  groupId: string,
+  month: string,
+  write: (transaction: Transaction) => Promise<Result>,
+): Promise<ArchiveWrite<Result>> {
+  if (month > today()) {
+    return { outcome: 'future', month };
+  }
+  await createMissingPeriods([groupId]);
+  return holding(groupId, month, async (transaction, held) => {
+    const period = held.find((one) => one.month === month);
+    if (period === undefined) {
+      return { outcome: 'missing', month };
+    }
+    if (period.archivedAt === null) {
+      return { outcome: 'not-archived', month };
+    }
+    return { outcome: 'written', result: await write(transaction) };
+  });
+}
+
+/** A Period as it is once it is held. */
+interface Held {
+  month: string;
+  archivedAt: Date | null;
+}
+
+/**
+ * Runs `run` in a transaction that holds the Group and then its Periods from
+ * `from` on, or all of them for `null`.
+ */
+function holding<Result>(
+  groupId: string,
+  from: string | null,
+  run: (transaction: Transaction, held: Held[]) => Promise<Result>,
+): Promise<Result> {
   return database.transaction(async (transaction) => {
     // Until this write ends, no month can be created and the Group can't be
     // deleted. A delete locks the Group first, so it can't deadlock with this.
@@ -59,27 +120,14 @@ export async function writeToPeriods<Result>(
       .where(eq(groups.id, groupId))
       .for('share');
     // Locked from the oldest, so that two writes can't each wait for the other.
-    const locked = await transaction
+    const held = await transaction
       .select({ month: periods.month, archivedAt: periods.archivedAt })
       .from(periods)
       .where(
-        and(
-          eq(periods.groupId, groupId),
-          holdsEveryMonth ? undefined : gte(periods.month, earliest),
-        ),
+        and(eq(periods.groupId, groupId), from === null ? undefined : gte(periods.month, from)),
       )
       .orderBy(asc(periods.month))
       .for('update');
-    const missing = months.find((month) => locked.every((period) => period.month !== month));
-    if (missing !== undefined) {
-      return { outcome: 'missing', month: missing };
-    }
-    const archived = locked.find(
-      (period) => period.archivedAt !== null && months.includes(period.month),
-    );
-    if (archived !== undefined) {
-      return { outcome: 'archived', month: archived.month };
-    }
-    return { outcome: 'written', result: await write(transaction) };
+    return run(transaction, held);
   });
 }

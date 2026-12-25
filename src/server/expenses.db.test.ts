@@ -256,6 +256,8 @@ describe('a changed Expense', () => {
       const change = editExpense(group.people.Member.headers, { ...input, amountCents: 1 });
       await untilWaiting(1);
       await other.run(`update expenses set date = '2026-03-10' where id = $1`, [input.expenseId]);
+      // Only the flag, not a real Archive: it has to happen inside this
+      // transaction, while the edit waits, and nothing reads the month's figures.
       await other.run(
         `update periods set archived_at = now() where group_id = $1 and month = '2026-03-01'`,
         [group.groupId],
