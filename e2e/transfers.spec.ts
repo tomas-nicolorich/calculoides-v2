@@ -312,9 +312,14 @@ test('lists longer than 25 are moved through a page at a time', async ({ page, a
     // oxlint-enable no-await-in-loop
   }
 
-  // Of the 25 that are left, the dashboard shows the latest five.
+  // Of the 25 Transfers that are left, and of as many Expenses and one more, the
+  // dashboard shows the latest five.
+  await expensesInDatabase(here, { paidBy: 'Ada', description: 'Milk' });
   await page.goto(`/dashboard/${groupId}`);
   await expect(recent(page).getByRole('listitem')).toHaveCount(5);
+  const expenses = page.getByRole('region', { name: 'Recent Expenses' }).getByRole('listitem');
+  await expect(expenses).toHaveCount(5);
+  await expect(expenses.first()).toContainText('Milk');
 });
 
 test.describe('on a phone', () => {
