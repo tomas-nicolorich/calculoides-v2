@@ -1,10 +1,10 @@
 # Rehearsal
 
-What Tomas does to try the whole move once on a copy of the real data, shortly before the switch. It builds a temporary Vercel project, Neon database and Resend key that email only you, and deletes them at the end. Production is not touched, and the old app only pauses for a moment in step 12.
+What Tomas does to try the whole move once on a copy of the real data, shortly before the switch. It builds a temporary Vercel project, Neon database and Resend key that email only you, and deletes them at the end. Production is not touched, and the old app is only paused for a few minutes, in step 12.
 
 Never paste a password, a key or a database address into a chat or a command. They go from each website straight into the vault.
 
-The database commands were run against a local Postgres with made-up data. The steps on websites come from their docs on 2026-12-25 and nobody has clicked through them. **Not verified** marks what neither settles.
+The database commands were run against a local Postgres with made-up data. The steps on websites come from their docs on 2026-12-25 and nobody has clicked through them. **Not verified** marks a point that neither those runs nor the docs answer.
 
 ## Before you start
 
@@ -175,6 +175,7 @@ Don't sign up or log in again before the comparison passes in step 10. Even a fa
    - `demoGroup`: the ID of the Demo Group. This is your confirmation that it is the right one.
    - Each restricted category: `everyone`, or `only these` for the Members listed as linked.
    - Under **Users whose email is not confirmed**, check that none of the addresses is someone else's. Whoever chose the password in the old app could log in once the owner of the address opens a confirmation link.
+   - If one is someone else's, **stop and decide** what to do before you run the import again. The tickets don't settle it, and the import can't leave out one User. A password reset by the owner of the address (**Forgot password?**) ends the other person's access. Write your decision into ticket 65, because the switch imports the same account.
 
 3. Run `bun run import` again. It marks the Demo Group and ends with `Imported into` the month and what it wrote.
 4. **Compare at once, before anyone logs in, you included.** A first login stores the password anew, and the comparison then stops.
@@ -220,7 +221,7 @@ Don't sign up or log in again before the comparison passes in step 10. Even a fa
    - Your profile.
 
    No Expense or Transfer is there, which is intended.
-4. Check one email: log out, choose **Forgot password?** and enter your own address. It arrives from `no-reply@calculoides.com`. Its link would change only the rehearsal's password.
+4. Check one email: choose **Sign Out**, then **Forgot password?**, and enter your own address. It arrives from `no-reply@calculoides.com`. Its link would change only the rehearsal's password.
 
 ## 12. Pause and resume the old app
 
@@ -232,25 +233,20 @@ Pick a moment when nobody is using it.
 
 **Not verified:** whether pausing also stops the old project's preview and deployment addresses.
 
-## 13. Are both projects in the same account?
+## 13. Record what moving the domain needs
 
-```sh
-bunx vercel@69.10.0 project ls
-```
+The switch moves the domain, so only look now: don't add, move or remove a domain on either project. The commands are in [ticket 66](../.scratch/calculoides-rebuild/issues/66-switch.md).
 
-It lists the projects of the current team. If the old app's project is there next to `calculoides-v2`, they are in the same account. Look also at the old project's **Settings > Domains**, and note which of `calculoides.com` and `www.calculoides.com` it has. Write both answers into ticket 65, because they decide how the switch moves the domain.
+1. The repo records that both projects are in the same account ([First deploy](first-deploy.md), step 5). Confirm it:
 
-**Same account.** At the switch, run this for each domain the old project has:
+   ```sh
+   bunx vercel@69.10.0 project ls
+   ```
 
-```sh
-bunx vercel@69.10.0 domains add calculoides.com calculoides-v2 --force
-```
+   It lists the projects of the current team, and the old app's project is there next to `calculoides-v2`. If it isn't, they are in different accounts.
 
-To go back, run it with the old project's name. Then open **Settings > Domains** of the project that got the domain. If it says the configuration is invalid, set the DNS records it shows where the DNS of `calculoides.com` is managed, because each project can have its own.
-
-**Different accounts.** At the switch, in `calculoides-v2`, open **Settings > Domains**, choose **Add Existing** and enter the domain. Vercel asks for a `TXT` record at `_vercel.calculoides.com`: add it where the domain's DNS is managed, which with Vercel's DNS is the old account's **Domains** page. To go back, remove the domain from `calculoides-v2` and add it to the old project again. The old account still owns the domain after this, so keep that account when you delete the old project.
-
-**Not verified:** moving a domain away from a paused project, which the switch does. If Vercel refuses, resume the old app and stop.
+2. Open the old project's **Settings > Domains**. For each of `calculoides.com` and `www.calculoides.com` that is listed, note whether it shows the app or redirects, and if it redirects, to which address and with which status code.
+3. Write both answers into ticket 65, because they decide how the switch moves the domain.
 
 ## 14. Delete the rehearsal
 

@@ -23,9 +23,10 @@ type EmailSettings = { resendApiKey: string; recipients: Recipients } | { outbox
 const oneAddress = /^[^\s,;<>"*@]+@[^\s,;<>"*@]+$/u;
 
 /**
- * A Resend key alone sends nothing: who may be emailed has to be said, so that a
- * setting forgotten in the rehearsal, which holds real addresses, stops the app
- * instead of emailing them. `bun run deploy` says `everyone` in what it deploys.
+ * The app doesn't start with a Resend key unless EMAIL_RECIPIENTS says who it may
+ * email. So if Tomas forgets the setting in the rehearsal, which holds real
+ * addresses, the app stops instead of emailing them. `bun run deploy` sets
+ * `everyone` on the deployment it makes.
  */
 function readRecipients(environment: Environment): Recipients {
   const value = required(environment, 'EMAIL_RECIPIENTS');

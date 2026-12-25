@@ -183,8 +183,9 @@ export async function deploy({ folder, readProduction, pause }: Deploy): Promise
 
   say('Deploying…');
   const [command, cli] = VERCEL;
-  // Only this script, which deploys nothing but production, says that everyone may be emailed.
-  // The app refuses to send otherwise, so no setting that could be copied elsewhere holds it.
+  // `everyone` is set here, on the deployment itself, because this script deploys only
+  // production. No vault entry or Vercel setting holds the value, so copying production's
+  // settings can't bring it along. An app with a Resend key and no EMAIL_RECIPIENTS doesn't start.
   const settings = ['--env', 'EMAIL_RECIPIENTS=everyone', '--env', `APP_VERSION=${commit}`];
   const target = ['--prod', '--project', PROJECT, ...settings];
   if (!succeeds(folder, command, cli, 'deploy', ...target)) {

@@ -69,4 +69,4 @@ It needs a clean `main` that matches GitHub, a logged-in Vercel CLI and an unloc
 
 An app with a Resend key must be told who may be emailed in `EMAIL_RECIPIENTS`, or it doesn't start. `bun run deploy` sets `everyone` on what it deploys, so production needs no setting. The [rehearsal](docs/rehearsal.md) sets one address, and every email to anyone else goes to the log.
 
-`vercel deploy` uploads the folder it runs in without reading `.gitignore`, so `.vercelignore` keeps local files, such as `.env.import`, off Vercel.
+`.vercelignore` keeps local files, such as `.env.import`, off Vercel. Its header says why `.gitignore` doesn't.
