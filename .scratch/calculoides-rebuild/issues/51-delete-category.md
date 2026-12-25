@@ -39,6 +39,6 @@ To try it, run `bun run db:seed`, log in as Ada, open a Group, add a category, o
 ### For later tickets (2026-12-25)
 
 - The server side is `src/server/category-deletion.ts`. Its actions are `delete-category` and `keep-category`. A category that left at once keeps its `categories` row, with no `period_categories` rows from that month on.
-- A dialog that must outlive the month turning goes outside the keyed part of `dashboard-page.tsx`, as `useCategoryDeletion` does. Anything inside it is dropped with its message when the new month comes up.
+- The keyed part of `dashboard-page.tsx` is keyed by the month in the address, so a dialog inside it stays while its month ends. One that reads figures must read those of the month it opened in, as `OpenedCategoryDialog` in `budget-categories.tsx` does.
 - `useSave` treats an `ended` answer as final.
 - Tests: `test/category-deletion.ts` and `test/deletion-records.ts`.

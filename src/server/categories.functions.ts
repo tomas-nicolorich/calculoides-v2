@@ -17,8 +17,7 @@ const inMonth = (input: { groupId: string; categoryId: string; month: string }) 
 });
 
 const fields = (input: NewCategory | CategoryChange) => ({
-  groupId: textField(input, 'groupId'),
-  categoryId: textField(input, 'categoryId'),
+  ...inMonth(input),
   name: textField(input, 'name'),
   icon: textField(input, 'icon'),
   amountCents: numberField(input, 'amountCents'),

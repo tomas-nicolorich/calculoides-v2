@@ -31,6 +31,7 @@ async function food(group: Flat): Promise<string> {
   const categoryId = randomUUID();
   await createCategory(group.people.Owner.headers, {
     groupId: group.groupId,
+    month: '2026-04-01',
     categoryId,
     name: 'Food',
     icon: 'groceries',

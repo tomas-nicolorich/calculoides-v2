@@ -18,8 +18,8 @@ export const fetchMonthBudget = createServerFn({ method: 'GET' })
   .handler(({ data }) => monthBudget(getRequestHeaders(), data));
 
 export const submitIncomes = createServerFn({ method: 'POST' })
-  .validator((input: { groupId: string; incomes: NewIncome[] }) => ({
-    groupId: textField(input, 'groupId'),
+  .validator((input: { groupId: string; month: string; incomes: NewIncome[] }) => ({
+    ...oneMonth(input),
     incomes: incomesField(input, 'incomes'),
   }))
   .handler(({ data }) => changeIncomes(getRequestHeaders(), data));

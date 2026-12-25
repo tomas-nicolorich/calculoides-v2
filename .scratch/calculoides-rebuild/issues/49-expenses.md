@@ -35,6 +35,7 @@ A Member records what they paid from the dashboard or the Expenses page, finds i
 - While dates are set, the month selector reads "By date". With an archived month on screen, "Add Expense" stays hidden even then.
 - A link that filters, like "See expenses", opens with the filters showing.
 - A date in an archived month says "{Month Year} is archived, so nothing in it can change." under the field and disables Save.
+- While the month of the date loads, the dialog shows a placeholder where Category and Paid By go. If it can't be loaded, it shows only the message with Retry. The Member and category filters do the same.
 - Deleting an Expense someone else already deleted counts as done.
 - Sending a new Expense again after a lost answer saves what was sent last.
 - A Former Member reads "(Former)" in the list and "(Former Member)" in "Paid By".

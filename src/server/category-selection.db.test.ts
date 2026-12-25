@@ -61,6 +61,7 @@ describe('who a category applies to, as months go by', () => {
     // Every Member left is in it, and only the amount changes.
     await editCategory(group.people.Owner.headers, {
       ...food(group),
+      month: '2026-05-01',
       categoryId: group.food,
       amountCents: 40_000,
       selection: null,
@@ -70,6 +71,21 @@ describe('who a category applies to, as months go by', () => {
       amountCents: 40_000,
       appliesToEveryone: false,
       selected: ['Mel Member', 'Olga Owner'],
+    });
+  });
+
+  // The dialog was opened while Mel was still in the Group, and sends the two picked.
+  it('keeps a Member Subset when the one left out leaves before the save', async () => {
+    const group = await flatOfThree();
+    const input = { ...food(group), selection: [group.olga, group.otto] };
+    await createCategory(group.people.Owner.headers, input);
+    await remove(group, group.mel);
+
+    await expect(editCategory(group.people.Owner.headers, input)).resolves.toStrictEqual(done);
+
+    await expect(categoryIn(group, '2026-04-01')).resolves.toMatchObject({
+      appliesToEveryone: false,
+      selected: ['Olga Owner', 'Otto Outsider'],
     });
   });
 
@@ -102,7 +118,7 @@ describe('who a category applies to, as months go by', () => {
     await remove(group, group.mel);
     await inMay(group, 'Food');
     const edit = (selection: string[] | null) =>
-      editCategory(group.people.Owner.headers, { ...input, selection });
+      editCategory(group.people.Owner.headers, { ...input, month: '2026-05-01', selection });
 
     for (const selection of [null, []]) {
       // oxlint-disable-next-line eslint/no-await-in-loop -- one after another

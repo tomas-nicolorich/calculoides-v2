@@ -14,7 +14,7 @@ const pageClass = 'p-4 pb-20 md:p-8 max-w-7xl mx-auto space-y-8';
 
 /** A Group's figures for one month. Each section loads on its own. */
 export function DashboardPage({ groupId }: { groupId: string }): ReactElement {
-  const { group, month, isCurrent, isArchived, isPastOpen, select } = useMonth(groupId);
+  const { group, month, named, isCurrent, isArchived, isPastOpen, select } = useMonth(groupId);
   const expense = useQuickExpense(groupId, month);
   const addExpense = isArchived ? undefined : expense.add;
   const deletion = useCategoryDeletion(groupId, month);
@@ -43,9 +43,12 @@ export function DashboardPage({ groupId }: { groupId: string }): ReactElement {
         />
       )}
       {isArchived && <ArchivedNotice />}
-      {/* The key drops what was typed for one month when another comes up. */}
+      {/*
+       * The key drops what was typed for one month when another is chosen. It is
+       * the address's month, so that a form stays open while its month ends.
+       */}
       <div
-        key={`${groupId}:${month}`}
+        key={`${groupId}:${named ?? ''}`}
         className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2 3xl:grid-cols-3"
       >
         <SummaryCards

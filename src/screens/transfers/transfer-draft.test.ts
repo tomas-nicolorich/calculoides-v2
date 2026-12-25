@@ -50,11 +50,17 @@ function from(role: Budget['role'], giverId: string) {
   return { givers: names(givers), receivers: names(receivers) };
 }
 
-const choices = (changed: Partial<ReturnType<typeof draftOf>>, giver = mel, shown = budget) =>
-  choicesFor({ ...draftOf(giver, '2026-04-10'), ...changed }, rent, {
+/** The choices of a month that is loaded. */
+function choices(changed: Partial<ReturnType<typeof draftOf>>, giver = mel, shown = budget) {
+  const offered = choicesFor({ ...draftOf(giver, '2026-04-10'), ...changed }, rent, {
     budget: shown,
     month: '2026-04-01',
   });
+  if (offered === null) {
+    throw new Error('The month is not loaded.');
+  }
+  return offered;
+}
 
 describe('who a Transfer can name, from a Member’s row', () => {
   it('is anyone for the Owner', () => {

@@ -2,18 +2,19 @@
 // Period on, and past Open Periods keep what they had. Only a new name shows in
 // every Open Period.
 import { and, eq, gte, inArray, isNull } from 'drizzle-orm';
-import { currentMonth } from '../calendar/today.ts';
 import { isUuid, type Transaction } from '../database/database.ts';
 import { categories, periodCategories, periods } from '../database/schema.ts';
 import { isStorableCents } from '../money/money.ts';
 import type { Refusal } from '../permissions/change-group.ts';
 import { may, type Action } from '../permissions/permissions.ts';
 import { selectionIn, writeSelection, type Selection } from './category-selection.ts';
-import { writeAsMember, type NotWritten } from './month-access.ts';
+import { ifEnded, writeAsMember, type Ended, type NotWritten } from './month-access.ts';
 
 /** What a category's form holds, apart from who it applies to. */
 interface CategoryFields {
   groupId: string;
+  /** The month on screen when the form opened, which the change starts with. */
+  month: string;
   /** The browser chooses a new one, so that trying again saves the same category. */
   categoryId: string;
   name: string;
@@ -39,6 +40,7 @@ type CategorySave =
   | { outcome: 'nobody-selected' }
   /** The current month doesn't have the category. */
   | { outcome: 'deleted' }
+  | Ended
   | Refusal
   | NotWritten;
 
@@ -161,19 +163,25 @@ async function addToMonths(
   return { outcome: 'done' };
 }
 
-/** Runs `write` for a Member who may do `action`, on the current month and the category. */
+/**
+ * Runs `write` for a Member who may do `action`, on the category and the month
+ * the form named, while that is still the current one.
+ */
 function save(
   headers: Headers,
-  { action, groupId, categoryId }: { action: Action; groupId: string; categoryId: string },
+  { action, groupId, month, categoryId }: Target & { action: Action },
   write: (transaction: Transaction, target: Target) => Promise<CategorySave>,
 ): Promise<CategorySave> {
-  const month = currentMonth();
   const dates: [string] = [month];
-  return writeAsMember(headers, { groupId, dates, holdsEveryMonth: true }, (transaction, actor) =>
-    may(actor, action)
+  return writeAsMember(headers, { groupId, dates, holdsEveryMonth: true }, (transaction, actor) => {
+    if (!may(actor, action)) {
+      return Promise.resolve({ outcome: 'refused', role: actor.role } as const);
+    }
+    const ended = ifEnded(month);
+    return ended === null
       ? write(transaction, { groupId, month, categoryId })
-      : Promise.resolve({ outcome: 'refused', role: actor.role } as const),
-  );
+      : Promise.resolve(ended);
+  });
 }
 
 export async function createCategory(headers: Headers, sent: NewCategory): Promise<CategorySave> {

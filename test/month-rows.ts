@@ -16,6 +16,7 @@ export type { Row } from './flat.ts';
 function category(groupId: string, categoryId: string) {
   return {
     groupId,
+    month: currentMonth(),
     categoryId,
     name: 'Food',
     icon: 'food',
@@ -68,7 +69,8 @@ export const monthRows: Row<MonthFlat>[] = [
     allowed: ['Owner', 'Member'],
     attempt: async ({ groupId, people }, who) => {
       const incomes = [{ memberId: people[who].memberId, incomeCents: 100 }];
-      return (await changeIncomes(people[who].headers, { groupId, incomes })).outcome === 'done';
+      const sent = { groupId, month: currentMonth(), incomes };
+      return (await changeIncomes(people[who].headers, sent)).outcome === 'done';
     },
   },
   {
@@ -77,7 +79,8 @@ export const monthRows: Row<MonthFlat>[] = [
     attempt: async ({ groupId, people }, who) => {
       const { memberId } = who === 'Member' ? people.Owner : people.Member;
       const incomes = [{ memberId, incomeCents: 100 }];
-      return (await changeIncomes(people[who].headers, { groupId, incomes })).outcome === 'done';
+      const sent = { groupId, month: currentMonth(), incomes };
+      return (await changeIncomes(people[who].headers, sent)).outcome === 'done';
     },
   },
 ];

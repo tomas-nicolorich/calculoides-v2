@@ -35,6 +35,7 @@ A Member moves part of a quota to another Member within a category, to match mon
 
 - "Remaining quota" is the giver's quota after earlier Transfers, as in ticket 11 point 9. What they have already spent doesn't lower the limit.
 - "Send Transfer" stays enabled for an amount over the limit, and the server refuses it. The dialog says how much the giver can give.
+- While the month of the date loads, the dialog shows a placeholder where From and To go. If it can't be loaded, it shows only the message with Retry.
 - Sending the same Transfer again after a lost answer counts as done. If something was changed before trying again, the dialog says what was saved and asks to delete it and record it again.
 - Deleting a Transfer someone else already deleted counts as done.
 - A Member's row has the Transfer button only if their quota is above €0, the month isn't archived and there is someone you can name with them.

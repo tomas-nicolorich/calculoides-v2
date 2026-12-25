@@ -23,7 +23,7 @@ export function IncomeEditor({
   onClose: () => void;
 }): ReactElement {
   const form = useIncomeForm(members, isOwner);
-  const { save, pending, blocked, failure } = useIncomeSave(groupId, onClose);
+  const { save, pending, blocked, failure } = useIncomeSave({ groupId, month }, onClose);
 
   function submit(event: SubmitEvent<HTMLFormElement>): void {
     event.preventDefault();

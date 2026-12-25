@@ -1,6 +1,6 @@
 // The fields of an Expense's form.
 import type { ReactElement } from 'react';
-import { Problem, RecordAmountField } from '../records/record-fields.tsx';
+import { MonthFieldsSkeleton, Problem, RecordAmountField } from '../records/record-fields.tsx';
 import { DateField } from '../ui/date-field.tsx';
 import { Field } from '../ui/form.tsx';
 import { Input } from '../ui/input.tsx';
@@ -44,16 +44,48 @@ function PaidBy({
   );
 }
 
+/** The two fields that offer what the month of the date has. */
+function MonthFields({
+  choices,
+  onChange,
+}: {
+  choices: Choices;
+  onChange: (changed: Partial<ExpenseDraft>) => void;
+}): ReactElement {
+  return (
+    <>
+      <Field id="expense-category" label="Category">
+        <Select
+          id="expense-category"
+          value={choices.category?.id ?? ''}
+          placeholder="Select category..."
+          options={choices.categories.map(({ id, name }) => ({ value: id, label: name }))}
+          onChange={(categoryId) => {
+            const name = choices.categories.find(({ id }) => id === categoryId)?.name ?? '';
+            onChange({ categoryId, categoryName: name });
+          }}
+        />
+        <Problem message={choices.categoryProblem} />
+      </Field>
+      <PaidBy choices={choices} onChange={onChange} />
+    </>
+  );
+}
+
 export function ExpenseFields({
   draft,
   choices,
+  isLoading,
   dates,
   dateProblem,
   pending,
   onChange,
 }: {
   draft: ExpenseDraft;
-  choices: Choices;
+  /** `null` until the month of the date is loaded. */
+  choices: Choices | null;
+  /** That month is on its way. */
+  isLoading: boolean;
   /** The first and the last day an Expense can have. */
   dates: { min: string | undefined; max: string };
   /** Why nothing can be saved on the chosen date. */
@@ -99,20 +131,11 @@ export function ExpenseFields({
           <Problem message={dateProblem} />
         </DateField>
       </div>
-      <Field id="expense-category" label="Category">
-        <Select
-          id="expense-category"
-          value={choices.category?.id ?? ''}
-          placeholder="Select category..."
-          options={choices.categories.map(({ id, name }) => ({ value: id, label: name }))}
-          onChange={(categoryId) => {
-            const name = choices.categories.find(({ id }) => id === categoryId)?.name ?? '';
-            onChange({ categoryId, categoryName: name });
-          }}
-        />
-        <Problem message={choices.categoryProblem} />
-      </Field>
-      <PaidBy choices={choices} onChange={onChange} />
+      {choices === null ? (
+        isLoading && <MonthFieldsSkeleton />
+      ) : (
+        <MonthFields choices={choices} onChange={onChange} />
+      )}
     </>
   );
 }

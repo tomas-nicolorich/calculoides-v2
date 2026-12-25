@@ -1,13 +1,12 @@
 // A change of income, which applies to the whole Current Period and later ones.
 // Past Open Periods keep the old one.
 import { and, eq, gte, type SQL } from 'drizzle-orm';
-import { currentMonth } from '../calendar/today.ts';
 import type { Transaction } from '../database/database.ts';
 import { periodMembers } from '../database/schema.ts';
 import { isStorableCents } from '../money/money.ts';
 import type { Refusal } from '../permissions/change-group.ts';
 import { may } from '../permissions/permissions.ts';
-import { writeAsMember, type NotWritten } from './month-access.ts';
+import { ifEnded, writeAsMember, type Ended, type NotWritten } from './month-access.ts';
 
 export interface NewIncome {
   memberId: string;
@@ -18,6 +17,7 @@ type IncomeSave =
   | { outcome: 'done' }
   /** One of them isn't counted in the current month. */
   | { outcome: 'not-a-member' }
+  | Ended
   | Refusal
   | NotWritten;
 
@@ -57,18 +57,24 @@ export async function writeIncomes(
   }
 }
 
-/** Changes these Members' incomes: all of them, or none. */
+/**
+ * Changes these Members' incomes: all of them, or none. `month` is the one the
+ * form had on screen, which the change starts with.
+ */
 export async function changeIncomes(
   headers: Headers,
-  { groupId, incomes }: { groupId: string; incomes: NewIncome[] },
+  { groupId, month, incomes }: { groupId: string; month: string; incomes: NewIncome[] },
 ): Promise<IncomeSave> {
   checkIncomes(incomes);
-  const month = currentMonth();
   const write = { groupId, dates: [month] as [string] };
   const saved = await writeAsMember(headers, write, async (transaction, actor) => {
     const ownOnly = incomes.every(({ memberId }) => memberId === actor.memberId);
     if (!may(actor, ownOnly ? 'change-own-income' : 'change-others-income')) {
       return { outcome: 'refused', role: actor.role } as const;
+    }
+    const ended = ifEnded(month);
+    if (ended !== null) {
+      return ended;
     }
     if (!(await allCounted(transaction, { groupId, month }, incomes))) {
       return { outcome: 'not-a-member' } as const;

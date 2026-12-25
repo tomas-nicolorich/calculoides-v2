@@ -31,7 +31,9 @@ Any Member plans the budget: they create and edit categories, choose who each on
 **Choices that fill gaps**
 
 - Editing a category leaves its Members as saved unless you press one of their buttons. So changing the amount of a Member Subset never turns it into "everyone", even when everyone left in the Group is in it. Once you press a button, "all on" means everyone. A line under the buttons says which it will be.
-- Picking every current Member means everyone. That also includes someone who left this month, who still counts in it, even in a new category or one they weren't in.
+- Turning every button on means everyone. That also includes someone who left this month, who still counts in it, even in a new category or one they weren't in.
+- The server keeps a list of Members as a Member Subset, even one that names everyone left in the Group, so a dialog opened before someone left can't widen it.
+- A save that arrives after the month has ended changes nothing and says "December has ended, so this wasn't saved."
 - A Former Member who is in a category stays in it until the month ends. The dialog names them under the buttons.
 - An open category lists every Member of the month. Those it doesn't apply to show "Not included" instead of a percentage.
 - An amount of €0 is allowed, and two categories can have the same name.

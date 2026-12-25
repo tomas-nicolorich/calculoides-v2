@@ -16,6 +16,8 @@ interface OpenedDialog {
   open: boolean;
   /** Counts the openings, so that each one starts afresh. */
   opening: number;
+  /** The month on screen when the dialog opened, which the change starts with. */
+  month: string;
   categoryId: string;
   /** As it was when the dialog opened, or `null` for a new one. */
   category: Category | null;
@@ -24,6 +26,37 @@ interface OpenedDialog {
 /** The newest copy of the category, or the one a dialog opened with if it is gone. */
 function newest(budget: Budget, opened: Category): Category {
   return budget.categories.find((kept) => kept.id === opened.id) ?? opened;
+}
+
+/**
+ * The form, with the figures of the month it opened in, which the screen behind
+ * leaves when that month ends.
+ */
+function OpenedCategoryDialog({
+  groupId,
+  dialog: { open, opening, month, categoryId, category },
+  onClose,
+}: {
+  groupId: string;
+  dialog: OpenedDialog;
+  onClose: () => void;
+}): ReactElement | null {
+  const { data: budget } = useQuery(monthBudgetQuery(groupId, month));
+  if (budget === undefined || budget === null) {
+    return null;
+  }
+  return (
+    <CategoryDialog
+      key={opening}
+      open={open}
+      groupId={groupId}
+      month={month}
+      categoryId={categoryId}
+      category={category === null ? null : newest(budget, category)}
+      members={budget.members}
+      onClose={onClose}
+    />
+  );
 }
 
 export function BudgetCategories({
@@ -51,6 +84,7 @@ export function BudgetCategories({
     setDialog((before) => ({
       open: true,
       opening: (before?.opening ?? 0) + 1,
+      month,
       categoryId: category?.id ?? crypto.randomUUID(),
       category,
     }));
@@ -81,14 +115,10 @@ export function BudgetCategories({
           />
         )}
       </DataCard>
-      {dialog !== null && budget !== undefined && budget !== null && (
-        <CategoryDialog
-          key={dialog.opening}
-          open={dialog.open}
+      {dialog !== null && (
+        <OpenedCategoryDialog
           groupId={groupId}
-          categoryId={dialog.categoryId}
-          category={dialog.category === null ? null : newest(budget, dialog.category)}
-          members={budget.members}
+          dialog={dialog}
           onClose={() => {
             setDialog((before) => before && { ...before, open: false });
           }}

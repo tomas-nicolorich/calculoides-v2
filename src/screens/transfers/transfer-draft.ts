@@ -71,30 +71,17 @@ function receiverProblem(draft: TransferDraft, budget: Budget, month: string): s
     : `${monthAndYear(month)} doesn’t count ${receiverName}.`;
 }
 
-/** What the form offers before the month of its date is loaded. */
-const unloaded = {
-  choosesGiver: false,
-  choosesReceiver: false,
-  members: [] as Member[],
-  ...nobody,
-  giver: undefined,
-  receiver: undefined,
-  category: undefined,
-  /** What the giver can still give, in cents. */
-  available: undefined,
-  categoryProblem: null,
-  giverProblem: null,
-  receiverProblem: null,
-};
-
-/** What the form offers and has chosen, in the month of its date. */
+/**
+ * What the form offers and has chosen, in the month of its date, or `null` until
+ * that month is loaded.
+ */
 export function transferChoices(
   draft: TransferDraft,
   wanted: { id: string; name: string },
   { budget, month }: { budget: Budget | null | undefined; month: string },
 ) {
   if (budget === null || budget === undefined) {
-    return unloaded;
+    return null;
   }
   const { givers, receivers } = partiesOf(budget, draft.giverId);
   const giver = givers.find((member) => member.id === draft.giverId);
@@ -115,6 +102,7 @@ export function transferChoices(
     giver,
     receiver: fixed ? receivers[0] : receivers.find((member) => member.id === draft.receiverId),
     category,
+    /** What the giver can still give, in cents. */
     available: line === undefined ? undefined : Math.max(line.quota, 0),
     categoryProblem:
       category === undefined
@@ -125,13 +113,11 @@ export function transferChoices(
   };
 }
 
-export type TransferChoices = ReturnType<typeof transferChoices>;
+export type TransferChoices = NonNullable<ReturnType<typeof transferChoices>>;
 
 /** What to send, or `null` while the form can't be saved. */
-export function transferFieldsOf(
-  draft: TransferDraft,
-  { category, giver, receiver }: TransferChoices,
-) {
+export function transferFieldsOf(draft: TransferDraft, choices: TransferChoices | null) {
+  const { category, giver, receiver } = choices ?? {};
   const amountCents = centsOf(draft.amount.trim());
   if (amountCents === null || amountCents === 0) {
     return null;

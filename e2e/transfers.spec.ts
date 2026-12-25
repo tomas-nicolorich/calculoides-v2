@@ -224,6 +224,12 @@ test('a Member records and deletes only their own, and sees who has left', async
   await expect(details(page).getByRole('button', { name: 'Delete Transfer' })).toBeVisible();
 
   await page.goto(`/dashboard/${groupId}`);
+  await expect(
+    page
+      .getByRole('region', { name: 'Recent Expenses' })
+      .getByRole('listitem')
+      .filter({ hasText: 'Old milk' }),
+  ).toContainText('Fred(Former)');
   const parts = await openRent(page);
   await expect(transferFrom(parts, 'Fred Former')).toHaveCount(0);
   const dialog = transferDialog(page);

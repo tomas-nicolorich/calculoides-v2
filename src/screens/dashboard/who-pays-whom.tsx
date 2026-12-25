@@ -57,7 +57,8 @@ function Payments({ payments }: { payments: Payment[] }): ReactElement {
 
 /**
  * The card for the Current Period. It has no skeleton: only the loaded month says
- * whether a category is marked, and without one there is no card.
+ * whether a category is marked, and without one there is no card. A first load
+ * that fails leaves that unknown, so then the card is there, with its Retry.
  */
 export function WhoPaysWhom({
   groupId,
@@ -66,10 +67,13 @@ export function WhoPaysWhom({
   groupId: string;
   month: string;
 }): ReactElement | null {
-  const query = useQuery(monthBudgetQuery(groupId, month));
-  const budget = query.data;
-  const payments = budget === undefined || budget === null ? null : paymentsOf(budget);
-  if (payments === null) {
+  const query = useQuery({
+    ...monthBudgetQuery(groupId, month),
+    select: (budget) => (budget === null ? null : paymentsOf(budget)),
+  });
+  // Unlike `isError`, this stays true while a Retry is on its way.
+  const hasFailed = query.data === undefined && query.errorUpdatedAt > 0;
+  if (!query.data && !hasFailed) {
     return null;
   }
   return (
@@ -79,7 +83,7 @@ export function WhoPaysWhom({
       message="Couldn't load who pays whom."
       skeleton={null}
     >
-      {() => <Payments payments={payments} />}
+      {(payments) => <Payments payments={payments} />}
     </DataCard>
   );
 }

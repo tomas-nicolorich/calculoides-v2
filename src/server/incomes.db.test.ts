@@ -2,18 +2,26 @@
 import { randomUUID } from 'node:crypto';
 import { and, asc, eq } from 'drizzle-orm';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { inTurn } from '../../test/locks.ts';
+import { inTurn, ownTransaction, untilWaiting } from '../../test/locks.ts';
 import { rentFlat } from '../../test/rent-flat.ts';
 import { database } from '../database/database.ts';
 import { periodMembers, periods } from '../database/schema.ts';
 import { openGroup } from './groups.ts';
-import { changeIncomes } from './incomes.ts';
+import { changeIncomes as saveIncomes, type NewIncome } from './incomes.ts';
 import { removeMember } from './members.ts';
 
 const done = { outcome: 'done' } as const;
 const notAMember = { outcome: 'not-a-member' } as const;
 const asMember = { outcome: 'refused', role: 'member' } as const;
 const noLongerIn = { outcome: 'refused', role: null } as const;
+
+/** What the form sends, with April on screen unless the test says otherwise. */
+function changeIncomes(
+  headers: Headers,
+  { month = '2026-04-01', ...sent }: { groupId: string; month?: string; incomes: NewIncome[] },
+) {
+  return saveIncomes(headers, { month, ...sent });
+}
 
 /** Today is 15 April. */
 beforeEach(() => {
@@ -238,6 +246,7 @@ describe('an Owner changing several incomes', () => {
     await expect(
       changeIncomes(people.Owner.headers, {
         groupId,
+        month: '2026-05-01',
         incomes: [{ memberId: mel, incomeCents: 1 }],
       }),
     ).resolves.toStrictEqual(notAMember);
@@ -247,5 +256,50 @@ describe('an Owner changing several incomes', () => {
       .from(periodMembers)
       .where(and(eq(periodMembers.memberId, mel), eq(periodMembers.month, '2026-04-01')));
     expect(april[0]?.incomeCents).toBe(100_000);
+  });
+});
+
+describe('a form that named a month that has ended', () => {
+  const ended = { outcome: 'ended', month: '2026-04-01' } as const;
+
+  it('changes nothing, in that month or the new one', async () => {
+    const { groupId, people, olga, mel } = await flatInApril();
+    // Seconds after April ended in Madrid.
+    vi.setSystemTime(new Date('2026-04-30T22:00:10Z'));
+
+    await expect(
+      changeIncomes(people.Owner.headers, {
+        groupId,
+        month: '2026-04-01',
+        incomes: [{ memberId: mel, incomeCents: 300_000 }],
+      }),
+    ).resolves.toStrictEqual(ended);
+
+    await expect(incomesOf(groupId, olga, mel)).resolves.toMatchObject({
+      '2026-04-01': unchanged,
+      '2026-05-01': unchanged,
+    });
+  });
+
+  it('changes nothing when the month ended while it waited', async () => {
+    const { groupId, people, olga, mel } = await flatInApril();
+    // A minute before May in Madrid.
+    vi.setSystemTime(new Date('2026-04-30T21:59:00Z'));
+    const other = await ownTransaction();
+    await other.run('select 1 from periods where group_id = $1 for update', [groupId]);
+
+    const saved = changeIncomes(people.Owner.headers, {
+      groupId,
+      month: '2026-04-01',
+      incomes: [{ memberId: mel, incomeCents: 300_000 }],
+    });
+    await untilWaiting(1);
+    vi.setSystemTime(new Date('2026-04-30T22:01:00Z'));
+    await other.commit();
+
+    await expect(saved).resolves.toStrictEqual(ended);
+    await expect(incomesOf(groupId, olga, mel)).resolves.toMatchObject({
+      '2026-04-01': unchanged,
+    });
   });
 });

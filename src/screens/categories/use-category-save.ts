@@ -8,8 +8,12 @@ import type { fieldsOf } from './category-draft.ts';
 
 type Result = Awaited<ReturnType<typeof submitCategory>>;
 
-/** The form's fields, and which category of which Group they are. */
-type Sent = NonNullable<ReturnType<typeof fieldsOf>> & { groupId: string; categoryId: string };
+/** The form's fields, and which category of which Group and month they are. */
+type Sent = NonNullable<ReturnType<typeof fieldsOf>> & {
+  groupId: string;
+  month: string;
+  categoryId: string;
+};
 
 function explain(result: Result): string | null {
   switch (result.outcome) {
@@ -28,6 +32,7 @@ function explain(result: Result): string | null {
     case 'refused':
     case 'archived':
     case 'missing':
+    case 'ended':
     case 'future': {
       break;
     }

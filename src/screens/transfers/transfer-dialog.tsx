@@ -79,6 +79,7 @@ function TransferDialog({
       <TransferFields
         draft={draft}
         choices={choices}
+        isLoading={budget.data === undefined && !budget.isError}
         month={month}
         dates={record.dates}
         dateProblem={record.dateProblem}

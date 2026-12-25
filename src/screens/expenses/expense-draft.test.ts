@@ -1,10 +1,19 @@
 import { describe, expect, it } from 'vitest';
 import type { Budget } from '../categories/category-draft.ts';
 import {
-  choicesFor,
+  choicesFor as choicesOnceLoaded,
   expenseDraftOf as draftOf,
   expenseFieldsOf as fieldsOf,
 } from './expense-draft.ts';
+
+/** The choices of a month that is loaded. */
+function choicesFor(...asked: Parameters<typeof choicesOnceLoaded>) {
+  const choices = choicesOnceLoaded(...asked);
+  if (choices === null) {
+    throw new Error('The month is not loaded.');
+  }
+  return choices;
+}
 
 const member = (id: string, name: string, isSelf: boolean) => ({
   id,
@@ -90,10 +99,13 @@ describe('the Expense form', () => {
     expect(fieldsOf(draft, choicesFor(draft, budget(), '2026-04-01'))).toBeNull();
   });
 
-  it('can’t be sent while the month is on its way', () => {
+  it('offers nothing and can’t be sent while the month is on its way', () => {
     const draft = { ...typed, categoryId: 'rent' };
 
-    expect(fieldsOf(draft, choicesFor(draft, undefined, '2026-04-01'))).toBeNull();
+    const choices = choicesOnceLoaded(draft, undefined, '2026-04-01');
+
+    expect(choices).toBeNull();
+    expect(fieldsOf(draft, choices)).toBeNull();
   });
 
   it('clears a category the month doesn’t have, and says so', () => {

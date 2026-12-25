@@ -2,12 +2,11 @@
 // comes after it: past Open Periods and archived months keep it.
 import { and, eq, gte } from 'drizzle-orm';
 import { isMonth } from '../calendar/months.ts';
-import { currentMonth } from '../calendar/today.ts';
 import { isUuid, type Transaction } from '../database/database.ts';
 import { expenses, periodCategories, transfers } from '../database/schema.ts';
 import type { Refusal } from '../permissions/change-group.ts';
 import { may, type Action } from '../permissions/permissions.ts';
-import { writeAsMember, type NotWritten } from './month-access.ts';
+import { ifEnded, writeAsMember, type Ended, type NotWritten } from './month-access.ts';
 
 interface Sent {
   groupId: string;
@@ -20,8 +19,7 @@ type Answer =
   | { outcome: 'done' }
   /** The month doesn't have the category any more. */
   | { outcome: 'deleted' }
-  /** `month` is over, so nothing changed. */
-  | { outcome: 'ended'; month: string }
+  | Ended
   | Refusal
   | NotWritten;
 
@@ -51,11 +49,8 @@ async function onCurrentMonth<Result>(
       if (!may(actor, action)) {
         return Promise.resolve({ outcome: 'refused', role: actor.role });
       }
-      // Asked here, where the months are held: the month can end while this waits.
-      if (month !== currentMonth()) {
-        return Promise.resolve({ outcome: 'ended', month });
-      }
-      return write(transaction);
+      const ended = ifEnded(month);
+      return ended === null ? write(transaction) : Promise.resolve(ended);
     },
   );
   return answer;

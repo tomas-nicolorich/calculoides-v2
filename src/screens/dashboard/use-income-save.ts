@@ -18,8 +18,12 @@ function explain(result: Result): string | null {
     : monthRefusal(result);
 }
 
-export function useIncomeSave(groupId: string, onDone: () => void) {
-  return useSave((incomes: Incomes) => submitIncomes({ data: { groupId, incomes } }), {
+/** A change from the current month on. `month` is the one the form is for. */
+export function useIncomeSave(
+  { groupId, month }: { groupId: string; month: string },
+  onDone: () => void,
+) {
+  return useSave((incomes: Incomes) => submitIncomes({ data: { groupId, month, incomes } }), {
     onDone,
     explain,
   });

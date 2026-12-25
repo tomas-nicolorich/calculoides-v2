@@ -27,7 +27,7 @@ Members see on the dashboard who should send how much to whom for the categories
 
 - The "Who pays whom" card sits under Remaining Balance. A row shows first names, and you read as "You" in bold.
 - After your own payments, the others are in the order the sending Members joined.
-- The card has no skeleton. It appears once the month is loaded and has a marked category. If that first load fails there is no card, and the other cards show Retry.
+- The card has no skeleton. It appears once the month is loaded and has a marked category. If that first load fails, the card is there with the message and Retry, whether or not a category is marked, because nothing can tell yet.
 - A marked category in which nobody has a quota ("No Members selected", or €0) still shows the card, with "Nobody owes anything".
 - Two Members with the same first name are told apart only by their circles, as in the lists of records.
 

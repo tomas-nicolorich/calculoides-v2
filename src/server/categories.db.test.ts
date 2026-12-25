@@ -76,7 +76,8 @@ describe('a new category', () => {
     });
   });
 
-  it('applies to everyone when every Member was picked one by one', async () => {
+  // Only the word `everyone` means everyone: a list never grows.
+  it('keeps a list that names every current Member a Member Subset', async () => {
     const group = await rentFlat();
 
     await createCategory(group.people.Member.headers, {
@@ -85,8 +86,8 @@ describe('a new category', () => {
     });
 
     await expect(categoryIn(group, '2026-04-01')).resolves.toMatchObject({
-      appliesToEveryone: true,
-      selected: [],
+      appliesToEveryone: false,
+      selected: ['Mel Member', 'Olga Owner'],
     });
   });
 
@@ -222,6 +223,39 @@ describe('a changed category', () => {
     await expect(categoryIn(elsewhere, '2026-02-01', 'Rent')).resolves.toMatchObject({
       amountCents: 100_000,
     });
+  });
+});
+
+describe('a dialog that named a month that has ended', () => {
+  const ended = { outcome: 'ended', month: '2026-04-01' } as const;
+
+  it('adds no category', async () => {
+    const group = await flatOfThree();
+    // Seconds after April ended in Madrid.
+    vi.setSystemTime(new Date('2026-04-30T22:00:10Z'));
+
+    await expect(createCategory(group.people.Owner.headers, food(group))).resolves.toStrictEqual(
+      ended,
+    );
+
+    await expect(categoryIn(group, '2026-04-01')).resolves.toBeUndefined();
+    await expect(categoryIn(group, '2026-05-01')).resolves.toBeUndefined();
+  });
+
+  it('changes no category, not even its name in Open Periods', async () => {
+    const group = await flatOfThree();
+    vi.setSystemTime(new Date('2026-04-30T22:00:10Z'));
+
+    await expect(
+      editCategory(group.people.Owner.headers, { ...rentAt(group, 90_000), name: 'Home' }),
+    ).resolves.toStrictEqual(ended);
+
+    await expect(history(group.rent)).resolves.toStrictEqual([
+      ['2026-02-01', 'Rent', 100_000],
+      ['2026-03-01', 'Rent', 100_000],
+      ['2026-04-01', 'Rent', 100_000],
+      ['2026-05-01', 'Rent', 100_000],
+    ]);
   });
 });
 

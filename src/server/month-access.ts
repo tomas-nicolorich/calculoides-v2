@@ -1,5 +1,6 @@
 // The two ways into a Group's months, both for a current Member only: reading
 // them, and writing to them. Server functions about a month go through these.
+import { currentMonth } from '../calendar/today.ts';
 import { database, isUuid, type Transaction } from '../database/database.ts';
 import { createMissingPeriods } from '../periods/create.ts';
 import { writeToPeriods } from '../periods/write.ts';
@@ -35,6 +36,21 @@ export async function readAsMember<Result>(
 export interface NotWritten {
   outcome: 'archived' | 'missing' | 'future';
   month: string;
+}
+
+/** Nothing was written, because `month` is over: see `ifEnded`. */
+export interface Ended {
+  outcome: 'ended';
+  month: string;
+}
+
+/**
+ * For a change from the Current Period on, whose form names the month it had on
+ * screen. Ask inside the write, where the months are held: that month can end
+ * while the change waits for them.
+ */
+export function ifEnded(month: string): Ended | null {
+  return month === currentMonth() ? null : { outcome: 'ended', month };
 }
 
 const notInGroup: Refusal = { outcome: 'refused', role: null };

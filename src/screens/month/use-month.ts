@@ -28,6 +28,8 @@ export function useMonth(groupId: string) {
   return {
     group,
     month,
+    /** As the address has it, which is nothing for the current month. */
+    named: asked,
     isCurrent: month === current,
     isArchived: shown?.isArchived === true,
     /** A past Open Period, which the Owner can correct. Known once the Group is. */

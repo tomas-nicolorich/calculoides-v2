@@ -40,6 +40,7 @@ async function workedExample() {
   const { A = '', B = '', C = '' } = memberIds;
   await changeIncomes(users.A.headers, {
     groupId,
+    month: '2026-04-01',
     incomes: [
       { memberId: A, incomeCents: 500_000 },
       { memberId: B, incomeCents: 300_000 },
@@ -51,6 +52,7 @@ async function workedExample() {
     const categoryId = randomUUID();
     await createCategory(users.A.headers, {
       groupId,
+      month: '2026-04-01',
       categoryId,
       name,
       icon: 'other',

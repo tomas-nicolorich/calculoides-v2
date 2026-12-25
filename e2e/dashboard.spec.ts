@@ -2,13 +2,13 @@
 // every screen shares with it.
 import { randomUUID } from 'node:crypto';
 import { expect } from '@playwright/test';
-import type { Locator, Page, Route } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
+import { failAnswersWith, holdAnswersWith, serverFunctions } from './answers.ts';
 import { test } from './app.ts';
 import { signUpAndConfirm } from './journey.ts';
 import { addMember, createGroup, inDatabase, makeOwner } from './members-page.ts';
 import { monthBefore } from './months.ts';
 
-const serverFunctions = '**/_serverFn/**';
 const stale = "Couldn't refresh. These figures may be out of date.";
 
 function section(page: Page, name: 'Income Overview' | 'Remaining Balance'): Locator {
@@ -53,46 +53,10 @@ async function dashboard(page: Page, app: { outbox: string; databaseUrl: string 
 }
 
 /**
- * Lets every request to the server go through, except those whose answer holds
- * `word`, until `stop`. `failed` says how many it has failed. It stays in place:
- * `unroute` would cut off the check of who is logged in, which follows a failed
- * load, while it was still on its way.
+ * Holds back every month's figures until the returned function is called. The
+ * check of who is logged in, which every change of address makes, goes through.
  */
-async function failAnswersWith(page: Page, word: string) {
-  let failed = 0;
-  let failing = true;
-  await page.route(serverFunctions, async (route: Route) => {
-    const response = await route.fetch();
-    if (failing && (await response.text()).includes(word)) {
-      failed += 1;
-      await route.abort();
-      return;
-    }
-    await route.fulfill({ response });
-  });
-  return {
-    failed: () => failed,
-    stop: () => {
-      failing = false;
-    },
-  };
-}
-
-/** Holds back every month's figures until the returned function is called. */
-async function holdFigures(page: Page): Promise<() => void> {
-  const release = Promise.withResolvers<void>();
-  // The check of who is logged in, which every change of address makes, goes through.
-  await page.route(serverFunctions, async (route) => {
-    const response = await route.fetch();
-    if ((await response.text()).includes('isSelf')) {
-      await release.promise;
-    }
-    await route.fulfill({ response });
-  });
-  return () => {
-    release.resolve();
-  };
-}
+const holdFigures = (page: Page) => holdAnswersWith(page, 'isSelf');
 
 test('the Owner changes several incomes at once', async ({ page, app }) => {
   await dashboard(page, app);

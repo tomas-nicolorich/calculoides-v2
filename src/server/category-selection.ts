@@ -83,9 +83,8 @@ export async function selectionIn(
   if (![...picked].every((id) => current.includes(id))) {
     return { outcome: 'not-a-member' };
   }
-  if (current.every((id) => picked.has(id))) {
-    return { outcome: 'resolved', selection: 'everyone' };
-  }
+  // A list stays a Member Subset even when it names every current Member: the
+  // form may have been opened while someone else was still in the Group.
   const staying =
     kept === null ? [] : former.filter((id) => kept.appliesToEveryone || subset.has(id));
   return { outcome: 'resolved', selection: [...picked, ...staying] };

@@ -34,18 +34,20 @@ export function IncomeOverview({
   isCurrent: boolean;
   isPastOpen: boolean;
 }): ReactElement {
-  const query = useQuery(monthMembersQuery(groupId, month));
-  const [editing, setEditing] = useState(false);
+  // The month the form is for, or `null` without one. It stays when that month
+  // ends, so that the form and what it says stay too.
+  const [editing, setEditing] = useState<string | null>(null);
+  const query = useQuery(monthMembersQuery(groupId, editing ?? month));
   const correction = useOpening();
   const loaded = query.data ?? null;
 
   let action: ReactElement | null = null;
-  if (loaded !== null && isCurrent && !editing) {
+  if (loaded !== null && isCurrent && editing === null) {
     action = (
       <Start
         label="Edit incomes"
         onClick={() => {
-          setEditing(true);
+          setEditing(month);
         }}
       />
     );
@@ -63,18 +65,18 @@ export function IncomeOverview({
         skeleton={<IncomeSkeleton />}
       >
         {({ role, members }) =>
-          editing ? (
+          editing === null ? (
+            <IncomeSummary members={members} />
+          ) : (
             <IncomeEditor
               groupId={groupId}
-              month={month}
+              month={editing}
               isOwner={role === 'owner'}
               members={members}
               onClose={() => {
-                setEditing(false);
+                setEditing(null);
               }}
             />
-          ) : (
-            <IncomeSummary members={members} />
           )
         }
       </DataCard>

@@ -5,45 +5,10 @@ import { useQuery } from '@tanstack/react-query';
 import { X } from 'lucide-react';
 import { Button } from '../ui/button.tsx';
 import { DateField } from '../ui/date-field.tsx';
-import { Field } from '../ui/form.tsx';
 import { LoadError } from '../ui/load-error.tsx';
-import { Select } from '../ui/select.tsx';
 import { recordChoicesQuery } from './queries.ts';
+import { ChoiceFilter, FiltersSkeleton } from './record-fields.tsx';
 import type { RecordFilters as Filters } from './record-search.ts';
-
-function ChoiceFilter({
-  id,
-  label,
-  all,
-  value,
-  choices,
-  onChange,
-}: {
-  id: string;
-  label: string;
-  /** What choosing none of them is called. */
-  all: string;
-  value: string | null;
-  choices: { id: string; name: string }[];
-  onChange: (id: string | null) => void;
-}): ReactElement {
-  return (
-    <Field id={id} label={label}>
-      <Select
-        id={id}
-        value={value ?? ''}
-        placeholder={all}
-        options={[
-          { value: '', label: all },
-          ...choices.map((choice) => ({ value: choice.id, label: choice.name })),
-        ]}
-        onChange={(chosen) => {
-          onChange(chosen === '' ? null : chosen);
-        }}
-      />
-    </Field>
-  );
-}
 
 export function RecordFilters({
   groupId,
@@ -75,26 +40,32 @@ export function RecordFilters({
         />
       )}
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        <ChoiceFilter
-          id="filter-member"
-          label="Member"
-          all="All members"
-          value={filters.memberId}
-          choices={choices?.members ?? []}
-          onChange={(memberId) => {
-            onChange({ memberId });
-          }}
-        />
-        <ChoiceFilter
-          id="filter-category"
-          label="Category"
-          all="All categories"
-          value={filters.categoryId}
-          choices={choices?.categories ?? []}
-          onChange={(categoryId) => {
-            onChange({ categoryId });
-          }}
-        />
+        {/* Without the choices a filter would read "All", whatever is filtered. */}
+        {choices === undefined && !isError && <FiltersSkeleton />}
+        {choices !== undefined && choices !== null && (
+          <>
+            <ChoiceFilter
+              id="filter-member"
+              label="Member"
+              all="All members"
+              value={filters.memberId}
+              choices={choices.members}
+              onChange={(memberId) => {
+                onChange({ memberId });
+              }}
+            />
+            <ChoiceFilter
+              id="filter-category"
+              label="Category"
+              all="All categories"
+              value={filters.categoryId}
+              choices={choices.categories}
+              onChange={(categoryId) => {
+                onChange({ categoryId });
+              }}
+            />
+          </>
+        )}
         {dates !== undefined && (
           <>
             <DateField

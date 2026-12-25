@@ -72,18 +72,13 @@ function payerIn(draft: ExpenseDraft, budget: Budget, month: string) {
   return { payer, payerProblem: problem };
 }
 
-/** What the form offers and has chosen, in the month of its date, once it is loaded. */
+/**
+ * What the form offers and has chosen, in the month of its date, or `null` until
+ * that month is loaded.
+ */
 export function choicesFor(draft: ExpenseDraft, budget: Budget | null | undefined, month: string) {
   if (budget === null || budget === undefined) {
-    return {
-      choosesPayer: false,
-      members: [],
-      categories: [],
-      category: undefined,
-      categoryProblem: null,
-      payer: undefined,
-      payerProblem: null,
-    };
+    return null;
   }
   return {
     choosesPayer: budget.role === 'owner',
@@ -95,10 +90,11 @@ export function choicesFor(draft: ExpenseDraft, budget: Budget | null | undefine
   };
 }
 
-export type Choices = ReturnType<typeof choicesFor>;
+export type Choices = NonNullable<ReturnType<typeof choicesFor>>;
 
 /** What to send, or `null` while the form can't be saved. */
-export function expenseFieldsOf(draft: ExpenseDraft, { category, payer }: Choices) {
+export function expenseFieldsOf(draft: ExpenseDraft, choices: Choices | null) {
+  const { category, payer } = choices ?? {};
   const description = draft.description.trim();
   const amountCents = centsOf(draft.amount.trim());
   if (description === '' || amountCents === null || amountCents === 0) {

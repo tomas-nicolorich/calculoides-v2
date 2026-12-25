@@ -5,7 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Receipt } from 'lucide-react';
 import { formatMoney } from '../../money/money.ts';
 import { recentCount, RecentList, RecentSkeleton } from '../records/recent-list.tsx';
-import { Avatar } from '../ui/avatar.tsx';
+import { RecordMemberName } from '../records/record-parts.tsx';
 import { DataCard } from '../ui/data-card.tsx';
 import { monthExpensesQuery, type ListedExpense } from './queries.ts';
 import { useExpenseDialog } from './use-expense-dialog.tsx';
@@ -19,7 +19,6 @@ export function useQuickExpense(groupId: string, month: string) {
 }
 
 function item({ id, description, amountCents, category, payer }: ListedExpense) {
-  const [first] = payer.name.trim().split(/\s+/u);
   return {
     key: id,
     icon: (
@@ -33,8 +32,7 @@ function item({ id, description, amountCents, category, payer }: ListedExpense) 
     title: description,
     details: (
       <>
-        <Avatar size="xs" name={payer.name} colorIndex={payer.colorIndex} />
-        <span>{first}</span>
+        <RecordMemberName member={payer} />
         <span aria-hidden="true">·</span>
         <span className="truncate">{category.name}</span>
       </>

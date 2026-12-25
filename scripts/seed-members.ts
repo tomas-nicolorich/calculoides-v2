@@ -1,5 +1,6 @@
 // How a seeded Group gets its Members and their incomes.
 import { and, eq } from 'drizzle-orm';
+import { currentMonth } from '../src/calendar/today.ts';
 import { database } from '../src/database/database.ts';
 import { members } from '../src/database/schema.ts';
 import { logOut } from '../src/server/accounts.ts';
@@ -58,7 +59,7 @@ export async function setOwnIncome(
     throw new Error('The User is not a Member.');
   }
   const incomes = [{ memberId: member.id, incomeCents }];
-  const { outcome } = await changeIncomes(headers, { groupId, incomes });
+  const { outcome } = await changeIncomes(headers, { groupId, month: currentMonth(), incomes });
   if (outcome !== 'done') {
     throw new Error(`The income can't be seeded: ${outcome}.`);
   }

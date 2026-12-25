@@ -13,6 +13,8 @@ import { useCategorySave } from './use-category-save.ts';
 interface CategoryDialogProps {
   open: boolean;
   groupId: string;
+  /** The current month when the dialog opened, which the change starts with. */
+  month: string;
   /** Chosen when the dialog opens, so that trying again can't create a second category. */
   categoryId: string;
   /** The category as it is now, or `null` for a new one. */
@@ -26,6 +28,7 @@ interface CategoryDialogProps {
 export function CategoryDialog({
   open,
   groupId,
+  month,
   categoryId,
   category,
   members,
@@ -51,7 +54,7 @@ export function CategoryDialog({
       pending={pending}
       onSubmit={() => {
         if (fields !== null) {
-          save({ groupId, categoryId, ...fields });
+          save({ groupId, month, categoryId, ...fields });
         }
       }}
       failure={failure}

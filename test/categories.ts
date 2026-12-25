@@ -16,6 +16,7 @@ type Flat = Awaited<ReturnType<typeof rentFlat>>;
 export function food({ groupId }: Flat) {
   return {
     groupId,
+    month: '2026-04-01',
     categoryId: randomUUID(),
     name: 'Food',
     icon: 'groceries',
@@ -29,6 +30,7 @@ export function food({ groupId }: Flat) {
 export function rentAt({ groupId, rent }: Flat, amountCents: number) {
   return {
     groupId,
+    month: '2026-04-01',
     categoryId: rent,
     name: 'Rent',
     icon: 'rent',

@@ -120,6 +120,7 @@ export function ExpenseDialog({
       <ExpenseFields
         draft={form.draft}
         choices={form.choices}
+        isLoading={form.budget.data === undefined && !form.budget.isError}
         dates={form.dates}
         dateProblem={form.dateProblem}
         pending={saving.pending}
