@@ -46,6 +46,37 @@ export function goalInDatabase(
   );
 }
 
+/** A Contribution that someone else customises, behind the back of the screen. */
+export function customiseInDatabase(
+  url: string,
+  groupId: string,
+  { email, cents, goal = 'Sofa' }: { email: string; cents: number; goal?: string },
+): Promise<unknown> {
+  return inDatabase(url, (client) =>
+    client.query(
+      `insert into custom_contributions (group_id, goal_id, member_id, amount_cents)
+       select g.group_id, g.id, m.id, $3 from savings_goals g
+       join members m on m.group_id = g.group_id join users u on u.id = m.user_id
+       where g.group_id = $1 and g.name = $2 and u.email = $4
+       on conflict (goal_id, member_id) do update set amount_cents = excluded.amount_cents`,
+      [groupId, goal, cents, email],
+    ),
+  );
+}
+
+/** The customised Contributions that are saved, as `[Member's name, cents]`. */
+export function savedContributions(url: string, groupId: string): Promise<[string, number][]> {
+  return inDatabase(url, async (client) => {
+    const { rows } = await client.query<{ name: string; cents: number }>(
+      `select u.name, c.amount_cents::int as cents from custom_contributions c
+       join members m on m.id = c.member_id join users u on u.id = m.user_id
+       where c.group_id = $1 order by u.name`,
+      [groupId],
+    );
+    return rows.map(({ name, cents }) => [name, cents]);
+  });
+}
+
 export const card = (page: Page, name = 'Sofa') => page.getByRole('article', { name });
 
 export const contributions = (page: Page, name = 'Sofa') =>

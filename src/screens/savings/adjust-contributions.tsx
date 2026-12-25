@@ -59,12 +59,8 @@ export function AdjustContributions(props: AdjustProps): ReactElement {
   const { goal, budget, currentMonth, others, onClose } = props;
   const [adjustment, setAdjustment] = useState(untouched);
   const { save, pending, blocked, failure } = useContributionsSave(props);
-  const { rows, total, forecast, contributions, changed, wrong } = adjustedView(
-    goal,
-    budget.members,
-    currentMonth,
-    adjustment,
-  );
+  const view = adjustedView(goal, budget.members, currentMonth, adjustment);
+  const { rows, total, forecast, contributions, changed, wrong } = view;
   const look = lookOf(forecast);
   const mayChange = (member: Member): boolean => budget.role === 'owner' || member.isSelf;
 
@@ -93,7 +89,7 @@ export function AdjustContributions(props: AdjustProps): ReactElement {
         currentMonth={currentMonth}
         renderAmount={(row) =>
           // A row that was typed in stays a field, so that it can still be copied.
-          mayChange(row.member) || adjustment.typed[row.member.id] !== undefined ? (
+          mayChange(row.member) || view.typed.has(row.member.id) ? (
             <span className="w-24 flex-none">
               <RowAmountInput
                 label={`Contribution for ${row.member.name}`}
@@ -101,7 +97,8 @@ export function AdjustContributions(props: AdjustProps): ReactElement {
                 isWrong={row.isWrong}
                 readOnly={pending}
                 onType={(text) => {
-                  setAdjustment((before) => typeIn(before, row.member.id, text));
+                  const typed = { memberId: row.member.id, text };
+                  setAdjustment((before) => typeIn(before, typed, view.amounts));
                 }}
                 className="border-brand-balance/30 text-right"
               />
@@ -120,7 +117,7 @@ export function AdjustContributions(props: AdjustProps): ReactElement {
             onClick={() => {
               const mine = rows.filter((row) => mayChange(row.member));
               const ids = mine.map((row) => row.member.id);
-              setAdjustment((before) => resetRows(before, ids));
+              setAdjustment((before) => resetRows(before, ids, view.amounts));
             }}
           >
             Reset to Income Split
