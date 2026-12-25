@@ -5,7 +5,7 @@ import type { Locator, Page } from '@playwright/test';
 
 type DocumentName = 'Monthly Plan' | 'Monthly Report';
 
-async function watchPrintWindow(page: Page): Promise<void> {
+export async function watchPrintWindow(page: Page): Promise<void> {
   await page.evaluate(() => {
     const { dataset } = globalThis.document.documentElement;
     delete dataset.printed;
@@ -24,7 +24,7 @@ async function watchPrintWindow(page: Page): Promise<void> {
  * Waits for the print window to have opened on `documents`, one for each time,
  * since `watchPrintWindow`. Returns the text on paper at the last one.
  */
-async function expectPrinted(page: Page, ...documents: DocumentName[]): Promise<string> {
+export async function expectPrinted(page: Page, ...documents: DocumentName[]): Promise<string> {
   const html = page.locator('html');
   await expect(html).toHaveAttribute('data-printed', documents.join(', '));
   return (await html.getAttribute('data-printed-text')) ?? '';

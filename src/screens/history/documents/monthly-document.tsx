@@ -4,6 +4,7 @@ import type { ReactElement } from 'react';
 import { monthlyPlan, monthlyReport } from '../../../calculations/documents.ts';
 import { monthAndYear, shortDate } from '../../../calendar/months.ts';
 import type { FullMonth } from '../../month/queries.ts';
+import { outOfDate } from '../../ui/load-error.tsx';
 import { CategoriesTable, MembersTable } from './figure-tables.tsx';
 import { AmountsOwedTable, ExpensesTable, TransfersTable } from './record-tables.tsx';
 
@@ -19,6 +20,7 @@ export function MonthlyDocument({
   groupName,
   month,
   printedOn,
+  isStale,
   data,
 }: {
   kind: DocumentKind;
@@ -26,6 +28,8 @@ export function MonthlyDocument({
   month: string;
   /** The day it is printed, like `2026-03-15`. */
   printedOn: string;
+  /** The last load failed, so `data` is from before. */
+  isStale: boolean;
   data: FullMonth;
 }): ReactElement {
   const { budget } = data;
@@ -35,6 +39,7 @@ export function MonthlyDocument({
       aria-label={documentNames[kind]}
       className="hidden text-[9pt] leading-snug text-black print:block"
     >
+      {isStale && <p className="mb-2 font-semibold">{outOfDate}</p>}
       <header className="flex items-end justify-between gap-6 border-b-2 border-black pb-2">
         <div className="min-w-0 [overflow-wrap:anywhere]">
           <p className="text-[11pt] font-medium">{groupName}</p>

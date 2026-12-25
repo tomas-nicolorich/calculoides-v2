@@ -24,7 +24,7 @@ function ToHistory({ groupId }: { groupId: string }): ReactElement {
 function Month({ groupId, month }: { groupId: string; month: string }): ReactElement {
   const page = useQuery(fullMonthQuery(groupId, month));
   const archiving = useArchiving(groupId, month, page);
-  const printing = usePrinting(month, page.data, archiving.page?.isArchived === true);
+  const printing = usePrinting(month, page, archiving.page?.isArchived === true);
 
   // A month the Group doesn't have. The list says so when it is the Group that
   // the User doesn't have.
@@ -42,6 +42,7 @@ function Month({ groupId, month }: { groupId: string; month: string }): ReactEle
           {archiving.button}
         </MonthHeader>
         {archiving.message}
+        {printing.message}
         <QueryLoad query={page} message="Couldn't load this month." skeleton={<MonthSkeleton />}>
           {(data) => (
             <>
