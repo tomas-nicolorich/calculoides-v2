@@ -3,7 +3,6 @@ import { and, count, eq, gte } from 'drizzle-orm';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { makeGroup, monthsOf, periodOf } from '../../test/groups.ts';
 import { blockWrites, untilWaiting } from '../../test/locks.ts';
-import { currentInstant } from '../calendar/today.ts';
 import { database, type Transaction } from '../database/database.ts';
 import {
   categories,
@@ -13,6 +12,7 @@ import {
   periods,
   transfers,
 } from '../database/schema.ts';
+import { archivePeriod } from './archive.ts';
 import { createMissingPeriods } from './create.ts';
 import { writeToPeriods } from './write.ts';
 
@@ -63,14 +63,11 @@ function addExpense(to: Flat, date: string, hold?: Held) {
   });
 }
 
-/** What Archive will do: read the month's records, and close it. */
+/** An Archive, which also says how many of the month's Expenses it saw. */
 function archive(of: Flat, month: string, hold?: Held) {
   return writeToPeriods(of.groupId, [month], async (transaction) => {
     const spent = await expensesIn(transaction, of.groupId, month);
-    await transaction
-      .update(periods)
-      .set({ archivedAt: currentInstant() })
-      .where(and(eq(periods.groupId, of.groupId), eq(periods.month, month)));
+    await archivePeriod(transaction, of.groupId, month);
     await hold?.pause();
     return spent;
   });

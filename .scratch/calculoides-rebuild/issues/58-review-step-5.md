@@ -1,7 +1,7 @@
 # Step 5 review: Savings
 
 Type: review
-Status: ready-for-human
+Status: resolved
 Blocked by: 57
 
 ## What to build
@@ -11,8 +11,8 @@ Tomas deploys and tries Savings on the live app, on a computer and a phone.
 ## Acceptance criteria
 
 - [x] Browser journey 4 passes (`e2e/savings.spec.ts`).
-- [ ] Tomas has run `bun run deploy` and checked one goal's Contributions and Projected Date by hand.
-- [ ] Tomas approves step 5.
+- [x] Tomas has run `bun run deploy` and checked one goal's Contributions and Projected Date by hand.
+- [x] Tomas approves step 5.
 
 ## Try it
 
@@ -37,6 +37,8 @@ Tickets [56](56-savings-goals.md) and [57](57-customise-contributions.md) list t
 3. **An Edit saves every field except an untouched Target Date.** If someone changes the Current Amount while your Edit is open, saving a new name puts the old amount back. This is the spec's "last save wins". Recommended: keep it.
 4. **When a Member leaves while someone adjusts,** that Member's row goes, and what was typed there is dropped without a message. This comes from reading the code; no test covers it. Recommended: keep it, because there is no Contribution left to save.
 5. **Words from the glossary replace the old app's:** "Current Amount" for "Saved So Far", "Monthly Contributions" for "Monthly Allocation" and "Projected Date" for "Projected Completion". Recommended: keep them.
+
+**Decided (2026-12-25):** Tomas agreed with all five recommendations, so nothing changes.
 
 ## Code review (2026-12-25)
 

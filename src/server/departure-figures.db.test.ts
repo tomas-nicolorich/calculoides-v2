@@ -1,11 +1,11 @@
 // What leaving does to the figures and records, and the balances shown first.
 import { and, eq } from 'drizzle-orm';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { archive } from '../../test/categories.ts';
 import { confirmLeaving, confirmRemoval } from '../../test/departures.ts';
 import { contributors, goalWith, quotasOf, rentFlat } from '../../test/rent-flat.ts';
-import { currentInstant } from '../calendar/today.ts';
 import { database } from '../database/database.ts';
-import { expenses, members, periodMembers, periods, transfers, users } from '../database/schema.ts';
+import { expenses, members, periodMembers, transfers, users } from '../database/schema.ts';
 import { createMissingPeriods } from '../periods/create.ts';
 import { departureBalances } from './members.ts';
 
@@ -37,10 +37,7 @@ describe('the balances shown before leaving or removing', () => {
     await database
       .insert(transfers)
       .values({ ...inRent, giverId: olga, receiverId: mel, amountCents: 5000, date: '2026-03-10' });
-    await database
-      .update(periods)
-      .set({ archivedAt: currentInstant() })
-      .where(and(eq(periods.groupId, groupId), eq(periods.month, february)));
+    await archive(groupId, february);
 
     const shown = {
       currentMonth: april,

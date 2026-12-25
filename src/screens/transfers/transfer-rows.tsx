@@ -1,5 +1,5 @@
-// The listed Transfers: rows to tap on phones, and a table from `md` up. Both
-// open the details.
+// The listed Transfers: rows on phones, and a table from `md` up. Where they can
+// be opened, a row opens the details.
 import type { ReactElement } from 'react';
 import { formatMoney } from '../../money/money.ts';
 import { amountClass, RecordTable, tableRowClass } from '../records/record-list.tsx';
@@ -14,13 +14,13 @@ interface Actions {
   onDelete: (transfer: ListedTransfer) => void;
 }
 
-function PhoneList({
-  transfers,
-  onOpen,
-}: {
+interface Listed {
   transfers: ListedTransfer[];
-  onOpen: Actions['onOpen'];
-}): ReactElement {
+  /** Left out where the list only shows them. */
+  actions?: Actions;
+}
+
+function PhoneList({ transfers, actions }: Listed): ReactElement {
   return (
     <ul
       aria-label="Transfers"
@@ -30,9 +30,12 @@ function PhoneList({
         <PhoneRow
           key={transfer.id}
           className="focus-visible:ring-brand-transfer"
-          onOpen={() => {
-            onOpen(transfer);
-          }}
+          onOpen={
+            actions &&
+            (() => {
+              actions.onOpen(transfer);
+            })
+          }
         >
           <span className="flex items-center gap-3">
             <TransferCategory transfer={transfer} />
@@ -53,62 +56,74 @@ const columns = [
   { name: 'Amount', className: 'text-right' },
 ];
 
-function Table({
-  transfers,
+/** The button in the first cell, which covers the whole row. */
+function OpenTransfer({
+  transfer,
   onOpen,
-  onDelete,
-}: Actions & { transfers: ListedTransfer[] }): ReactElement {
+}: {
+  transfer: ListedTransfer;
+  onOpen: Actions['onOpen'];
+}): ReactElement {
   return (
-    <RecordTable label="Transfers" columns={columns}>
+    <button
+      type="button"
+      aria-label={`Details of ${transfer.category.name}, ${formatMoney(transfer.amountCents)} from ${transfer.giver.name} to ${transfer.receiver.name}`}
+      onClick={() => {
+        onOpen(transfer);
+      }}
+      className="flex w-full min-w-0 cursor-pointer text-left after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-brand-transfer"
+    >
+      <TransferCategory transfer={transfer} />
+    </button>
+  );
+}
+
+function Table({ transfers, actions }: Listed): ReactElement {
+  return (
+    <RecordTable label="Transfers" columns={columns} hasOptions={actions !== undefined}>
       {transfers.map((transfer) => (
-        // The button in the first cell covers the whole row.
         <tr key={transfer.id} className={cn(tableRowClass, 'relative')}>
           <td className="py-3 pl-5">
-            <button
-              type="button"
-              aria-label={`Details of ${transfer.category.name}, ${formatMoney(transfer.amountCents)} from ${transfer.giver.name} to ${transfer.receiver.name}`}
-              onClick={() => {
-                onOpen(transfer);
-              }}
-              className="flex w-full min-w-0 cursor-pointer text-left after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-brand-transfer"
-            >
-              <TransferCategory transfer={transfer} />
-            </button>
+            {actions === undefined ? (
+              <span className="flex min-w-0">
+                <TransferCategory transfer={transfer} />
+              </span>
+            ) : (
+              <OpenTransfer transfer={transfer} onOpen={actions.onOpen} />
+            )}
           </td>
           <td className="py-3 pl-4 text-sm text-slate-600 dark:text-slate-300">
             <TransferPair giver={transfer.giver} receiver={transfer.receiver} />
           </td>
-          <td className={`${amountClass} py-3 pl-4 text-right`}>
+          <td className={cn(amountClass, 'py-3 pl-4 text-right', actions === undefined && 'pr-5')}>
             {formatMoney(transfer.amountCents)}
           </td>
-          <td className="py-3 pr-5 text-right">
-            {transfer.canDelete && (
-              // Above the button that covers the row.
-              <span className="relative z-10">
-                <RowMenu
-                  label={`Options for the Transfer of ${formatMoney(transfer.amountCents)} from ${transfer.giver.name}`}
-                  onDelete={() => {
-                    onDelete(transfer);
-                  }}
-                />
-              </span>
-            )}
-          </td>
+          {actions !== undefined && (
+            <td className="py-3 pr-5 text-right">
+              {transfer.canDelete && (
+                // Above the button that covers the row.
+                <span className="relative z-10">
+                  <RowMenu
+                    label={`Options for the Transfer of ${formatMoney(transfer.amountCents)} from ${transfer.giver.name}`}
+                    onDelete={() => {
+                      actions.onDelete(transfer);
+                    }}
+                  />
+                </span>
+              )}
+            </td>
+          )}
         </tr>
       ))}
     </RecordTable>
   );
 }
 
-export function TransferRows({
-  transfers,
-  onOpen,
-  onDelete,
-}: Actions & { transfers: ListedTransfer[] }): ReactElement {
+export function TransferRows({ transfers, actions }: Listed): ReactElement {
   return (
     <>
-      <PhoneList transfers={transfers} onOpen={onOpen} />
-      <Table transfers={transfers} onOpen={onOpen} onDelete={onDelete} />
+      <PhoneList transfers={transfers} actions={actions} />
+      <Table transfers={transfers} actions={actions} />
     </>
   );
 }

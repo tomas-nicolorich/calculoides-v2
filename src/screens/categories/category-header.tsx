@@ -14,6 +14,7 @@ export function CategoryHeader({
   category,
   budget,
   isCurrent,
+  showsSpent,
   open,
   detailsId,
   onToggle,
@@ -22,6 +23,8 @@ export function CategoryHeader({
   /** The month the category is in. */
   budget: Budget;
   isCurrent: boolean;
+  /** The amount reads "€80.00 of €100.00". */
+  showsSpent: boolean;
   open: boolean;
   /** Of what opens. */
   detailsId: string;
@@ -50,7 +53,9 @@ export function CategoryHeader({
             {isCurrent && category.isEnding && <Badge tone="transfer">Ends this month</Badge>}
           </span>
           <span className="flex-none font-mono text-xs leading-6 text-slate-400 tnum">
-            {formatMoney(category.amount)}
+            {showsSpent
+              ? `${formatMoney(spent)} of ${formatMoney(category.amount)}`
+              : formatMoney(category.amount)}
           </span>
         </span>
         <span className="mt-2 block">

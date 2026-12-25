@@ -25,7 +25,7 @@ export function SummaryCards({
       <RemainingBalance groupId={groupId} month={month} />
       {state === 'current' && <WhoPaysWhom groupId={groupId} month={month} />}
       <RecentExpenses groupId={groupId} month={month} onAdd={onAddExpense} />
-      <RecentTransfers groupId={groupId} month={month} />
+      <RecentTransfers groupId={groupId} month={month} state={state} />
     </div>
   );
 }

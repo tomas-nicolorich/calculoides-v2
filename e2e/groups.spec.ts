@@ -102,6 +102,7 @@ test('journey 1: sign up, create a Group, invite someone and have them join', as
     'Expenses',
     'Transfers',
     'Savings',
+    'History',
     'Members',
     'Groups',
     'Profile',
@@ -293,6 +294,29 @@ test('the Group switcher keeps the section and never mixes up names', async ({ p
   expect(seen).not.toContain('Alpha|Beta');
 });
 
+test('switching Group keeps the section on every other screen about a Group', async ({
+  page,
+  app,
+}) => {
+  await signUpAndConfirm(page, app.outbox, 'sections@example.com');
+  await createGroup(page, 'Alpha');
+  await createGroup(page, 'Beta');
+  const beta = (await openGroup(page, 'Beta')).split('/').at(-1) ?? '';
+  await page.goto('/groups');
+  const alpha = (await openGroup(page, 'Alpha')).split('/').at(-1) ?? '';
+
+  for (const section of ['expenses', 'transfers', 'savings', 'members']) {
+    // oxlint-disable no-await-in-loop -- one section after the other
+    await page.goto(`/${section}/${alpha}`);
+    await page.getByRole('button', { name: 'Switch group' }).click();
+    await page.getByRole('menuitem', { name: 'Beta' }).click();
+
+    await expect(page).toHaveURL(`/${section}/${beta}`);
+    await expect(page.getByRole('button', { name: 'Switch group' })).toHaveText('Beta');
+    // oxlint-enable no-await-in-loop
+  }
+});
+
 /** Sends a request a browser once made again, with the cookies of `browser`. */
 async function replay(browser: APIRequestContext, request: Request): Promise<string> {
   const { cookie: _cookie, ...headers } = await request.allHeaders();
@@ -402,7 +426,7 @@ test('the sidebar collapses, and stays that way', async ({ page, app }) => {
   await page.getByRole('link', { name: 'Groups', exact: true }).hover();
   await expect(page.locator('div[data-rail]').getByText('Groups', { exact: true })).toBeVisible();
   await openGroup(page, 'Rail');
-  await expect(menu(page, 'Primary')).toHaveCount(7);
+  await expect(menu(page, 'Primary')).toHaveCount(8);
 
   await page.getByRole('button', { name: 'Expand sidebar' }).click();
   await expect(sidebar).toHaveCSS('width', '232px');
@@ -446,7 +470,8 @@ test.describe('on a phone', () => {
     await expect(sheet).toBeHidden();
 
     await openGroup(page, 'Pocket');
-    await expect(menu(page, 'Tabs')).toHaveText(['Dashboard', 'Records', 'Savings', 'More']);
+    const tabs = ['Dashboard', 'Records', 'Savings', 'History', 'More'];
+    await expect(menu(page, 'Tabs')).toHaveText(tabs);
     await page.getByRole('button', { name: 'More' }).click();
     await sheet.getByRole('link', { name: 'Groups' }).click();
     await expect(page).toHaveURL('/groups');

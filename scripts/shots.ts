@@ -18,7 +18,14 @@ import { ensurePostgres } from './postgres.ts';
 const login = { email: 'ada@example.com', password: 'local-password' };
 const GROUP_ID = '33333333-3333-4333-8333-333333333333';
 
-const groupPages = new Set(['/dashboard', '/expenses', '/members', '/savings', '/transfers']);
+const groupPages = new Set([
+  '/dashboard',
+  '/expenses',
+  '/history',
+  '/members',
+  '/savings',
+  '/transfers',
+]);
 const loggedOutPages = new Set(['/login', '/signup', '/forgot-password', '/reset-password']);
 
 const phone = devices['iPhone 15'];
@@ -38,10 +45,14 @@ function run(command: string, args: string[], env = {}): void {
   }
 }
 
-/** The address to open. A Group's page needs only its first part. */
+/**
+ * The address to open. A Group's page leaves out the Group: `/history` is its
+ * History and `/history/2026-03` one month of it.
+ */
 function addressOf(route: string): string {
   const [path = '', query] = route.split('?');
-  const page = groupPages.has(path) ? `${path}/${GROUP_ID}` : path;
+  const [, section = '', ...rest] = path.split('/');
+  const page = groupPages.has(`/${section}`) ? ['', section, GROUP_ID, ...rest].join('/') : path;
   return query === undefined ? page : `${page}?${query}`;
 }
 

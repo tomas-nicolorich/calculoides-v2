@@ -5,6 +5,7 @@ import type { ReactElement, ReactNode } from 'react';
 import { NoAccess } from '../groups/no-access.tsx';
 import { ArchivedNotice } from '../month/archived-notice.tsx';
 import { useMonth } from '../month/use-month.ts';
+import { WaitingNotice } from '../month/waiting-notice.tsx';
 import { Card } from '../ui/card.tsx';
 import { LoadError } from '../ui/load-error.tsx';
 import { dateLimits } from './record-date.ts';
@@ -40,7 +41,7 @@ function ListCard({ filters, children }: { filters: ReactNode; children: ReactNo
 
 export function RecordsScreen({
   groupId,
-  view: { group, month, isArchived, select, hasDates, records },
+  view: { group, month, state, isArchived, select, hasDates, records },
   title,
   subtitle,
   width = 'max-w-7xl',
@@ -109,32 +110,10 @@ export function RecordsScreen({
           onRetry={() => void group.refetch()}
         />
       )}
-      {isArchived && <ArchivedNotice />}
+      {state === 'current' && group.data !== undefined && <WaitingNotice group={group.data} />}
+      {isArchived && <ArchivedNotice groupId={groupId} month={month} />}
       {filtersApart && filtersOpen && <Card>{filters}</Card>}
       <ListCard filters={!filtersApart && filters}>{children}</ListCard>
     </div>
-  );
-}
-
-/** A list's load: its skeleton, then what it holds. A failed load has its Retry. */
-export function RecordsLoad<Data>({
-  query: { data, isError, refetch },
-  message,
-  skeleton,
-  children,
-}: {
-  query: { data: Data | null | undefined; isError: boolean; refetch: () => unknown };
-  /** What to say when the first load fails. */
-  message: string;
-  skeleton: ReactNode;
-  children: (data: Data) => ReactNode;
-}): ReactElement {
-  const loaded = data !== null && data !== undefined;
-  return (
-    <>
-      {isError && <LoadError message={message} stale={loaded} onRetry={() => void refetch()} />}
-      {!loaded && !isError && skeleton}
-      {loaded && children(data)}
-    </>
   );
 }

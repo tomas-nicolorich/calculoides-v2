@@ -35,5 +35,5 @@ To try it, run `bun run db:seed`, log in as Ada and open "Example flat". "Rent" 
 
 ### For later tickets (2026-12-25)
 
-- `paymentsOf(budget)` (`screens/dashboard/payments.ts`) lists a month's payments as a screen shows them, or `null` when nothing is marked. History pages (59) can use it for an Open Period. `who-pays-whom.tsx` has the rows.
+- `listedAmountsOwed(budget)` (`screens/amounts-owed/amounts-owed.ts`) lists a month's Amounts Owed as a screen shows them, or `null` when nothing is marked. History pages (59) use it. `amounts-owed-list.tsx` beside it has the rows.
 - Browser journey 3 is `e2e/who-pays-whom.spec.ts`. `src/server/amounts-owed.db.test.ts` enters the spec's worked example through the server functions. Its Members are put straight into the database.

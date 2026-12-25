@@ -2,11 +2,12 @@
 import { randomUUID } from 'node:crypto';
 import { and, eq } from 'drizzle-orm';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { archive } from '../../test/categories.ts';
 import { confirmRemoval } from '../../test/departures.ts';
 import { makeGroup } from '../../test/groups.ts';
 import { rentFlat } from '../../test/rent-flat.ts';
 import { database } from '../database/database.ts';
-import { expenses, periodMembers, periods, transfers } from '../database/schema.ts';
+import { expenses, periodMembers, transfers } from '../database/schema.ts';
 import { openGroup } from './groups.ts';
 import { monthBudget, monthMembers } from './months.ts';
 
@@ -17,13 +18,6 @@ beforeEach(() => {
 afterEach(() => {
   vi.useRealTimers();
 });
-
-async function archive(groupId: string, month: string): Promise<void> {
-  await database
-    .update(periods)
-    .set({ archivedAt: new Date('2026-04-01T12:00:00Z') })
-    .where(and(eq(periods.groupId, groupId), eq(periods.month, month)));
-}
 
 /** Mel's income in one month, straight into the database. */
 async function incomeIn(groupId: string, month: string, memberId: string, incomeCents: number) {
@@ -46,13 +40,31 @@ describe('the months of a Group', () => {
     await expect(openGroup(people.Member.headers, groupId)).resolves.toStrictEqual({
       id: groupId,
       name: 'Flat',
+      role: 'member',
       currentMonth: '2026-04-01',
       months: [
-        { month: '2026-02-01', isArchived: false },
-        { month: '2026-03-01', isArchived: false },
-        { month: '2026-04-01', isArchived: false },
+        { month: '2026-02-01', isArchived: false, hasRecords: false },
+        { month: '2026-03-01', isArchived: false, hasRecords: false },
+        { month: '2026-04-01', isArchived: false, hasRecords: false },
       ],
     });
+  });
+
+  it('say which ones have an Expense or a Transfer, and who is asking', async () => {
+    const { groupId, people, olga, mel, rent } = await rentFlat();
+    await openGroup(people.Member.headers, groupId);
+    const record = { groupId, categoryId: rent, amountCents: 500 };
+    await database
+      .insert(expenses)
+      .values({ ...record, date: '2026-02-10', payerId: mel, description: 'Bulb' });
+    await database
+      .insert(transfers)
+      .values({ ...record, date: '2026-03-10', giverId: olga, receiverId: mel });
+
+    const group = await openGroup(people.Owner.headers, groupId);
+
+    expect(group?.role).toBe('owner');
+    expect(group?.months.map((month) => month.hasRecords)).toStrictEqual([true, true, false]);
   });
 
   it('say which ones are archived', async () => {
@@ -67,7 +79,7 @@ describe('the months of a Group', () => {
 
 describe('the Members of a month', () => {
   it('are its own, with its own incomes, in the order they joined', async () => {
-    const { groupId, people, olga, mel } = await rentFlat();
+    const { groupId, people, olga, mel, rent } = await rentFlat();
     // Creates March and April, and then only April gets the raise.
     await openGroup(people.Member.headers, groupId);
     await incomeIn(groupId, '2026-04-01', mel, 200_000);
@@ -80,6 +92,17 @@ describe('the Members of a month', () => {
         { id: olga, name: 'Olga Owner', income: 300_000, isSelf: false, isFormer: false },
         { id: mel, name: 'Mel Member', income: 100_000, isSelf: true, isFormer: false },
       ],
+      results: {
+        members: [
+          { id: olga, incomePercentage: 75, paid: 0, quota: 75_000 },
+          { id: mel, incomePercentage: 25, paid: 0, quota: 25_000 },
+        ],
+        quotas: [
+          { categoryId: rent, memberId: olga, percentage: 75, quota: 75_000 },
+          { categoryId: rent, memberId: mel, percentage: 25, quota: 25_000 },
+        ],
+        amountsOwed: [],
+      },
     });
     const april = await monthMembers(people.Owner.headers, { groupId, month: '2026-04-01' });
     expect(april?.role).toBe('owner');
@@ -166,6 +189,17 @@ describe('the budget of a month', () => {
       ],
       transfers: [{ categoryId: rent, giverId: olga, receiverId: mel, amount: 500 }],
       expenses: [{ categoryId: rent, payerId: mel, amount: 500 }],
+      results: {
+        members: [
+          { id: olga, incomePercentage: 75, paid: 0, quota: 74_500 },
+          { id: mel, incomePercentage: 25, paid: 500, quota: 25_500 },
+        ],
+        quotas: [
+          { categoryId: rent, memberId: olga, percentage: 75, quota: 75_000 },
+          { categoryId: rent, memberId: mel, percentage: 25, quota: 25_000 },
+        ],
+        amountsOwed: [],
+      },
     });
     expect([march?.categories.length, march?.transfers, march?.expenses]).toStrictEqual([
       1,

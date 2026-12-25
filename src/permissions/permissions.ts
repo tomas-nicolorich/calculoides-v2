@@ -1,5 +1,5 @@
 // Who may do what (see "Permissions" in the spec). A new action is one line in
-// `rules`, and a row in server/permissions.db.test.ts.
+// `rules`, and a row of the permissions table (test/permissions.ts).
 
 export type Role = 'owner' | 'member';
 
@@ -48,6 +48,9 @@ const rules = {
   'delete-all-records': ownerOnly,
   // Needed as well to record a Transfer with someone who has left the Group.
   'record-for-former-member': ownerOnly,
+  // A month that has ended, and one that is archived.
+  'archive-month': ownerOnly,
+  'undo-archive': ownerOnly,
   // Savings Goals belong to no month.
   'create-goal': anyMember,
   'edit-goal': anyMember,

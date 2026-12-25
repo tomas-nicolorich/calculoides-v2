@@ -16,7 +16,7 @@ export function Sidebar(): ReactElement {
   return (
     <aside
       data-rail=""
-      className="sticky top-0 hidden h-dvh w-[232px] flex-none flex-col overflow-x-hidden border-r border-slate-200 bg-white transition-[width] md:flex dark:border-slate-800 dark:bg-slate-900 rail:w-[68px]"
+      className="sticky top-0 hidden h-dvh w-[232px] flex-none flex-col overflow-x-hidden border-r border-slate-200 bg-white transition-[width] md:flex dark:border-slate-800 dark:bg-slate-900 rail:w-[68px] print:hidden"
     >
       <div className="flex h-16 items-center px-4 rail:justify-center rail:px-0">
         <Link

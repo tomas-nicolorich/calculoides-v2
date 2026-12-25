@@ -2,21 +2,18 @@
 // database has of a Group. Import it only from database tests: it loads the app,
 // which reads its settings on import.
 import { randomUUID } from 'node:crypto';
-import { and, eq, inArray, sql } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import { database } from '../src/database/database.ts';
 import {
-  archivedAmountsOwed,
-  archivedQuotas,
   customContributions,
   expenses,
   invitations,
   members,
-  periods,
   savingsGoals,
-  settlements,
   transfers,
 } from '../src/database/schema.ts';
 import { createMissingPeriods } from '../src/periods/create.ts';
+import { archive } from './categories.ts';
 import { makeGroup } from './groups.ts';
 
 interface Users {
@@ -28,7 +25,10 @@ interface Users {
 const february = '2026-02-01';
 const march = '2026-03-01';
 
-/** Records in two months, and what Archives of February and March save. */
+/**
+ * Records in two months, and Archives of February and March. February's Expense
+ * leaves Mel owing Olga, so every table of saved results has a row.
+ */
 async function addPast(groupId: string, categoryId: string, owner: string, member: string) {
   const inRent = { groupId, categoryId, amountCents: 5 };
   const expense = { ...inRent, payerId: owner, description: 'Rent' };
@@ -41,26 +41,8 @@ async function addPast(groupId: string, categoryId: string, owner: string, membe
   await database
     .insert(transfers)
     .values({ ...inRent, giverId: member, receiverId: owner, date: '2026-02-11' });
-
-  const archived = [february, march].map((month) => ({ groupId, month, memberId: owner }));
-  await database
-    .insert(settlements)
-    .values(
-      archived.map((row) =>
-        Object.assign({ paidCents: 5, quotaCents: 5, incomePercentage: '1' }, row),
-      ),
-    );
-  await database
-    .insert(archivedQuotas)
-    .values(archived.map((row) => Object.assign({ categoryId, quotaCents: 5 }, row)));
-  await database
-    .insert(archivedAmountsOwed)
-    .values({ groupId, month: february, fromMemberId: member, toMemberId: owner, amountCents: 5 });
-  await database
-    .update(periods)
-    // The database says when, because test helpers don't read the clock.
-    .set({ archivedAt: sql`now()` })
-    .where(and(eq(periods.groupId, groupId), inArray(periods.month, [february, march])));
+  await archive(groupId, february);
+  await archive(groupId, march);
 }
 
 /** An Invitation in each state, and a Savings Goal with a customised Contribution. */
@@ -101,7 +83,14 @@ export async function fullGroup(people: Users) {
       { name: 'Mel Member', userId: people.Member.userId, incomeCents: 100 },
       { name: 'Fred Former', userId: people['Former Member'].userId, incomeCents: 100 },
     ],
-    categories: [{ name: 'Rent', amountCents: 100, selected: ['Olga Owner', 'Mel Member'] }],
+    categories: [
+      {
+        name: 'Rent',
+        amountCents: 100,
+        showsAmountsOwed: true,
+        selected: ['Olga Owner', 'Mel Member'],
+      },
+    ],
   });
   // Fred left in February, so the later months don't count him.
   await database

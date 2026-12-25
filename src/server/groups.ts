@@ -16,7 +16,9 @@ import {
 } from '../database/schema.ts';
 import { createMissingPeriods } from '../periods/create.ts';
 import { changeGroup, type Refusal } from '../permissions/change-group.ts';
+import type { Role } from '../permissions/permissions.ts';
 import { loggedInUser } from './accounts.ts';
+import { monthsWithRecords } from './months-with-records.ts';
 
 /** A card on My Groups. */
 interface GroupSummary {
@@ -171,9 +173,16 @@ export async function myGroups(headers: Headers): Promise<GroupSummary[]> {
 interface OpenedGroup {
   id: string;
   name: string;
+  /** Of the User who is asking. */
+  role: Role;
   currentMonth: string;
   /** Every month it has a Period for, oldest first. */
-  months: { month: string; isArchived: boolean }[];
+  months: {
+    month: string;
+    isArchived: boolean;
+    /** It has an Expense or a Transfer. */
+    hasRecords: boolean;
+  }[];
 }
 
 /** The Group, or nothing if it doesn't exist or the User isn't a Member of it. */
@@ -183,7 +192,7 @@ export async function openGroup(headers: Headers, groupId: string): Promise<Open
     return null;
   }
   const [group] = await database
-    .select({ id: groups.id, name: groups.name })
+    .select({ id: groups.id, name: groups.name, isOwner: members.isOwner })
     .from(groups)
     .innerJoin(members, eq(members.groupId, groups.id))
     .where(and(eq(groups.id, groupId), currentMembership(members, userId)));
@@ -196,9 +205,16 @@ export async function openGroup(headers: Headers, groupId: string): Promise<Open
     .from(periods)
     .where(and(eq(periods.groupId, group.id), lte(periods.month, month)))
     .orderBy(asc(periods.month));
+  const withRecords = await monthsWithRecords(database, group.id);
   return {
-    ...group,
+    id: group.id,
+    name: group.name,
+    role: group.isOwner ? 'owner' : 'member',
     currentMonth: month,
-    months: kept.map((row) => ({ month: row.month, isArchived: row.archivedAt !== null })),
+    months: kept.map((row) => ({
+      month: row.month,
+      isArchived: row.archivedAt !== null,
+      hasRecords: withRecords.has(row.month),
+    })),
   };
 }

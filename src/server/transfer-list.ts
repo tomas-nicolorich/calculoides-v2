@@ -5,7 +5,7 @@ import type { Transaction } from '../database/database.ts';
 import { periodCategories, periods, transfers } from '../database/schema.ts';
 import { may, type Actor, type Role } from '../permissions/permissions.ts';
 import { readAsMember } from './month-access.ts';
-import { idOrNone, readPage, recordsPerPage } from './record-pages.ts';
+import { idOrNone, readAll, readPage, recordsPerPage } from './record-pages.ts';
 import type { RecordMember } from './record-people.ts';
 
 export interface TransferQuery {
@@ -57,8 +57,8 @@ function matching(query: TransferQuery) {
 
 type Wanted = ReturnType<typeof matching>;
 
-/** A page of rows, each with what its own month says about it. */
-function rowsOf(transaction: Transaction, wanted: Wanted, page: number) {
+/** The rows, newest first, each with what its own month says about it. */
+function rowsOf(transaction: Transaction, wanted: Wanted) {
   return transaction
     .select({
       id: transfers.id,
@@ -86,9 +86,37 @@ function rowsOf(transaction: Transaction, wanted: Wanted, page: number) {
       and(eq(periods.groupId, transfers.groupId), eq(periods.month, transfers.month)),
     )
     .where(wanted)
-    .orderBy(desc(transfers.date), desc(transfers.createdAt), desc(transfers.id))
-    .limit(recordsPerPage)
-    .offset((page - 1) * recordsPerPage);
+    .orderBy(desc(transfers.date), desc(transfers.createdAt), desc(transfers.id));
+}
+
+/** A row as a list shows it. */
+function listed(
+  actor: Actor,
+  row: Awaited<ReturnType<typeof rowsOf>>[number],
+  memberOf: (memberId: string) => RecordMember,
+): ListedTransfer {
+  return {
+    id: row.id,
+    amountCents: row.amountCents,
+    date: row.date,
+    category: { id: row.categoryId, name: row.categoryName, icon: row.icon },
+    giver: memberOf(row.giverId),
+    receiver: memberOf(row.receiverId),
+    canDelete:
+      row.archivedAt === null && may(actor, 'delete-transfer', [row.giverId, row.receiverId]),
+  };
+}
+
+/** Every Transfer of one month, newest first. */
+export async function monthTransfers(
+  transaction: Transaction,
+  actor: Actor,
+  { groupId, month }: { groupId: string; month: string },
+): Promise<ListedTransfer[]> {
+  const wanted = and(eq(transfers.groupId, groupId), eq(transfers.month, month));
+  const query = rowsOf(transaction, wanted);
+  const { rows, memberOf } = await readAll(transaction, actor, { groupId, month, query });
+  return rows.map((row) => listed(actor, row, memberOf));
 }
 
 async function read(
@@ -101,20 +129,14 @@ async function read(
     groupId: query.groupId,
     asked: query.page,
     count: await transaction.$count(transfers, wanted),
-    rowsAt: (page) => rowsOf(transaction, wanted, page),
+    rowsAt: (page) =>
+      rowsOf(transaction, wanted)
+        .limit(recordsPerPage)
+        .offset((page - 1) * recordsPerPage),
   });
   return {
     ...head,
-    transfers: rows.map((row) => ({
-      id: row.id,
-      amountCents: row.amountCents,
-      date: row.date,
-      category: { id: row.categoryId, name: row.categoryName, icon: row.icon },
-      giver: memberOf(row.month, row.giverId),
-      receiver: memberOf(row.month, row.receiverId),
-      canDelete:
-        row.archivedAt === null && may(actor, 'delete-transfer', [row.giverId, row.receiverId]),
-    })),
+    transfers: rows.map((row) => listed(actor, row, (memberId) => memberOf(row.month, memberId))),
   };
 }
 

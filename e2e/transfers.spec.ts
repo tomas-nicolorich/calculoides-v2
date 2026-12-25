@@ -6,9 +6,10 @@ import { randomUUID } from 'node:crypto';
 import { expect } from '@playwright/test';
 import type { Locator, Page } from '@playwright/test';
 import { test } from './app.ts';
+import { archiveBeside } from './archiving.ts';
 import { heading, signUpAndConfirm } from './journey.ts';
 import { addMember, createGroup, inDatabase, makeOwner } from './members-page.ts';
-import { categoryInDatabase } from './months.ts';
+import { categoryInDatabase, monthBefore } from './months.ts';
 import { expensesInDatabase, transfersInDatabase } from './records-in-database.ts';
 
 const serverFunctions = '**/_serverFn/**';
@@ -119,6 +120,23 @@ test('a Transfer from a category moves quota, and can be found and deleted', asy
   await confirmation.getByRole('button', { name: 'Delete Transfer' }).click();
   await expect(page.getByText(/^No transfers in \w+ \d{4}\.$/u)).toBeVisible();
   await expect(page.getByText('To record one, open a category on the dashboard.')).toBeVisible();
+});
+
+test('the dashboard’s empty Transfers card says how to record one, where one can be', async ({
+  page,
+  app,
+}) => {
+  const { groupId } = await flat(page, app);
+  const past = await monthBefore(app.databaseUrl, groupId);
+  await page.goto(`/dashboard/${groupId}`);
+  await expect(recent(page)).toContainText('To record one, open a category.');
+
+  await archiveBeside(page, groupId, past);
+  await page.goto(`/dashboard/${groupId}?month=${past}`);
+
+  await expect(page.getByText(/is archived, so nothing in it can change\./u)).toBeVisible();
+  await expect(recent(page)).toContainText('No recent transfers');
+  await expect(recent(page)).not.toContainText('To record one');
 });
 
 test('the Transfers page filters and reloads', async ({ page, app }) => {
@@ -312,9 +330,14 @@ test('lists longer than 25 are moved through a page at a time', async ({ page, a
     // oxlint-enable no-await-in-loop
   }
 
-  // Of the 25 that are left, the dashboard shows the latest five.
+  // Of the 25 Transfers that are left, and of as many Expenses and one more, the
+  // dashboard shows the latest five.
+  await expensesInDatabase(here, { paidBy: 'Ada', description: 'Milk' });
   await page.goto(`/dashboard/${groupId}`);
   await expect(recent(page).getByRole('listitem')).toHaveCount(5);
+  const expenses = page.getByRole('region', { name: 'Recent Expenses' }).getByRole('listitem');
+  await expect(expenses).toHaveCount(5);
+  await expect(expenses.first()).toContainText('Milk');
 });
 
 test.describe('on a phone', () => {

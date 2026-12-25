@@ -1,6 +1,7 @@
 // What the Remaining Balance card holds: the total, and a tile for each Member.
 import type { ReactElement } from 'react';
-import { groupFigures, memberFigures } from '../../calculations/period.ts';
+import { groupFigures, remainingBalanceOf } from '../../calculations/period.ts';
+import { memberResults } from '../../calculations/results.ts';
 import { formatMoney } from '../../money/money.ts';
 import type { Budget } from '../month/queries.ts';
 import { Avatar } from '../ui/avatar.tsx';
@@ -10,7 +11,7 @@ import { StatFigure } from '../ui/stat-figure.tsx';
 
 export function BalanceSummary({ budget }: { budget: Budget }): ReactElement {
   const group = groupFigures(budget);
-  const figures = memberFigures(budget);
+  const resultOf = memberResults(budget.results);
   return (
     <div className="space-y-6">
       <StatFigure
@@ -20,8 +21,8 @@ export function BalanceSummary({ budget }: { budget: Budget }): ReactElement {
       />
       <ul aria-label="Remaining Balance per Member" className="space-y-4">
         {budget.members.map((member, index) => {
-          const quota = figures.get(member.id)?.quota ?? 0;
-          const remaining = figures.get(member.id)?.remainingBalance ?? member.income;
+          const { quota } = resultOf(member.id);
+          const remaining = remainingBalanceOf({ income: member.income, quota });
           return (
             <li key={member.id} className="rounded-lg bg-slate-50 px-3 py-2 dark:bg-slate-800/40">
               <div className="mb-2 flex items-center justify-between gap-3">

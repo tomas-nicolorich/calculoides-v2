@@ -1,6 +1,6 @@
 // Recording and deleting Transfers. How much one can move is in
-// transfer-limit.db.test.ts, who may do it in permissions.db.test.ts, and the
-// list they show in in transfer-list.db.test.ts.
+// transfer-limit.db.test.ts, who may do it in permissions-transfer.db.test.ts,
+// and the list they show in in transfer-list.db.test.ts.
 import { randomUUID } from 'node:crypto';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { archive, flatWithSubset } from '../../test/categories.ts';

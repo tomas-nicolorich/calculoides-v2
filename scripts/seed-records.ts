@@ -1,11 +1,12 @@
-// The categories, Expenses and Transfer of a seeded Group, in the current month
-// and in the one before it.
+// The categories, Expenses and Transfers of a seeded Group, in the current month
+// and in the ones before it.
 import { randomUUID } from 'node:crypto';
 import { and, eq, inArray } from 'drizzle-orm';
 import { monthAfter } from '../src/calendar/months.ts';
 import { currentMonth, today } from '../src/calendar/today.ts';
 import { database } from '../src/database/database.ts';
 import * as schema from '../src/database/schema.ts';
+import { archiveMonth } from '../src/server/archives.ts';
 import { createCategory } from '../src/server/categories.ts';
 import { createExpense } from '../src/server/expenses.ts';
 import { createTransfer } from '../src/server/transfers.ts';
@@ -61,10 +62,9 @@ async function copyMembers(groupId: string, month: string, ids: Ids): Promise<vo
 
 /**
  * No screen can make a past month, so this copies the seeded categories of the
- * current one into the month before it, which it makes if the Group is new.
+ * current one into an earlier month, which it makes if the Group doesn't have it.
  */
-async function copyToLastMonth(groupId: string, members: Ids): Promise<void> {
-  const month = monthAfter(currentMonth(), -1);
+async function copyToMonth(groupId: string, month: string, members: Ids): Promise<void> {
   await database.insert(schema.periods).values({ groupId, month }).onConflictDoNothing();
   await copyMembers(groupId, month, members);
   const ids = Object.values(data.seededCategories).map((category) => category.id);
@@ -120,6 +120,15 @@ async function addRecords(headers: Headers, groupId: string, ids: Ids): Promise<
     spending: data.thisMonthSpending,
     dayOf: (index) => dayIn(currentMonth(), Math.max(1, dayNow - index)),
   });
+  await addTransfer(headers, group, today());
+}
+
+/** From Grace to Alan in Groceries. */
+async function addTransfer(
+  headers: Headers,
+  { groupId, ids }: { groupId: string; ids: Ids },
+  date: string,
+): Promise<void> {
   const transfer = {
     groupId,
     transferId: randomUUID(),
@@ -127,17 +136,36 @@ async function addRecords(headers: Headers, groupId: string, ids: Ids): Promise<
     giverId: ids.grace,
     receiverId: ids.alan,
     amountCents: data.seededTransferCents,
-    date: today(),
+    date,
   };
   check('The Transfer', await createTransfer(headers, transfer));
 }
 
 /**
- * Gives the Group something to look at: categories, Expenses in this month and
- * the last, and a Transfer. `headers` are the Owner's. A Group that has had the
- * seeded categories is left as it is, so changes made since are kept.
+ * The month before last gets records and is archived, and the one before that
+ * stays without any. A Group that has the month before last is left as it is.
  */
-export async function seedRecords(headers: Headers, groupId: string): Promise<void> {
+async function addOlderMonths(headers: Headers, groupId: string): Promise<void> {
+  const month = monthAfter(currentMonth(), -2);
+  const { periods } = schema;
+  const thatMonth = and(eq(periods.groupId, groupId), eq(periods.month, month));
+  if ((await database.$count(periods, thatMonth)) > 0) {
+    return;
+  }
+  const ids = await memberIds(groupId);
+  await copyToMonth(groupId, month, ids);
+  await copyToMonth(groupId, monthAfter(month, -1), ids);
+  const group = { groupId, ids };
+  await addExpenses(headers, group, {
+    spending: data.archivedSpending,
+    dayOf: (index) => dayIn(month, index + 1),
+  });
+  await addTransfer(headers, group, dayIn(month, data.archivedSpending.length));
+  check('The Archive', await archiveMonth(headers, { groupId, month }));
+}
+
+/** Categories, Expenses in this month and the last, and a Transfer. */
+async function addRecentMonths(headers: Headers, groupId: string): Promise<void> {
   const { categories } = schema;
   const mine = and(
     eq(categories.groupId, groupId),
@@ -148,6 +176,16 @@ export async function seedRecords(headers: Headers, groupId: string): Promise<vo
   }
   const ids = await memberIds(groupId);
   await addCategories(headers, groupId, ids);
-  await copyToLastMonth(groupId, ids);
+  await copyToMonth(groupId, monthAfter(currentMonth(), -1), ids);
   await addRecords(headers, groupId, ids);
+}
+
+/**
+ * Gives the Group something to look at: a month without records, an archived
+ * one, one to archive and the current one. `headers` are the Owner's. What a
+ * Group already has is left as it is, so changes made since are kept.
+ */
+export async function seedRecords(headers: Headers, groupId: string): Promise<void> {
+  await addRecentMonths(headers, groupId);
+  await addOlderMonths(headers, groupId);
 }

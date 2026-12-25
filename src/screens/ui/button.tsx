@@ -33,10 +33,24 @@ const sizes = {
   lg: 'h-11 px-7 text-base rounded-xl',
 };
 
-export function Button({
-  className,
+/** How a button looks, for a link that has to look like one. */
+export function buttonClass({
   variant = 'balance',
   size = 'md',
+  className,
+}: Pick<ButtonProps, 'variant' | 'size' | 'className'>): string {
+  return cn(
+    'inline-flex items-center justify-center gap-2 rounded-md border border-transparent font-semibold whitespace-nowrap transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-balance focus-visible:ring-offset-2 focus-visible:ring-offset-card disabled:pointer-events-none disabled:opacity-50 active:scale-[0.98]',
+    variants[variant],
+    sizes[size],
+    className,
+  );
+}
+
+export function Button({
+  className,
+  variant,
+  size,
   leadingIcon,
   trailingIcon,
   children,
@@ -46,12 +60,7 @@ export function Button({
     <button
       // A form's submit button says so, with `type="submit"`.
       type="button"
-      className={cn(
-        'inline-flex items-center justify-center gap-2 rounded-md border border-transparent font-semibold whitespace-nowrap transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-balance focus-visible:ring-offset-2 focus-visible:ring-offset-card disabled:pointer-events-none disabled:opacity-50 active:scale-[0.98]',
-        variants[variant],
-        sizes[size],
-        className,
-      )}
+      className={buttonClass({ variant, size, className })}
       {...props}
     >
       {leadingIcon}

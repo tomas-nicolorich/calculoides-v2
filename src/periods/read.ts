@@ -2,6 +2,7 @@
 import { and, asc, eq, inArray, isNull } from 'drizzle-orm';
 import type { AnyPgColumn } from 'drizzle-orm/pg-core';
 import type { Period, PeriodCategory } from '../calculations/period.ts';
+import { resultsOf, type MonthResults } from '../calculations/results.ts';
 import type { Transaction } from '../database/database.ts';
 import {
   expenses,
@@ -13,6 +14,7 @@ import {
   transfers,
   users,
 } from '../database/schema.ts';
+import { savedResults } from './saved-results.ts';
 
 function byMonth<Row extends { month: string }>(rows: Row[]): (month: string) => Row[] {
   const grouped = Map.groupBy(rows, (row) => row.month);
@@ -95,6 +97,10 @@ export interface MonthMember {
 export interface Month extends Period {
   members: MonthMember[];
   categories: MonthCategory[];
+  /** An Archive closed it. */
+  isArchived: boolean;
+  /** What screens show of its figures: saved ones for an archived month. */
+  results: MonthResults;
 }
 
 /** The Members a month counts. Their order gives each their colour on screen. */
@@ -133,16 +139,22 @@ export async function readMonth(
   groupId: string,
   month: string,
 ): Promise<Month | null> {
-  const wanted = and(eq(periods.groupId, groupId), eq(periods.month, month));
-  if ((await transaction.$count(periods, wanted)) === 0) {
+  const [kept] = await transaction
+    .select({ archivedAt: periods.archivedAt })
+    .from(periods)
+    .where(and(eq(periods.groupId, groupId), eq(periods.month, month)));
+  if (kept === undefined) {
     return null;
   }
   const rows = await rowsOf(transaction, groupId, [month]);
-  return {
+  const period = {
     ...periodFrom(rows, month),
     members: await membersIn(transaction, groupId, month),
     categories: categoriesFrom(rows, month),
   };
+  const isArchived = kept.archivedAt !== null;
+  const results = isArchived ? await savedResults(transaction, groupId, month) : resultsOf(period);
+  return { ...period, isArchived, results };
 }
 
 /**

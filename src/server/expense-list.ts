@@ -6,7 +6,7 @@ import type { Transaction } from '../database/database.ts';
 import { expenses, periodCategories, periods } from '../database/schema.ts';
 import { may, type Actor, type Role } from '../permissions/permissions.ts';
 import { readAsMember } from './month-access.ts';
-import { idOrNone, readPage, recordsPerPage } from './record-pages.ts';
+import { idOrNone, readAll, readPage, recordsPerPage } from './record-pages.ts';
 import type { RecordMember } from './record-people.ts';
 
 export interface ExpenseQuery {
@@ -71,8 +71,8 @@ function matching(query: ExpenseQuery) {
 
 type Wanted = Exclude<ReturnType<typeof matching>, null>;
 
-/** A page of rows, each with what its own month says about it. */
-function rowsOf(transaction: Transaction, wanted: Wanted, page: number) {
+/** The rows, newest first, each with what its own month says about it. */
+function rowsOf(transaction: Transaction, wanted: Wanted) {
   return transaction
     .select({
       id: expenses.id,
@@ -100,9 +100,39 @@ function rowsOf(transaction: Transaction, wanted: Wanted, page: number) {
       and(eq(periods.groupId, expenses.groupId), eq(periods.month, expenses.month)),
     )
     .where(wanted)
-    .orderBy(desc(expenses.date), desc(expenses.createdAt), desc(expenses.id))
-    .limit(recordsPerPage)
-    .offset((page - 1) * recordsPerPage);
+    .orderBy(desc(expenses.date), desc(expenses.createdAt), desc(expenses.id));
+}
+
+/** A row as a list shows it. */
+function listed(
+  actor: Actor,
+  row: Awaited<ReturnType<typeof rowsOf>>[number],
+  payer: RecordMember,
+): ListedExpense {
+  return {
+    id: row.id,
+    description: row.description,
+    amountCents: row.amountCents,
+    date: row.date,
+    category: { id: row.categoryId, name: row.categoryName, icon: row.icon },
+    payer,
+    canChange:
+      row.archivedAt === null &&
+      may(actor, 'record-expense', [row.payerId]) &&
+      may(actor, 'delete-expense', [row.payerId]),
+  };
+}
+
+/** Every Expense of one month, newest first. */
+export async function monthExpenses(
+  transaction: Transaction,
+  actor: Actor,
+  { groupId, month }: { groupId: string; month: string },
+): Promise<ListedExpense[]> {
+  const wanted = and(eq(expenses.groupId, groupId), eq(expenses.month, month));
+  const query = rowsOf(transaction, wanted);
+  const { rows, memberOf } = await readAll(transaction, actor, { groupId, month, query });
+  return rows.map((row) => listed(actor, row, memberOf(row.payerId)));
 }
 
 async function read(
@@ -118,24 +148,16 @@ async function read(
     groupId: query.groupId,
     asked: query.page,
     count: totals?.count ?? 0,
-    rowsAt: (page) => rowsOf(transaction, wanted, page),
+    rowsAt: (page) =>
+      rowsOf(transaction, wanted)
+        .limit(recordsPerPage)
+        .offset((page - 1) * recordsPerPage),
   });
   return {
     ...head,
     // A sum of whole numbers comes as text, because it can outgrow a column.
     totalCents: Number(totals?.total ?? 0),
-    expenses: rows.map((row) => ({
-      id: row.id,
-      description: row.description,
-      amountCents: row.amountCents,
-      date: row.date,
-      category: { id: row.categoryId, name: row.categoryName, icon: row.icon },
-      payer: memberOf(row.month, row.payerId),
-      canChange:
-        row.archivedAt === null &&
-        may(actor, 'record-expense', [row.payerId]) &&
-        may(actor, 'delete-expense', [row.payerId]),
-    })),
+    expenses: rows.map((row) => listed(actor, row, memberOf(row.month, row.payerId))),
   };
 }
 

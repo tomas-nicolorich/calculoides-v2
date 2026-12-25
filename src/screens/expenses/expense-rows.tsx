@@ -1,4 +1,5 @@
-// The listed Expenses: rows to tap on phones, and a table from `md` up.
+// The listed Expenses: rows on phones, which open to edit where the User may
+// change them, and a table from `md` up.
 import type { ReactElement } from 'react';
 import { Receipt } from 'lucide-react';
 import { shortDate } from '../../calendar/months.ts';
@@ -6,6 +7,7 @@ import { formatMoney } from '../../money/money.ts';
 import { amountClass, RecordTable, tableRowClass } from '../records/record-list.tsx';
 import { PhoneRow, RecordMemberName } from '../records/record-parts.tsx';
 import { CategoryIcon } from '../ui/category-icon.tsx';
+import { cn } from '../ui/cn.ts';
 import { RowMenu } from '../ui/row-menu.tsx';
 import type { ListedExpense } from './queries.ts';
 
@@ -51,13 +53,13 @@ function CategoryName({ category }: { category: ListedExpense['category'] }): Re
   );
 }
 
-function PhoneList({
-  expenses,
-  onEdit,
-}: {
+interface Listed {
   expenses: ListedExpense[];
-  onEdit: Actions['onEdit'];
-}): ReactElement {
+  /** Left out where the list only shows them. */
+  actions?: Actions;
+}
+
+function PhoneList({ expenses, actions }: Listed): ReactElement {
   return (
     <ul
       aria-label="Expenses"
@@ -67,9 +69,9 @@ function PhoneList({
         <PhoneRow
           key={expense.id}
           onOpen={
-            expense.canChange
+            actions !== undefined && expense.canChange
               ? () => {
-                  onEdit(expense);
+                  actions.onEdit(expense);
                 }
               : undefined
           }
@@ -93,17 +95,13 @@ function PhoneList({
 const columns = [
   { name: 'Expense', className: 'w-[34%]' },
   { name: 'Category' },
-  { name: 'Payer' },
+  { name: 'Paid by' },
   { name: 'Amount', className: 'text-right' },
 ];
 
-function Table({
-  expenses,
-  onEdit,
-  onDelete,
-}: Actions & { expenses: ListedExpense[] }): ReactElement {
+function Table({ expenses, actions }: Listed): ReactElement {
   return (
-    <RecordTable label="Expenses" columns={columns}>
+    <RecordTable label="Expenses" columns={columns} hasOptions={actions !== undefined}>
       {expenses.map((expense) => (
         <tr key={expense.id} className={tableRowClass}>
           <td className="py-3 pl-5">
@@ -121,37 +119,35 @@ function Table({
               <RecordMemberName member={expense.payer} />
             </span>
           </td>
-          <td className={`${amountClass} py-3 pl-4 text-right`}>
+          <td className={cn(amountClass, 'py-3 pl-4 text-right', actions === undefined && 'pr-5')}>
             {formatMoney(expense.amountCents)}
           </td>
-          <td className="py-3 pr-5 text-right">
-            {expense.canChange && (
-              <RowMenu
-                label={`Options for ${expense.description}`}
-                onEdit={() => {
-                  onEdit(expense);
-                }}
-                onDelete={() => {
-                  onDelete(expense);
-                }}
-              />
-            )}
-          </td>
+          {actions !== undefined && (
+            <td className="py-3 pr-5 text-right">
+              {expense.canChange && (
+                <RowMenu
+                  label={`Options for ${expense.description}`}
+                  onEdit={() => {
+                    actions.onEdit(expense);
+                  }}
+                  onDelete={() => {
+                    actions.onDelete(expense);
+                  }}
+                />
+              )}
+            </td>
+          )}
         </tr>
       ))}
     </RecordTable>
   );
 }
 
-export function ExpenseRows({
-  expenses,
-  onEdit,
-  onDelete,
-}: Actions & { expenses: ListedExpense[] }): ReactElement {
+export function ExpenseRows({ expenses, actions }: Listed): ReactElement {
   return (
     <>
-      <PhoneList expenses={expenses} onEdit={onEdit} />
-      <Table expenses={expenses} onEdit={onEdit} onDelete={onDelete} />
+      <PhoneList expenses={expenses} actions={actions} />
+      <Table expenses={expenses} actions={actions} />
     </>
   );
 }

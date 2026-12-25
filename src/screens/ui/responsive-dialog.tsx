@@ -11,7 +11,7 @@ interface ResponsiveDialogProps {
   children: ReactNode;
 }
 
-/** A bottom sheet on phones and a centred dialog from 768px. */
+/** A bottom sheet on phones and a centred dialog from 768px. It never goes on paper. */
 export function ResponsiveDialog({
   open,
   onOpenChange,
@@ -23,8 +23,8 @@ export function ResponsiveDialog({
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
-        <Dialog.Backdrop className="fixed inset-0 z-50 bg-slate-900/50 dark:bg-slate-900/80 backdrop-blur-sm transition-opacity duration-150 data-starting-style:opacity-0 data-ending-style:opacity-0" />
-        <Dialog.Popup className="fixed inset-x-0 bottom-0 z-50 max-h-[90vh] overflow-y-auto rounded-t-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] shadow-xl transition-[translate,opacity,scale] duration-200 ease-out data-starting-style:translate-y-full data-ending-style:translate-y-full md:inset-x-auto md:bottom-auto md:left-1/2 md:top-1/2 md:w-full md:max-w-md md:-translate-x-1/2 md:-translate-y-1/2 md:rounded-2xl md:pb-6 md:data-starting-style:-translate-y-1/2 md:data-starting-style:scale-95 md:data-starting-style:opacity-0 md:data-ending-style:-translate-y-1/2 md:data-ending-style:scale-95 md:data-ending-style:opacity-0">
+        <Dialog.Backdrop className="fixed inset-0 z-50 bg-slate-900/50 dark:bg-slate-900/80 backdrop-blur-sm transition-opacity duration-150 data-starting-style:opacity-0 data-ending-style:opacity-0 print:hidden" />
+        <Dialog.Popup className="fixed inset-x-0 bottom-0 z-50 max-h-[90vh] overflow-y-auto rounded-t-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] shadow-xl transition-[translate,opacity,scale] duration-200 ease-out data-starting-style:translate-y-full data-ending-style:translate-y-full md:inset-x-auto md:bottom-auto md:left-1/2 md:top-1/2 md:w-full md:max-w-md md:-translate-x-1/2 md:-translate-y-1/2 md:rounded-2xl md:pb-6 md:data-starting-style:-translate-y-1/2 md:data-starting-style:scale-95 md:data-starting-style:opacity-0 md:data-ending-style:-translate-y-1/2 md:data-ending-style:scale-95 md:data-ending-style:opacity-0 print:hidden">
           <div className="flex flex-col space-y-2 text-center sm:text-left">
             <Dialog.Title className="text-lg font-semibold leading-none tracking-tight text-slate-900 dark:text-white">
               {title}

@@ -40,6 +40,8 @@ function budget(changed: Partial<Budget> = {}): Budget {
     categories: [category('rent', 'Rent')],
     transfers: [],
     expenses: [],
+    // The form reads no figures.
+    results: { members: [], quotas: [], amountsOwed: [] },
     ...changed,
   };
 }

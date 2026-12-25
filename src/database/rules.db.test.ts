@@ -362,6 +362,8 @@ describe('deleting a Group', () => {
     await database
       .insert(customContributions)
       .values({ groupId, goalId, memberId: ada, amountCents: 10 });
+    // Only the flag and hand-made rows, not a real Archive: this tests the
+    // database's own rules, and needs a row in every table.
     await database.update(periods).set({ archivedAt: new Date() }).where(eq(periods.month, month));
     await database.insert(settlements).values({
       groupId,

@@ -3,6 +3,7 @@ import type { ReactElement } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { ArrowRightLeft } from 'lucide-react';
 import { formatMoney } from '../../money/money.ts';
+import type { MonthState } from '../month/queries.ts';
 import { recentCount, RecentList, RecentSkeleton } from '../records/recent-list.tsx';
 import { DataCard } from '../ui/data-card.tsx';
 import { monthTransfersQuery, type ListedTransfer } from './queries.ts';
@@ -32,10 +33,14 @@ function item({ id, amountCents, category, giver, receiver }: ListedTransfer) {
 export function RecentTransfers({
   groupId,
   month,
+  state,
 }: {
   groupId: string;
   month: string;
+  state: MonthState;
 }): ReactElement {
+  // Both kinds of Open Period take Transfers.
+  const takesTransfers = state === 'current' || state === 'past-open';
   const query = useQuery(monthTransfersQuery(groupId, month));
 
   return (
@@ -52,6 +57,7 @@ export function RecentTransfers({
           groupId={groupId}
           items={transfers.slice(0, recentCount).map((transfer) => item(transfer))}
           empty="No recent transfers"
+          hint={takesTransfers ? 'To record one, open a category.' : undefined}
         />
       )}
     </DataCard>

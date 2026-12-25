@@ -203,8 +203,9 @@ describe('reading a Group', () => {
     await expect(openGroup(ada, id)).resolves.toStrictEqual({
       id,
       name: 'Flat',
+      role: 'owner',
       currentMonth: month,
-      months: [{ month, isArchived: false }],
+      months: [{ month, isArchived: false, hasRecords: false }],
     });
   });
 

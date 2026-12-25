@@ -16,7 +16,14 @@
   src: url('/fonts/geist-mono-variable.woff2') format('woff2');
 }
 
-@custom-variant dark (&:where(.dark, .dark *));
+/* Paper is always light, so nothing dark applies to it. */
+@custom-variant dark {
+  @media not print {
+    &:where(.dark, .dark *) {
+      @slot;
+    }
+  }
+}
 
 /* The collapsed sidebar. `data-rail` marks the sidebar and its tooltips. */
 @custom-variant rail (&:where([data-sidebar='collapsed'] [data-rail], [data-sidebar='collapsed'] [data-rail] *));
@@ -78,20 +85,28 @@
     'zero' 1;
 }
 
-.dark {
-  --color-background: var(--color-slate-950);
-  --color-foreground: var(--color-slate-50);
-  --color-card: var(--color-slate-900);
-  --color-card-foreground: var(--color-white);
-  --color-input: var(--color-slate-800);
-}
-
 /* A Member colour used as text: set --pill-color and this class lightens it in dark mode. */
 .member-pill-text {
   color: var(--pill-color);
 }
-.dark .member-pill-text {
-  color: color-mix(in srgb, var(--pill-color) 100%, white 40%);
+
+@media not print {
+  .dark {
+    --color-background: var(--color-slate-950);
+    --color-foreground: var(--color-slate-50);
+    --color-card: var(--color-slate-900);
+    --color-card-foreground: var(--color-white);
+    --color-input: var(--color-slate-800);
+  }
+
+  .dark .member-pill-text {
+    color: color-mix(in srgb, var(--pill-color) 100%, white 40%);
+  }
+}
+
+/* The margins of each printed page. The paper's size stays the User's choice. */
+@page {
+  margin: 14mm 12mm;
 }
 
 @layer base {

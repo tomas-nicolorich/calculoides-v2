@@ -12,7 +12,7 @@ bun run dev        # http://localhost:3000, with Postgres 19 in a container
 bun run db:seed    # optional made-up data
 ```
 
-After `bun run db:seed`, log in as `ada@example.com` with the password `local-password`. That User owns two made-up Groups. "Example flat" has categories, Expenses in this month and the last, a Transfer and three Savings Goals. The seed runs only against the local database.
+After `bun run db:seed`, log in as `ada@example.com` with the password `local-password`. That User owns two made-up Groups. "Example flat" has categories, Expenses in this month and the last, an archived month before those, a month without records before that, Transfers and three Savings Goals. The seed runs only against the local database.
 
 While Tailscale is running, `bun run dev` also shares the app with your tailnet and prints its address. Sharing ends when you stop it. Email links still point to `localhost`, so open them on this machine.
 

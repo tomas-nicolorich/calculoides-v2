@@ -4,6 +4,7 @@ import { randomUUID } from 'node:crypto';
 import { expect } from '@playwright/test';
 import type { Locator, Page } from '@playwright/test';
 import { test } from './app.ts';
+import { archiveBeside, undoArchiveHere } from './archiving.ts';
 import { signUpAndConfirm } from './journey.ts';
 import { addMember, createGroup, inDatabase, makeOwner } from './members-page.ts';
 import { monthBefore } from './months.ts';
@@ -86,12 +87,7 @@ test('the Owner corrects an income and an amount of last month only', async ({ p
 
 test('a Member and an archived month offer no correction', async ({ page, app }) => {
   const { groupId, mel, past } = await twoMonths(page, app);
-  await inDatabase(app.databaseUrl, (client) =>
-    client.query(
-      `update periods set archived_at = now() where group_id = $1 and to_char(month, 'YYYY-MM') = $2`,
-      [groupId, past],
-    ),
-  );
+  await archiveBeside(page, groupId, past);
   const noCorrection = async () => {
     await expect(section(page, 'Income Overview')).toContainText('€1,000.00');
     await expect(await openRent(page)).toHaveCount(0);
@@ -103,10 +99,9 @@ test('a Member and an archived month offer no correction', async ({ page, app })
   await noCorrection();
 
   // A Member, in the same month while it was open.
-  await inDatabase(app.databaseUrl, (client) =>
-    client.query('update periods set archived_at = null where group_id = $1', [groupId]),
-  );
+  await page.goto(`/history/${groupId}/${past}`);
+  await undoArchiveHere(page);
   await makeOwner(app.databaseUrl, groupId, mel);
-  await page.reload();
+  await page.goto(`/dashboard/${groupId}?month=${past}`);
   await noCorrection();
 });

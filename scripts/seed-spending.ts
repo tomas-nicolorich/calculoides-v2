@@ -86,6 +86,21 @@ export const lastMonthSpending: Spending[] = [
   spent('alan', 'groceries', ['Dinner for guests', 3980]),
 ];
 
+/** A shorter month that was archived, one Expense a day from the 1st. */
+export const archivedSpending: Spending[] = [
+  spent('ada', 'rent', ['Rent', 120_000]),
+  spent('grace', 'groceries', ['Weekly shop', 6820]),
+  spent('alan', 'utilities', ['Internet', 4500]),
+  spent('ada', 'utilities', ['Electricity', 7950]),
+  spent('alan', 'groceries', ['Market', 3140]),
+  spent('ada', 'car', ['Fuel', 5200]),
+  spent('grace', 'groceries', ['Weekly shop', 5960]),
+  spent('grace', 'utilities', ['Water', 3870]),
+  spent('ada', 'groceries', ['Weekly shop', 6115]),
+  spent('grace', 'car', ['Parking', 560]),
+  spent('alan', 'groceries', ['Weekly shop', 5730]),
+];
+
 /** The newest first: each is a day before the one above it, as far as the 1st. */
 export const thisMonthSpending: Spending[] = [
   spent('grace', 'groceries', ['Weekly shop', 4250]),

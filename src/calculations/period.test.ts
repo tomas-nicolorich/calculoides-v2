@@ -5,6 +5,7 @@ import {
   groupFigures,
   incomePercentages,
   memberFigures,
+  periodTotals,
   type Period,
   type PeriodCategory,
 } from './period.ts';
@@ -332,6 +333,18 @@ describe('the figures of a whole Group', () => {
     const period = periodOf({ members, categories: [categoryOf(350_000)] });
 
     expect(groupFigures(period).remainingBalance).toBe(-50_000);
+  });
+});
+
+describe('a Period’s budget and spending', () => {
+  it('add up every category’s amount and every Expense', () => {
+    const period = periodOf({
+      members: membersOf({ a: 100 }),
+      categories: [categoryOf(90_000), categoryOf(10_000, [], 'gym')],
+      expenses: [expense('a', 1200), expense('a', 300)],
+    });
+
+    expect(periodTotals(period)).toStrictEqual({ budget: 100_000, spent: 1500 });
   });
 });
 

@@ -7,7 +7,12 @@ import { cn } from '../ui/cn.ts';
 import type { Budget, Category, Member } from '../month/queries.ts';
 import { Skeleton } from '../ui/skeleton.tsx';
 import type { CategoryDeletion } from './category-draft.ts';
-import { categoryListClass, CategoryRow, categoryRowClass } from './category-row.tsx';
+import {
+  categoryListClass,
+  CategoryRow,
+  categoryRowClass,
+  type RowChanges,
+} from './category-row.tsx';
 
 function NewCategory({ onClick }: { onClick: () => void }): ReactElement {
   return (
@@ -23,19 +28,8 @@ function NewCategory({ onClick }: { onClick: () => void }): ReactElement {
   );
 }
 
-export function CategoryList({
-  groupId,
-  budget,
-  isCurrent,
-  onOpen,
-  onCorrect,
-  onTransfer,
-  deletion,
-}: {
-  groupId: string;
-  budget: Budget;
-  /** Past months show no way to add or edit. */
-  isCurrent: boolean;
+/** What can be done from the list. */
+interface ListChanges {
   /** Opens the form: for a new category, or for `category`. */
   onOpen: (category: Category | null) => void;
   /** Opens the Owner's correction of the amount, or `null` where there is none. */
@@ -44,14 +38,51 @@ export function CategoryList({
   onTransfer: ((category: Category, giver: Member) => void) | null;
   /** Delete and "Keep category", or `null` where there are none. */
   deletion: CategoryDeletion | null;
+}
+
+function rowChanges(
+  category: Category,
+  { onOpen, onCorrect, onTransfer, deletion }: ListChanges,
+): RowChanges {
+  return {
+    onEdit: () => {
+      onOpen(category);
+    },
+    onCorrect:
+      onCorrect &&
+      (() => {
+        onCorrect(category);
+      }),
+    onTransfer:
+      onTransfer &&
+      ((giver) => {
+        onTransfer(category, giver);
+      }),
+    deletion,
+  };
+}
+
+export function CategoryList({
+  groupId,
+  budget,
+  isCurrent,
+  changes,
+}: {
+  groupId: string;
+  budget: Budget;
+  /** Past months show no way to add or edit. */
+  isCurrent: boolean;
+  /** `null` on a History page, which only shows the month. */
+  changes: ListChanges | null;
 }): ReactElement {
-  const add = isCurrent ? (
-    <NewCategory
-      onClick={() => {
-        onOpen(null);
-      }}
-    />
-  ) : null;
+  const add =
+    isCurrent && changes !== null ? (
+      <NewCategory
+        onClick={() => {
+          changes.onOpen(null);
+        }}
+      />
+    ) : null;
 
   if (budget.categories.length === 0) {
     return (
@@ -78,22 +109,7 @@ export function CategoryList({
             category={category}
             budget={budget}
             isCurrent={isCurrent}
-            deletion={deletion}
-            onEdit={() => {
-              onOpen(category);
-            }}
-            onCorrect={
-              onCorrect &&
-              (() => {
-                onCorrect(category);
-              })
-            }
-            onTransfer={
-              onTransfer &&
-              ((giver) => {
-                onTransfer(category, giver);
-              })
-            }
+            changes={changes && rowChanges(category, changes)}
           />
         ))}
       </ul>
