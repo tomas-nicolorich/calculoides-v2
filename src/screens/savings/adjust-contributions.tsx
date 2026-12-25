@@ -4,9 +4,9 @@
 import { useState } from 'react';
 import type { ReactElement, SubmitEvent } from 'react';
 import type { MutationKey } from '@tanstack/react-query';
-import { membersOverCeiling } from '../../calculations/savings.ts';
 import { submitContributions } from '../../server/savings.functions.ts';
-import type { Budget, Member } from '../month/queries.ts';
+import { isRowField, mayChangeRow } from '../member-rows.ts';
+import type { Budget } from '../month/queries.ts';
 import { RowAmountInput } from '../ui/amount-field.tsx';
 import { Alert } from '../ui/alert.tsx';
 import { Button } from '../ui/button.tsx';
@@ -36,27 +36,27 @@ export interface AdjustProps {
   /** The Contributions to each other goal, as saved. */
   others: ReadonlyMap<string, number>[];
   /** After Cancel or a save. */
-  onClose: () => void;
+  onAdjustEnd: () => void;
   /** Lets the page follow the save from outside the card. */
   saveKey: MutationKey;
 }
 
-function useContributionsSave({ groupId, goal, onClose, saveKey }: AdjustProps) {
+function useContributionsSave({ groupId, goal, onAdjustEnd, saveKey }: AdjustProps) {
   return useSave(
     (contributions: ContributionChange[]) =>
       submitContributions({ data: { groupId, goalId: goal.id, contributions } }),
-    { onDone: onClose, explain: explainContributionsSave, key: saveKey },
+    { onDone: onAdjustEnd, explain: explainContributionsSave, key: saveKey },
   );
 }
 
 export function AdjustContributions(props: AdjustProps): ReactElement {
-  const { goal, budget, currentMonth, others, onClose } = props;
+  const { goal, budget, currentMonth, others, onAdjustEnd } = props;
   const [adjustment, setAdjustment] = useState(untouched);
   const { save, pending, blocked, failure } = useContributionsSave(props);
   const view = adjustedView(goal, budget.members, currentMonth, adjustment);
-  const { rows, total, forecast, contributions, changed, wrong } = view;
+  const { rows, forecast, changed, wrong } = view;
   const look = lookOf(forecast);
-  const mayChange = (member: Member): boolean => budget.role === 'owner' || member.isSelf;
+  const isOwner = budget.role === 'owner';
 
   function submit(event: SubmitEvent<HTMLFormElement>): void {
     event.preventDefault();
@@ -64,7 +64,7 @@ export function AdjustContributions(props: AdjustProps): ReactElement {
       return;
     }
     if (changed.length === 0) {
-      onClose();
+      onAdjustEnd();
       return;
     }
     save(changed);
@@ -77,20 +77,19 @@ export function AdjustContributions(props: AdjustProps): ReactElement {
     <form noValidate onSubmit={submit}>
       <Contributions
         goalName={goal.name}
-        rows={rows}
-        total={total}
-        over={membersOverCeiling([...others, contributions], budget)}
+        view={view}
+        others={others}
+        budget={budget}
         currentMonth={currentMonth}
         renderAmount={(row) =>
-          // A row that was typed in stays a field, so that it can still be copied.
-          mayChange(row.member) || view.typed.has(row.member.id) ? (
+          isRowField(row.member, { isOwner, isTyped: row.isTyped }) ? (
             <span className="w-24 flex-none">
               <RowAmountInput
                 label={`Contribution for ${row.member.name}`}
                 value={row.text}
                 isWrong={row.isWrong}
-                readOnly={pending}
-                onType={(text) => {
+                pending={pending}
+                onChange={(text) => {
                   const typed = { memberId: row.member.id, text };
                   setAdjustment((before) => typeIn(before, typed, view.amounts));
                 }}
@@ -109,7 +108,7 @@ export function AdjustContributions(props: AdjustProps): ReactElement {
             className={cn('w-full', blueGhostClass)}
             disabled={pending}
             onClick={() => {
-              const mine = rows.filter((row) => mayChange(row.member));
+              const mine = rows.filter((row) => mayChangeRow(row.member, isOwner));
               const ids = mine.map((row) => row.member.id);
               setAdjustment((before) => resetRows(before, ids, view.amounts));
             }}
@@ -143,7 +142,12 @@ export function AdjustContributions(props: AdjustProps): ReactElement {
           </p>
           {message !== null && <Alert>{message}</Alert>}
           <div className="flex gap-3 pt-2">
-            <Button variant="outline" className={answerClass} disabled={pending} onClick={onClose}>
+            <Button
+              variant="outline"
+              className={answerClass}
+              disabled={pending}
+              onClick={onAdjustEnd}
+            >
               Cancel
             </Button>
             <Button

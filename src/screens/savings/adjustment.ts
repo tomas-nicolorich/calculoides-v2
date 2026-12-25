@@ -2,6 +2,7 @@
 // rows that the User changed are sent, and the others follow what is loaded.
 import type { submitContributions } from '../../server/savings.functions.ts';
 import { amountText, centsOf } from '../../money/money.ts';
+import { wrongRows } from '../member-rows.ts';
 import type { Member } from '../month/queries.ts';
 import { viewOf, type ContributionRow } from './goal-view.ts';
 import type { Goal } from './queries.ts';
@@ -109,24 +110,26 @@ export function undoReset(adjustment: Adjustment): Adjustment {
 }
 
 /**
- * One row's field, and the amount it asks to have saved: `undefined` leaves the
- * Member on Income Split.
+ * One row as the User left it. `asks` is the amount that it asks to have saved:
+ * `undefined` leaves the Member on Income Split.
  */
-function draftOf(
-  { member, amount: calculated }: ContributionRow,
-  adjustment: Adjustment,
-  amounts: Amounts,
-) {
-  const saved = amounts.saved.get(member.id);
-  const change = changeOf(adjustment, member.id, amounts);
+function rowStateOf(memberId: string, adjustment: Adjustment, amounts: Amounts) {
+  const saved = amounts.saved.get(memberId);
+  const change = changeOf(adjustment, memberId, amounts);
   const before = change?.reset === true ? undefined : saved;
   const typed = change?.text ?? null;
   const isWrong = isUnreadable(typed);
-  const amount = typed === null || isWrong ? before : change?.asks;
+  const asks = typed === null || isWrong ? before : change?.asks;
+  return { typed, isWrong, asks, saved, seenSplit: change?.seenSplit };
+}
+
+/** A card's row with its field. */
+function withField(row: ContributionRow, state: ReturnType<typeof rowStateOf>) {
+  const { typed, isWrong, asks, saved, seenSplit } = state;
   // A row that asks for Income Split shows what that gives now, not what it gave.
-  const isOutOfDate = !isWrong && amount === undefined && change?.seenSplit !== calculated;
-  const text = typed === null || isOutOfDate ? amountText(amount ?? calculated) : typed;
-  return { member, text, isWrong, isTyped: typed !== null, amount, saved };
+  const isOutOfDate = !isWrong && asks === undefined && seenSplit !== row.amount;
+  const text = typed === null || isOutOfDate ? amountText(asks ?? row.amount) : typed;
+  return { ...row, text, isWrong, isTyped: typed !== null, asks, saved };
 }
 
 /** The card's figures with what has been done in Adjust. */
@@ -141,30 +144,24 @@ export function adjustedView(
     saved: new Map(goal.customised.map((row) => [row.memberId, row.amountCents])),
     split: onIncomeSplit.contributions,
   };
-  const drafts = onIncomeSplit.rows.map((row) => draftOf(row, adjustment, amounts));
-  const customised = drafts.flatMap(({ member, amount }) =>
-    amount === undefined ? [] : [{ memberId: member.id, amountCents: amount }],
-  );
+  const stateOf = (row: ContributionRow) => rowStateOf(row.member.id, adjustment, amounts);
+  const customised = onIncomeSplit.rows.flatMap((row) => {
+    const { asks } = stateOf(row);
+    return asks === undefined ? [] : [{ memberId: row.member.id, amountCents: asks }];
+  });
   const view = viewOf({ ...goal, customised }, members, currentMonth);
-  const changed: ContributionChange[] = drafts
-    .filter((draft) => draft.amount !== draft.saved)
-    .map(({ member, amount }) => ({ memberId: member.id, amountCents: amount ?? null }));
-  const wrong = drafts.filter((draft) => draft.isWrong).map((draft) => draft.member.name);
+  const rows = view.rows.map((row) => withField(row, stateOf(row)));
+  const changed: ContributionChange[] = rows
+    .filter((row) => row.asks !== row.saved)
+    .map(({ member, asks }) => ({ memberId: member.id, amountCents: asks ?? null }));
+  const wrong = rows.filter((row) => row.isWrong).map((row) => row.member.name);
   return {
     ...view,
-    // The view's rows are its own, so each takes its field.
-    rows: view.rows.map((row, index) =>
-      Object.assign(row, {
-        text: drafts[index]?.text ?? '',
-        isWrong: drafts[index]?.isWrong ?? false,
-      }),
-    ),
+    rows,
     /** What `typeIn` and `resetRows` hold a change against. */
     amounts,
-    /** Whose field the User typed in. */
-    typed: new Set(drafts.filter((draft) => draft.isTyped).map((draft) => draft.member.id)),
     changed,
     /** What is wrong with what was typed, or `null` when it can be saved. */
-    wrong: wrong.length > 0 ? `Enter a valid non-negative amount for ${wrong.join(', ')}.` : null,
+    wrong: wrongRows('amount', wrong),
   };
 }

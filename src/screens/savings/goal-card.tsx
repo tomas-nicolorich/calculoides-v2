@@ -1,18 +1,16 @@
 // One Savings Goal: how far it is, when it is due and when it will be reached,
 // and what each Member saves toward it.
-import type { ReactElement } from 'react';
-import { useIsMutating, type MutationKey } from '@tanstack/react-query';
+import type { ReactElement, ReactNode } from 'react';
+import { useIsMutating } from '@tanstack/react-query';
 import { monthAndYear } from '../../calendar/months.ts';
 import { formatMoney } from '../../money/money.ts';
-import type { Budget } from '../month/queries.ts';
 import { Badge } from '../ui/badge.tsx';
 import { Card } from '../ui/card.tsx';
 import { CategoryIcon } from '../ui/category-icon.tsx';
 import { cn } from '../ui/cn.ts';
 import { ProgressMeter } from '../ui/progress-meter.tsx';
 import { RowMenu } from '../ui/row-menu.tsx';
-import { GoalContributions } from './goal-contributions.tsx';
-import { lookOf, viewOf } from './goal-view.ts';
+import { lookOf } from './goal-view.ts';
 import { contributionsSaveKey, type Goal } from './queries.ts';
 
 const dateClass = 'font-mono text-sm font-semibold tabular-nums';
@@ -43,35 +41,23 @@ function Dates({
 }
 
 export function GoalCard({
-  groupId,
   goal,
-  budget,
-  currentMonth,
-  others,
-  saveKey,
-  onAdjust,
-  onAdjusted,
+  forecast,
   onEdit,
   onDelete,
+  children,
 }: {
-  groupId: string;
   goal: Goal;
-  /** The Current Period, whose incomes split the Contributions. */
-  budget: Budget;
-  currentMonth: string;
-  /** The Contributions to each other goal, as saved. */
-  others: ReadonlyMap<string, number>[];
-  /** There while the goal is in Adjust. */
-  saveKey: MutationKey | undefined;
-  onAdjust: () => void;
-  /** Adjust ended, saved or not. */
-  onAdjusted: () => void;
+  /** From the goal as saved. */
+  forecast: Parameters<typeof lookOf>[0];
   onEdit: () => void;
   /** Left out for someone who isn't the Owner. */
   onDelete?: (() => void) | undefined;
+  /** The goal's Contributions. */
+  children: ReactNode;
 }): ReactElement {
   const { name, icon, targetCents, currentCents, targetMonth } = goal;
-  const look = lookOf(viewOf(goal, budget.members, currentMonth).forecast);
+  const look = lookOf(forecast);
   const headingId = `goal-${goal.id}`;
   // Edit would take away Adjust, and with it what a save on its way has to say.
   const isSaving = useIsMutating({ mutationKey: contributionsSaveKey(goal.id) }) > 0;
@@ -123,16 +109,7 @@ export function GoalCard({
             projected={look.projected}
             projectedColour={look.projectedColour}
           />
-          <GoalContributions
-            groupId={groupId}
-            goal={goal}
-            budget={budget}
-            currentMonth={currentMonth}
-            others={others}
-            saveKey={saveKey}
-            onAdjust={onAdjust}
-            onClose={onAdjusted}
-          />
+          {children}
         </div>
       </Card>
     </article>
