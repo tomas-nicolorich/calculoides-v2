@@ -24,6 +24,9 @@ async function rows(): Promise<number[]> {
     schema.transfers,
     schema.savingsGoals,
     schema.customContributions,
+    schema.settlements,
+    schema.archivedQuotas,
+    schema.archivedAmountsOwed,
     schema.sessions,
   ];
   const counts = await Promise.all(tables.map((table) => database.$count(table)));
@@ -116,6 +119,21 @@ describe('the seed', () => {
       { name: 'Washing machine', hasArrived: true, customised: 0 },
     ]);
     await expect(flat.goals('Example house')).resolves.toStrictEqual([]);
+  });
+
+  it('archives the month before last, and leaves the one before that without records', async () => {
+    await seed();
+
+    const flat = await seededFlat();
+    const archived = monthAfter(currentMonth(), -2);
+    const empty = monthAfter(currentMonth(), -3);
+    await expect(flat.isArchived(archived)).resolves.toBe(true);
+    await expect(flat.isArchived(empty)).resolves.toBe(false);
+    await expect(flat.expenses(archived)).resolves.toMatchObject({ count: 11 });
+    await expect(flat.transferCount(archived)).resolves.toBe(1);
+    await expect(flat.expenses(empty)).resolves.toMatchObject({ count: 0 });
+    await expect(flat.transferCount(empty)).resolves.toBe(0);
+    await expect(flat.categories(empty)).resolves.toHaveLength(4);
   });
 
   it('adds nothing when run again', async () => {
