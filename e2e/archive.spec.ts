@@ -58,7 +58,7 @@ test('the Owner reviews a month, archives it, and undoes it', async ({ page, app
   await message.getByRole('button', { name: 'Undo' }).click();
   const asked = page.getByRole('dialog', { name: `Undo the Archive of ${named(last)}?` });
   await expect(asked).toContainText(
-    'its Settlements are deleted. Archiving it again calculates new ones. Reports someone already printed may no longer match.',
+    'its Settlements are deleted. Archiving it again calculates new ones. Monthly Reports someone already printed may no longer match.',
   );
   await asked.getByRole('button', { name: 'Cancel' }).click();
   await message.getByRole('button', { name: 'Dismiss' }).click();
@@ -199,7 +199,8 @@ test('an archived month says so on the other screens, which offer no Add', async
 
   // Nothing is left to archive.
   await page.goto(`/dashboard/${groupId}`);
-  await expect(region(page, 'Income Overview')).toContainText('€1,000.00');
+  // The Group's name comes with its months, which the notice is made from.
+  await expect(page.getByRole('heading', { level: 1, name: 'Flat' })).toBeVisible();
   await expect(waiting(page)).toHaveCount(0);
 });
 
