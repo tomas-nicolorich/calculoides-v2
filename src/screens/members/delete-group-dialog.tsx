@@ -78,6 +78,9 @@ export function DeleteGroupDialog({
         This permanently deletes the Group for all Members, with every Expense, Transfer, Savings
         Goal and archived month in it. This can&apos;t be undone.
       </p>
+      <p className="text-sm text-slate-600 dark:text-slate-300">
+        Print the Monthly Reports first if you want to keep them.
+      </p>
       <Field
         id="delete-group-name"
         label={

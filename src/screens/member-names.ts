@@ -8,6 +8,11 @@ export function nameParts(name: string): { first: string; rest: string } {
 
 export const firstName = (name: string): string => nameParts(name).first;
 
+/** As a printed document names them, which says who has left the Group. */
+export function printedName({ name, isFormer }: { name: string; isFormer: boolean }): string {
+  return isFormer ? `${name} (Former)` : name;
+}
+
 /** As a select names them, which says who has left the Group. */
 export function choiceName({ name, isFormer }: { name: string; isFormer: boolean }): string {
   return isFormer ? `${name} (Former Member)` : name;

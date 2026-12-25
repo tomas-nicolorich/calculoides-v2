@@ -168,6 +168,7 @@ test('the Owner deletes the Group by typing its name, and it is gone for everyon
   await settings(page).getByRole('button', { name: 'Delete', exact: true }).click();
   const dialog = deleteDialog(page);
   await expect(dialog).toContainText("This can't be undone.");
+  await expect(dialog).toContainText('Print the Monthly Reports first if you want to keep them.');
   const confirm = dialog.getByRole('button', { name: 'Delete Group' });
   const typed = dialog.getByRole('textbox', { name: 'Type Flat to confirm' });
   await expect(confirm).toBeDisabled();
