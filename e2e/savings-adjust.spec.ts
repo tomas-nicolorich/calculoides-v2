@@ -2,8 +2,10 @@
 // itself, or the User's own save on its way.
 import { expect } from '@playwright/test';
 import type { Page } from '@playwright/test';
-import { serverFunctions } from './answers.ts';
+import { lastDayOf, monthAfter, monthAndYear } from '../src/calendar/months.ts';
+import { holdAnswersWith, serverFunctions } from './answers.ts';
 import { test } from './app.ts';
+import { categoryInDatabase } from './months.ts';
 import {
   adjust,
   card,
@@ -11,9 +13,18 @@ import {
   customiseInDatabase,
   goalInDatabase,
   inFive,
+  month,
   savedContributions,
   savings,
 } from './savings-screen.ts';
+
+/** Only the month's answer has it. */
+const inMonth = 'isSelf';
+
+// The tests of a worker share the app, and so its clock.
+test.afterEach(async ({ app }) => {
+  await app.setClock();
+});
 
 /** The same on a screen with one goal, already loaded again after `goalInDatabase`. */
 async function sofa(page: Page, app: { outbox: string; databaseUrl: string }) {
@@ -43,6 +54,54 @@ async function loseSaves(page: Page): Promise<() => void> {
     lost.resolve();
   };
 }
+
+test('the month turning keeps what is open, and never shows one month as another', async ({
+  page,
+  app,
+}) => {
+  const next = monthAfter(month, 1);
+  await app.setClock(`${lastDayOf(month)}T10:00:00Z`);
+  const { groupId } = await savings(page, app);
+  // Ada's quota is €2,610 of it, which leaves her €390.
+  await categoryInDatabase(app.databaseUrl, groupId, { name: 'Rent', amountCents: 348_000 });
+  await goalInDatabase(app.databaseUrl, groupId, inFive);
+  await goalInDatabase(app.databaseUrl, groupId, inFive, 'Car');
+  await page.reload();
+  const goal = card(page);
+  const adas = goal.getByLabel('Contribution for Ada');
+  const mels = goal.getByLabel('Contribution for Mel Member');
+  const ceiling = page.getByRole('dialog', { name: 'Over Balance' });
+  const adasWarning = goal.getByRole('button', { name: /^Over Balance: Ada/u });
+  await adjust(goal);
+  await adas.fill('400');
+  await openMenu(page, 'Car');
+  await page.getByRole('menuitem', { name: 'Edit' }).click();
+  const editing = page.getByRole('dialog', { name: 'Edit Savings Goal' });
+  await editing.getByLabel('Name').fill('Estate car');
+
+  await app.setClock(`${next.slice(0, -2)}01T10:00:00Z`);
+  const release = await holdAnswersWith(page, inMonth);
+  const asked = page.waitForRequest((request) => decodeURIComponent(request.url()).includes(next));
+  // The open dialog covers the button.
+  await page.locator('button[aria-label="Reload data"]').dispatchEvent('click');
+  await asked;
+
+  await expect(editing.getByLabel('Name')).toHaveValue('Estate car');
+  await editing.getByRole('button', { name: 'Cancel' }).click();
+  // The new month is still on its way, so the old one stays under its own name.
+  await expect(adas).toHaveValue('400');
+  await expect(mels).toHaveValue('62.50');
+  await adasWarning.click();
+  await expect(ceiling).toContainText(`Remaining Balance for ${monthAndYear(month)}.`);
+  await page.keyboard.press('Escape');
+  release();
+
+  // A month later, three months are left for the €1,000.
+  await expect(mels).toHaveValue('83.33');
+  await expect(adas).toHaveValue('400');
+  await adasWarning.click();
+  await expect(ceiling).toContainText(`Remaining Balance for ${monthAndYear(next)}.`);
+});
 
 test('a save on its way keeps Edit shut, and says that it failed', async ({ page, app }) => {
   await sofa(page, app);

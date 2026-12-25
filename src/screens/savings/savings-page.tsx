@@ -6,7 +6,7 @@ import { useQuery } from '@tanstack/react-query';
 import { currentMonth } from '../../calendar/today.ts';
 import { NoAccess } from '../groups/no-access.tsx';
 import { groupQuery } from '../groups/queries.ts';
-import { monthBudgetQuery } from '../month/queries.ts';
+import { monthBudgetQuery, type Budget } from '../month/queries.ts';
 import { AddButton } from '../ui/add-button.tsx';
 import { Alert } from '../ui/alert.tsx';
 import { LoadError } from '../ui/load-error.tsx';
@@ -20,17 +20,33 @@ import { goalsQuery, type Goal } from './queries.ts';
 // The extra room below, on phones, keeps the round add button off the last card.
 const pageClass = 'p-4 pb-20 md:p-8 max-w-6xl mx-auto space-y-8';
 
+/**
+ * A month with what it holds. When the month turns, the one before stays, with
+ * its own name, until the new one has loaded: without it the cards would go, and
+ * with them what is being adjusted.
+ */
+function useLoadedBudget(groupId: string, month: string) {
+  const query = useQuery(monthBudgetQuery(groupId, month));
+  const [last, setLast] = useState<{ month: string; budget: Budget } | null>(null);
+  const { data } = query;
+  if (data !== undefined && data !== null && data !== last?.budget) {
+    setLast({ month, budget: data });
+  }
+  return { query, shown: data === undefined ? last : data && { month, budget: data } };
+}
+
 /** The goals, and the Current Period that their figures come from. */
 function useSavings(groupId: string) {
   const group = useQuery(groupQuery(groupId));
   const month = group.data?.currentMonth ?? currentMonth();
-  const budget = useQuery(monthBudgetQuery(groupId, month));
+  const { query: budget, shown } = useLoadedBudget(groupId, month);
   const goals = useQuery(goalsQuery(groupId));
   const queries = [group, budget, goals];
   const failed = queries.filter((query) => query.isError);
   return {
     month,
-    budget: budget.data,
+    /** The month whose figures are on screen. */
+    shown,
     goals: goals.data,
     /** Not a Member of the Group, or there is no such Group. */
     noAccess: queries.some((query) => query.data === null),
@@ -63,7 +79,7 @@ function Header({ groupId, onAdd }: { groupId: string; onAdd: () => void }): Rea
 }
 
 export function SavingsPage({ groupId }: { groupId: string }): ReactElement {
-  const { month, budget, goals, noAccess, hasFailed, retry } = useSavings(groupId);
+  const { month, shown, goals, noAccess, hasFailed, retry } = useSavings(groupId);
   const form = useOpening<{ goalId: string; goal: Goal | null }>();
   const deletion = useOpening<Goal>();
   // The name of a goal that was gone when its Contributions were saved.
@@ -81,7 +97,7 @@ export function SavingsPage({ groupId }: { groupId: string }): ReactElement {
     );
   }
 
-  const loaded = budget !== undefined && budget !== null && goals !== undefined && goals !== null;
+  const loaded = shown !== null && goals !== undefined && goals !== null;
 
   return (
     <div className={pageClass}>
@@ -108,8 +124,8 @@ export function SavingsPage({ groupId }: { groupId: string }): ReactElement {
         <GoalList
           groupId={groupId}
           goals={goals}
-          budget={budget}
-          currentMonth={month}
+          budget={shown.budget}
+          currentMonth={shown.month}
           onEdit={(goal) => {
             form.show({ goalId: goal.id, goal });
           }}
