@@ -10,6 +10,7 @@ import { openPeriods } from '../periods/read.ts';
 import {
   actorIn,
   actorOf,
+  areCurrentMembers,
   changeGroup,
   type Asked,
   type Refusal,
@@ -97,7 +98,7 @@ export async function departureBalances(
     async (transaction) => {
       const actor = await actorIn(transaction, groupId, userId);
       const action = actor?.memberId === memberId ? 'leave-group' : 'remove-member';
-      if (!may(actor, action) || !(await isCurrentMember(transaction, groupId, memberId))) {
+      if (!may(actor, action) || !(await areCurrentMembers(transaction, groupId, [memberId]))) {
         return null;
       }
       const balances = (await openPeriods(transaction, groupId)).flatMap(({ month, period }) => {
@@ -160,7 +161,7 @@ async function changeMember<Result>(
 ): Promise<Result | { outcome: 'not-a-member' } | Refusal> {
   const userId = await signedInUserId(headers);
   return changeGroup({ groupId, userId, action }, async (transaction, actor, asked) => {
-    if (!(await isCurrentMember(transaction, groupId, memberId))) {
+    if (!(await areCurrentMembers(transaction, groupId, [memberId]))) {
       return { outcome: 'not-a-member' } as const;
     }
     return change(transaction, actor, asked);
@@ -174,19 +175,6 @@ async function handOver(
   // In this order: the database allows no second Owner, not even for a moment.
   await transaction.update(members).set({ isOwner: false }).where(eq(members.id, from));
   await transaction.update(members).set({ isOwner: true }).where(eq(members.id, to));
-}
-
-async function isCurrentMember(
-  transaction: Transaction,
-  groupId: string,
-  memberId: string,
-): Promise<boolean> {
-  const current = and(
-    eq(members.groupId, groupId),
-    eq(members.id, memberId),
-    isNull(members.leftAt),
-  );
-  return isUuid(memberId) && (await transaction.$count(members, current)) > 0;
 }
 
 /**
@@ -241,7 +229,7 @@ async function passOwnership(
   if (to === undefined) {
     return 'needs-next-owner';
   }
-  if (to === from || !(await isCurrentMember(transaction, groupId, to))) {
+  if (to === from || !(await areCurrentMembers(transaction, groupId, [to]))) {
     return 'not-a-member';
   }
   await handOver(transaction, { from, to });
