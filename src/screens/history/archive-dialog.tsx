@@ -92,7 +92,8 @@ export function ArchiveDialog({
       submit={{
         label: 'Archive',
         pendingLabel: 'Archiving…',
-        disabled: blocked || figures === undefined || figures === null,
+        // Never on figures that may be out of date.
+        disabled: blocked || query.isError || figures === undefined || figures === null,
       }}
     >
       <QueryLoad

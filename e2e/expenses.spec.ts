@@ -5,9 +5,11 @@ import { expect } from '@playwright/test';
 import type { Locator, Page } from '@playwright/test';
 import { daysIn } from '../src/calendar/months.ts';
 import { test } from './app.ts';
+import { archiveBeside } from './archiving.ts';
 import { heading, signUpAndConfirm } from './journey.ts';
 import { addMember, createGroup, inDatabase } from './members-page.ts';
 import { categoryInDatabase, monthBefore } from './months.ts';
+import { expensesInDatabase } from './records-in-database.ts';
 
 const serverFunctions = '**/_serverFn/**';
 const phone = { width: 390, height: 844 };
@@ -199,9 +201,14 @@ test('a dialog says why when its Expense was deleted or its month archived', asy
   app,
 }) => {
   const groupId = await flat(page, app);
+  // Only a month that has ended can be archived.
+  const past = await monthBefore(app.databaseUrl, groupId);
+  await expensesInDatabase(
+    { url: app.databaseUrl, groupId },
+    { paidBy: 'Ada', description: 'Deposit', date: `${past}-01` },
+  );
   await page.goto(`/expenses/${groupId}`);
   await record(page, addButton(page), 'Keys', '150');
-  await record(page, addButton(page), 'Deposit', '60');
   const edit = async (description: string) => {
     await page.getByRole('button', { name: `Options for ${description}` }).click();
     await page.getByRole('menuitem', { name: 'Edit' }).click();
@@ -223,10 +230,9 @@ test('a dialog says why when its Expense was deleted or its month archived', asy
   await deleted.getByRole('button', { name: 'Cancel' }).click();
   await expect(row(page, 'Keys')).toHaveCount(0);
 
+  await page.goto(`/expenses/${groupId}?month=${past}`);
   const archived = await edit('Deposit');
-  await inDatabase(app.databaseUrl, (client) =>
-    client.query('update periods set archived_at = now() where group_id = $1', [groupId]),
-  );
+  await archiveBeside(page, groupId, past);
   await archived.getByRole('button', { name: 'Save Changes' }).click();
   await expect(archived.getByText(/was archived, so it can't change\./u)).toBeVisible();
   await expect(archived.getByRole('button', { name: 'Save Changes' })).toBeDisabled();

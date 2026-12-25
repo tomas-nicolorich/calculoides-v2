@@ -1,13 +1,10 @@
 // The History list, a month's page, and the ways to them.
-import { randomUUID } from 'node:crypto';
 import { expect } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import { monthAndYear } from '../src/calendar/months.ts';
 import { test } from './app.ts';
-import { signUpAndConfirm } from './journey.ts';
-import { addMember, createGroup, inDatabase } from './members-page.ts';
-import { categoryInDatabase, monthBefore } from './months.ts';
-import { expensesInDatabase } from './records-in-database.ts';
+import { flatWithHistory } from './flat-with-history.ts';
+import { createGroup } from './members-page.ts';
 
 const region = (page: Page, name: string) => page.getByRole('region', { name });
 
@@ -15,46 +12,6 @@ const months = (page: Page) => page.getByRole('list', { name: 'Months' }).getByR
 
 /** `2026-03` as screens name it, "March 2026". */
 const named = (month: string) => monthAndYear(`${month}-01`);
-
-/**
- * Ada's Group, where she and Mel earn €1,000 each and Rent is €600, with two past
- * months. In the last one, Ada paid €1 of Rent and Mel gave her €100 of quota.
- * The one before has no records.
- */
-async function flatWithHistory(page: Page, app: { outbox: string; databaseUrl: string }) {
-  const tag = randomUUID().slice(0, 8);
-  await signUpAndConfirm(page, app.outbox, `ada-${tag}@example.com`);
-  const groupId = await createGroup(page, 'Flat');
-  await inDatabase(app.databaseUrl, (client) =>
-    client.query('update period_members set income_cents = 100000 where group_id = $1', [groupId]),
-  );
-  await addMember(app.databaseUrl, groupId, {
-    name: 'Mel Member',
-    email: `mel-${tag}@example.com`,
-    incomeCents: 100_000,
-  });
-  await categoryInDatabase(app.databaseUrl, groupId, { name: 'Rent', amountCents: 60_000 });
-  const last = await monthBefore(app.databaseUrl, groupId);
-  const first = await monthBefore(app.databaseUrl, groupId);
-  const where = { url: app.databaseUrl, groupId };
-  await expensesInDatabase(where, { paidBy: 'Ada', description: 'Deposit', date: `${last}-03` });
-  await inDatabase(app.databaseUrl, async (client) => {
-    await client.query(
-      'update period_categories set shows_amounts_owed = true where group_id = $1',
-      [groupId],
-    );
-    await client.query(
-      `insert into transfers
-         (group_id, category_id, giver_id, receiver_id, amount_cents, date)
-       select $1, (select category_id from period_categories where group_id = $1 limit 1),
-         (select members.id from members join users on users.id = members.user_id
-          where members.group_id = $1 and users.name = 'Mel Member'),
-         (select id from members where group_id = $1 and is_owner), 10000, $2`,
-      [groupId, `${last}-04`],
-    );
-  });
-  return { groupId, last, first };
-}
 
 test('History lists every month, and each has a page with all it holds', async ({ page, app }) => {
   const { groupId, last, first } = await flatWithHistory(page, app);
