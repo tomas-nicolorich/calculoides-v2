@@ -12,7 +12,8 @@ Tomas deploys and runs a made-up household for a month on the live app, on a com
 
 - [x] Browser journey 3 passes at both sizes (`e2e/who-pays-whom.spec.ts`).
 - [x] Tomas has run `bun run deploy`.
-- [ ] Tomas has compared the dashboard, Expenses and Transfers with the old app's look, and checked a few quotas by hand.
+- [x] Tomas has compared the dashboard, Expenses and Transfers with the old app's look.
+- [ ] Tomas has checked a few quotas by hand.
 - [x] Tomas approves step 4.
 
 ## Try it
