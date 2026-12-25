@@ -300,6 +300,29 @@ test('a Savings Goal whose month has arrived is delayed, and keeps its month', a
   await expect(under(card(page, 'Corner sofa'), 'Target Date')).toContainText(monthAndYear(month));
 });
 
+test('an Edit that leaves the Target Date alone keeps one that someone else moved', async ({
+  page,
+  app,
+}) => {
+  const { groupId } = await savings(page, app);
+  await goalInDatabase(app.databaseUrl, groupId, month);
+  await page.reload();
+  await chooseMenu(page, 'Edit');
+  const dialog = page.getByRole('dialog', { name: 'Edit Savings Goal' });
+  await dialog.getByLabel('Name').fill('Corner sofa');
+  await inDatabase(app.databaseUrl, (client) =>
+    client.query('update savings_goals set target_month = $2 where group_id = $1', [
+      groupId,
+      inFive,
+    ]),
+  );
+
+  await dialog.getByRole('button', { name: 'Save Changes' }).click();
+
+  await expect(page.getByRole('dialog')).toBeHidden();
+  await expect(under(card(page, 'Corner sofa'), 'Target Date')).toContainText(monthAndYear(inFive));
+});
+
 test('a Member who isn’t the Owner can change a Savings Goal, not delete it', async ({
   page,
   app,

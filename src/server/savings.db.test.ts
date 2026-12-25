@@ -151,6 +151,21 @@ describe('a Savings Goal that is there', () => {
     ]);
   });
 
+  it('keeps the Target Date that is stored when a change doesn’t touch it', async () => {
+    const { group, input } = await saved({ targetMonth: '2026-05-01' });
+    // Someone else moves it, and then its old month arrives.
+    await editGoal(group.people.Owner.headers, { ...input, targetMonth: '2026-12-01' });
+    vi.setSystemTime(mayTheSecond);
+
+    await expect(
+      editGoal(group.people.Member.headers, { ...input, name: 'Car', targetMonth: null }),
+    ).resolves.toStrictEqual(done);
+
+    await expect(goalsOf(group)).resolves.toMatchObject([
+      { name: 'Car', targetMonth: '2026-12-01' },
+    ]);
+  });
+
   it('cannot be moved to another month that has arrived', async () => {
     const { group, input } = await saved({ targetMonth: '2026-05-01' });
     vi.setSystemTime(mayTheSecond);

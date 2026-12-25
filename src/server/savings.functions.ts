@@ -1,6 +1,6 @@
 import { createServerFn } from '@tanstack/react-start';
 import { getRequestHeaders } from '@tanstack/react-start/server';
-import { contributionsField, numberField, textField } from './input.ts';
+import { contributionsField, numberField, textField, textOrNullField } from './input.ts';
 import {
   createGoal,
   deleteGoal,
@@ -8,6 +8,7 @@ import {
   listGoals,
   saveContributions,
   type ContributionChange,
+  type GoalChange,
   type GoalInput,
 } from './savings.ts';
 
@@ -17,13 +18,13 @@ const theGoal = (input: { groupId: string; goalId: string }) => ({
   goalId: textField(input, 'goalId'),
 });
 
-const fields = (input: GoalInput) => ({
+/** A goal's form without its Target Date, which a change can leave out. */
+const fields = (input: GoalInput | GoalChange) => ({
   ...theGoal(input),
   name: textField(input, 'name'),
   icon: textField(input, 'icon'),
   targetCents: numberField(input, 'targetCents'),
   currentCents: numberField(input, 'currentCents'),
-  targetMonth: textField(input, 'targetMonth'),
 });
 
 export const fetchGoals = createServerFn({ method: 'GET' })
@@ -31,11 +32,17 @@ export const fetchGoals = createServerFn({ method: 'GET' })
   .handler(({ data }) => listGoals(getRequestHeaders(), data.groupId));
 
 export const submitNewGoal = createServerFn({ method: 'POST' })
-  .validator(fields)
+  .validator((input: GoalInput) => ({
+    ...fields(input),
+    targetMonth: textField(input, 'targetMonth'),
+  }))
   .handler(({ data }) => createGoal(getRequestHeaders(), data));
 
 export const submitGoal = createServerFn({ method: 'POST' })
-  .validator(fields)
+  .validator((input: GoalChange) => ({
+    ...fields(input),
+    targetMonth: textOrNullField(input, 'targetMonth'),
+  }))
   .handler(({ data }) => editGoal(getRequestHeaders(), data));
 
 export const submitContributions = createServerFn({ method: 'POST' })
