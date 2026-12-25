@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Budget, Member } from '../categories/category-draft.ts';
+import type { Budget, Member } from '../month/queries.ts';
 import {
   partiesOf,
   transferChoices as choicesFor,

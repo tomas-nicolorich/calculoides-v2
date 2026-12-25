@@ -2,12 +2,14 @@
 // and what can be done with the category.
 import { useId, useState } from 'react';
 import type { ReactElement } from 'react';
+import type { Budget, Category, Member } from '../month/queries.ts';
 import { CategoryActions } from './category-actions.tsx';
-import type { Budget, Category, CategoryDeletion, Member } from './category-draft.ts';
+import type { CategoryDeletion } from './category-draft.ts';
 import { CategoryHeader } from './category-header.tsx';
 import { CategoryQuotas } from './category-quotas.tsx';
 
 export function CategoryRow({
+  groupId,
   category,
   budget,
   isCurrent,
@@ -16,6 +18,7 @@ export function CategoryRow({
   onTransfer,
   deletion,
 }: {
+  groupId: string;
   category: Category;
   /** The month the category is in. */
   budget: Budget;
@@ -46,6 +49,7 @@ export function CategoryRow({
         <div id={detailsId} className="space-y-3 px-4 pb-4">
           <CategoryQuotas category={category} budget={budget} onTransfer={onTransfer} />
           <CategoryActions
+            groupId={groupId}
             category={category}
             isCurrent={isCurrent}
             onEdit={onEdit}

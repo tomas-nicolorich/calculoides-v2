@@ -10,11 +10,8 @@ import type { ListedExpense } from './queries.ts';
 import { useExpenseDraft } from './use-expense-draft.ts';
 import { useExpenseDeletion, useExpenseSave } from './use-expense-save.ts';
 
-/** One opening of the dialog. */
+/** What one opening of the dialog is for. */
 export interface OpenedExpense {
-  open: boolean;
-  /** Counts the openings, so that each one starts afresh. */
-  opening: number;
   /** Chosen when it opens for a new one, so that trying again can't record it twice. */
   expenseId: string;
   /** As it was when the dialog opened, or `null` for a new one. */
@@ -26,6 +23,7 @@ export interface OpenedExpense {
 }
 
 interface ExpenseDialogProps {
+  open: boolean;
   groupId: string;
   opened: OpenedExpense;
   /** What "Add Expense" says about itself, which each screen words its own way. */
@@ -35,12 +33,13 @@ interface ExpenseDialogProps {
 
 /** Give it a new `key` for each opening, so that it starts afresh. */
 export function ExpenseDialog({
+  open,
   groupId,
   opened,
   addDescription,
   onClose,
 }: ExpenseDialogProps): ReactElement {
-  const { open, expenseId, expense } = opened;
+  const { expenseId, expense } = opened;
   const isNew = expense === null;
   const form = useExpenseDraft(groupId, opened);
   const [confirming, setConfirming] = useState(opened.deleting);

@@ -2,13 +2,8 @@
 import { createServerFn } from '@tanstack/react-start';
 import { getRequestHeaders } from '@tanstack/react-start/server';
 import { deleteAll } from './delete-all.ts';
-import { textField, textOrNullField } from './input.ts';
+import { monthOfGroup, textField, textOrNullField } from './input.ts';
 import { recordChoices } from './record-choices.ts';
-
-const monthOfGroup = (input: { groupId: string; month: string }) => ({
-  groupId: textField(input, 'groupId'),
-  month: textField(input, 'month'),
-});
 
 export const submitDeleteAllExpenses = createServerFn({ method: 'POST' })
   .validator(monthOfGroup)

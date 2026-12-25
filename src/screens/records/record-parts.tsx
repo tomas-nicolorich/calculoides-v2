@@ -1,5 +1,6 @@
 // What a row of a list of records is made of.
 import type { ReactElement, ReactNode } from 'react';
+import { firstName } from '../member-names.ts';
 import { Avatar } from '../ui/avatar.tsx';
 import { cn } from '../ui/cn.ts';
 
@@ -12,11 +13,10 @@ export function RecordMemberName({
   /** The whole name, beside a bigger circle. */
   isFull?: boolean;
 }): ReactElement {
-  const [first] = member.name.trim().split(/\s+/u);
   return (
     <span className="inline-flex min-w-0 items-center gap-1.5">
       <Avatar size={isFull ? 'sm' : 'xs'} name={member.name} colorIndex={member.colorIndex} />
-      <span className="truncate">{isFull ? member.name : first}</span>
+      <span className="truncate">{isFull ? member.name : firstName(member.name)}</span>
       {member.isFormer && (
         <span className="flex-none text-xs text-slate-400 dark:text-slate-500">(Former)</span>
       )}

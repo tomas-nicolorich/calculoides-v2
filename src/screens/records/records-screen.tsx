@@ -22,7 +22,8 @@ const pageClass = 'p-4 pb-20 md:p-8 mx-auto space-y-8';
 export function useRecordsView(groupId: string, { hasDates }: { hasDates: boolean }) {
   const month = useMonth(groupId);
   const records = useRecordSearch({ hasDates });
-  return { ...month, hasDates, records };
+  // A list of records only asks whether the month still takes changes.
+  return { ...month, isArchived: month.state === 'archived', hasDates, records };
 }
 
 type View = ReturnType<typeof useRecordsView>;

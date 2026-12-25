@@ -1,10 +1,14 @@
-// How lists of records are cut into pages.
-import type { Transaction } from '../database/database.ts';
+// How lists of records are filtered and cut into pages.
+import { isUuid, type Transaction } from '../database/database.ts';
 import { roundedUpQuotient } from '../money/money.ts';
 import type { Actor } from '../permissions/permissions.ts';
 import { recordMembers } from './record-people.ts';
 
 export const recordsPerPage = 25;
+
+/** A filter that can't be an ID is no filter. */
+export const idOrNone = (text: string | null): string | null =>
+  text !== null && isUuid(text) ? text : null;
 
 /**
  * The page to show for the one asked for: from 1, and the last one for a number

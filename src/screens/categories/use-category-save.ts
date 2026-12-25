@@ -4,16 +4,21 @@ import { submitCategory, submitNewCategory } from '../../server/categories.funct
 import { submitAmountCorrection } from '../../server/corrections.functions.ts';
 import { monthRefusal } from '../month/month-refusal.ts';
 import { useSave } from '../use-save.ts';
-import type { fieldsOf } from './category-draft.ts';
+import type { Fields } from './category-draft.ts';
 
 type Result = Awaited<ReturnType<typeof submitCategory>>;
 
 /** The form's fields, and which category of which Group and month they are. */
-type Sent = NonNullable<ReturnType<typeof fieldsOf>> & {
+export type Sent<Untouched extends null = null> = Fields<Untouched> & {
   groupId: string;
   month: string;
   categoryId: string;
 };
+
+export const sendNewCategory = (sent: Sent<never>): Promise<Result> =>
+  submitNewCategory({ data: sent });
+
+export const sendCategoryChange = (sent: Sent): Promise<Result> => submitCategory({ data: sent });
 
 function explain(result: Result): string | null {
   switch (result.outcome) {
@@ -52,15 +57,10 @@ export function useAmountCorrection(
   );
 }
 
-export function useCategorySave(isNew: boolean, onDone: () => void) {
-  return useSave(
-    ({ selection, ...input }: Sent): Promise<Result> => {
-      if (!isNew) {
-        return submitCategory({ data: { ...input, selection } });
-      }
-      // A new category's form always sends who it applies to.
-      return submitNewCategory({ data: { ...input, selection: selection ?? 'everyone' } });
-    },
-    { onDone, explain },
-  );
+/** `send` is `sendNewCategory` or `sendCategoryChange`. */
+export function useCategorySave<Untouched extends null>(
+  send: (sent: Sent<Untouched>) => Promise<Result>,
+  onDone: () => void,
+) {
+  return useSave(send, { onDone, explain });
 }

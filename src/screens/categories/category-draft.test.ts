@@ -1,6 +1,6 @@
 // Who a category's form picks, and what it sends for them.
 import { describe, expect, it } from 'vitest';
-import { draftOf, fieldsOf, picksOf, reachOf, toggled } from './category-draft.ts';
+import { draftOf, fieldsOf, newDraft, picksOf, reachOf, toggled } from './category-draft.ts';
 
 const member = (id: string, isFormer = false) => ({
   id,
@@ -30,7 +30,7 @@ const pressed = (...args: Parameters<typeof picksOf>) =>
     .map((pick) => pick.member.id);
 
 describe('a new category’s form', () => {
-  const draft = draftOf(null);
+  const draft = newDraft();
 
   it('starts with everyone who is still in the Group picked', () => {
     expect(pressed(draft.picked, null, members)).toStrictEqual(['ana', 'bea']);

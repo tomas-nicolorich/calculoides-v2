@@ -6,6 +6,17 @@ import { queryOptions } from '@tanstack/react-query';
 import { fetchMonthBudget, fetchMonthMembers } from '../../server/months.functions.ts';
 import { groupsKey } from '../groups/queries.ts';
 
+/**
+ * What the month on screen takes: everything, the Owner's corrections, or
+ * nothing. `null` for a past month until the Group's months are known.
+ */
+export type MonthState = 'current' | 'past-open' | 'archived' | null;
+
+/** What `monthBudgetQuery` loads of a month that the User can see. */
+export type Budget = NonNullable<Awaited<ReturnType<typeof fetchMonthBudget>>>;
+export type Category = Budget['categories'][number];
+export type Member = Budget['members'][number];
+
 /** Everything about one month, like `2026-03-01`, is under this key. */
 function monthKey(groupId: string, month: string) {
   return [...groupsKey, groupId, 'months', month] as const;

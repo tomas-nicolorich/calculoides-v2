@@ -1,11 +1,10 @@
 // Leaving and removing: which dialog a row of the list opens.
-import { useState } from 'react';
 import type { ReactElement } from 'react';
+import { useOpening } from '../use-opening.ts';
 import { DeleteGroupDialog } from './delete-group-dialog.tsx';
 import { LeaveDialog } from './leave-dialog.tsx';
 import type { MembersPageData } from './queries.ts';
 import { RemoveMemberDialog } from './remove-member-dialog.tsx';
-import { useOpening } from './use-opening.ts';
 
 type Member = MembersPageData['members'][number];
 
@@ -20,9 +19,8 @@ export function useDepartures(
   dialogs: ReactElement;
 } {
   const leaving = useOpening();
-  const removing = useOpening();
-  // Kept after closing, and after the list no longer has them.
-  const [removed, setRemoved] = useState<Member | null>(null);
+  // Keeps the Member after closing, and after the list no longer has them.
+  const removing = useOpening<Member>();
   const isOwner = page.role === 'owner';
   const self = page.members.find((member) => member.isSelf);
   const others = page.members.filter((member) => !member.isSelf);
@@ -32,12 +30,7 @@ export function useDepartures(
 
   return {
     onLeave: leaving.show,
-    onRemove: isOwner
-      ? (member) => {
-          setRemoved(member);
-          removing.show();
-        }
-      : undefined,
+    onRemove: isOwner ? removing.show : undefined,
     dialogs: (
       <>
         <LeaveDialog
@@ -58,12 +51,12 @@ export function useDepartures(
           explanation="You are the last Member, so you can't leave. You can delete the Group instead."
           onClose={leaving.close}
         />
-        {removed !== null && (
+        {removing.shown !== null && (
           <RemoveMemberDialog
             key={`remove-${removing.opening}`}
             open={removing.open}
             groupId={groupId}
-            member={removed}
+            member={removing.shown}
             onClose={removing.close}
           />
         )}

@@ -1,6 +1,6 @@
 // The Amounts Owed of a month as the "Who pays whom" card lists them.
 import { amountsOwed } from '../../calculations/amounts-owed.ts';
-import type { Budget, Member } from '../categories/category-draft.ts';
+import type { Budget, Member } from '../month/queries.ts';
 
 /** A Member with their position in the month, which gives their colour. */
 type ListedMember = Member & { colorIndex: number };

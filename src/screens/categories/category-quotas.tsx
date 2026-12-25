@@ -3,16 +3,17 @@ import type { CSSProperties, ReactElement } from 'react';
 import { ArrowRightLeft } from 'lucide-react';
 import { categoryLines, spendState, type CategoryLine } from '../../calculations/category.ts';
 import { formatMoney, formatPercentage } from '../../money/money.ts';
+import { nameParts } from '../member-names.ts';
+import type { Budget, Category, Member } from '../month/queries.ts';
 import { partiesOf } from '../transfers/transfer-draft.ts';
 import { Avatar, memberColour } from '../ui/avatar.tsx';
 import { cn } from '../ui/cn.ts';
 import { ProgressMeter } from '../ui/progress-meter.tsx';
-import type { Budget, Category, Member } from './category-draft.ts';
 
 const leftColours = {
-  'on-track': 'text-brand-income',
-  behind: 'text-brand-transfer',
-  blocked: 'text-brand-expense',
+  under: 'text-brand-income',
+  near: 'text-brand-transfer',
+  over: 'text-brand-expense',
 };
 
 /** The Member's Income Percentage in the category, in their colour. */
@@ -70,7 +71,7 @@ function MemberQuota({
   onTransfer: (() => void) | null;
 }): ReactElement {
   const state = spendState(line.spent, line.quota);
-  const [first, ...rest] = member.name.trim().split(/\s+/u);
+  const { first, rest } = nameParts(member.name);
   return (
     <li className="space-y-2 rounded-lg bg-slate-50 px-3 py-2 dark:bg-slate-800/40">
       <div className="flex items-center justify-between gap-2">
@@ -79,7 +80,7 @@ function MemberQuota({
           {/* Phones have room for the first name only, beside the Transfer button. */}
           <span className="truncate">
             {first}
-            {rest.length > 0 && <span className="max-sm:hidden"> {rest.join(' ')}</span>}
+            {rest !== '' && <span className="max-sm:hidden"> {rest}</span>}
           </span>
         </span>
         <span className="flex flex-none items-center gap-2">

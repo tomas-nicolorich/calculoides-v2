@@ -2,10 +2,10 @@ import { useState } from 'react';
 import type { ReactElement } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Pencil } from 'lucide-react';
-import { useOpening } from '../members/use-opening.ts';
-import { monthMembersQuery } from '../month/queries.ts';
+import { monthMembersQuery, type MonthState } from '../month/queries.ts';
 import { DataCard } from '../ui/data-card.tsx';
 import { IconButton } from '../ui/icon-button.tsx';
+import { useOpening } from '../use-opening.ts';
 import { CorrectIncomesDialog } from './correct-incomes-dialog.tsx';
 import { IncomeEditor } from './income-editor.tsx';
 import { IncomeSkeleton, IncomeSummary } from './income-summary.tsx';
@@ -26,13 +26,11 @@ function Start({ label, onClick }: { label: string; onClick: () => void }): Reac
 export function IncomeOverview({
   groupId,
   month,
-  isCurrent,
-  isPastOpen,
+  state,
 }: {
   groupId: string;
   month: string;
-  isCurrent: boolean;
-  isPastOpen: boolean;
+  state: MonthState;
 }): ReactElement {
   // The month the form is for, or `null` without one. It stays when that month
   // ends, so that the form and what it says stay too.
@@ -42,7 +40,7 @@ export function IncomeOverview({
   const loaded = query.data ?? null;
 
   let action: ReactElement | null = null;
-  if (loaded !== null && isCurrent && editing === null) {
+  if (loaded !== null && state === 'current' && editing === null) {
     action = (
       <Start
         label="Edit incomes"
@@ -51,8 +49,15 @@ export function IncomeOverview({
         }}
       />
     );
-  } else if (isPastOpen && loaded?.role === 'owner') {
-    action = <Start label="Correct incomes" onClick={correction.show} />;
+  } else if (state === 'past-open' && loaded?.role === 'owner') {
+    action = (
+      <Start
+        label="Correct incomes"
+        onClick={() => {
+          correction.show();
+        }}
+      />
+    );
   }
 
   return (

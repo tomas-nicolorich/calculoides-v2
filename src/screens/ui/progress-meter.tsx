@@ -4,9 +4,9 @@ import type { ReactElement } from 'react';
 import type { SpendState } from '../../calculations/category.ts';
 
 const fills: Record<SpendState, string> = {
-  'on-track': 'bg-brand-income',
-  behind: 'bg-brand-transfer',
-  blocked: 'bg-brand-expense',
+  under: 'bg-brand-income',
+  near: 'bg-brand-transfer',
+  over: 'bg-brand-expense',
 };
 
 export function ProgressMeter({

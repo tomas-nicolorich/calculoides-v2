@@ -6,15 +6,13 @@ import { formatMoney } from '../../money/money.ts';
 import { Button } from '../ui/button.tsx';
 import { FormDialog } from '../ui/form-dialog.tsx';
 import { ResponsiveDialog } from '../ui/responsive-dialog.tsx';
+import { useOpening } from '../use-opening.ts';
 import type { ListedTransfer } from './queries.ts';
 import { TransferCategory, TransferPair } from './transfer-parts.tsx';
 import { useTransferDeletion } from './use-transfer-save.ts';
 
-/** One opening of the dialog. */
+/** What one opening of the dialog is for. */
 interface Opened {
-  open: boolean;
-  /** Counts the openings, so that each one starts afresh. */
-  opening: number;
   /** As it was when the dialog opened. */
   transfer: ListedTransfer;
   /** It opens by asking whether to delete. */
@@ -74,10 +72,12 @@ function Details({
 
 /** Give it a new `key` for each opening, so that it starts afresh. */
 function TransferDetails({
+  open,
   groupId,
-  opened: { open, transfer, deleting },
+  opened: { transfer, deleting },
   onClose,
 }: {
+  open: boolean;
   groupId: string;
   opened: Opened;
   onClose: () => void;
@@ -133,34 +133,23 @@ export function useTransferDetails(groupId: string): {
   /** Goes anywhere in the screen. */
   dialog: ReactElement | null;
 } {
-  // Kept after closing, so that the closing dialog keeps what it shows.
-  const [opened, setOpened] = useState<Opened | null>(null);
-
-  function openWith(transfer: ListedTransfer, deleting: boolean): void {
-    setOpened((before) => ({
-      open: true,
-      opening: (before?.opening ?? 0) + 1,
-      transfer,
-      deleting,
-    }));
-  }
+  const dialog = useOpening<Opened>();
 
   return {
     show: (transfer) => {
-      openWith(transfer, false);
+      dialog.show({ transfer, deleting: false });
     },
     remove: (transfer) => {
-      openWith(transfer, true);
+      dialog.show({ transfer, deleting: true });
     },
     dialog:
-      opened === null ? null : (
+      dialog.shown === null ? null : (
         <TransferDetails
-          key={opened.opening}
+          key={dialog.opening}
+          open={dialog.open}
           groupId={groupId}
-          opened={opened}
-          onClose={() => {
-            setOpened((before) => before && { ...before, open: false });
-          }}
+          opened={dialog.shown}
+          onClose={dialog.close}
         />
       ),
   };

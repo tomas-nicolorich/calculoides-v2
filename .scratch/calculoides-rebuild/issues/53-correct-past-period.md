@@ -33,7 +33,7 @@ To try it, run `bun run db:seed`, log in as Ada, open a Group, add an income or 
 
 ### For later tickets (2026-12-25)
 
-- `useMonth` gives `isPastOpen`: a past month that isn't archived. It is false until the Group's months are known.
+- `useMonth` gives `state`: `current`, `past-open` or `archived`. It is `null` for a past month until the Group's months are known.
 - The server side is `src/server/corrections.ts`. Its actions are `correct-income` and `correct-amount`.
 - 51: keep Delete and "Keep category" inside the `isCurrent` check of `category-actions.tsx`.
 - Permission rows: `Row` and `MonthFlat` are in `test/flat.ts`. The flat of `test/month-rows.ts` now has a past month, `pastMonth`, and `test/correction-rows.ts` is an example of rows that use it.

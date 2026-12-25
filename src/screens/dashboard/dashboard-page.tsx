@@ -14,9 +14,9 @@ const pageClass = 'p-4 pb-20 md:p-8 max-w-7xl mx-auto space-y-8';
 
 /** A Group's figures for one month. Each section loads on its own. */
 export function DashboardPage({ groupId }: { groupId: string }): ReactElement {
-  const { group, month, named, isCurrent, isArchived, isPastOpen, select } = useMonth(groupId);
+  const { group, month, named, state, select } = useMonth(groupId);
   const expense = useQuickExpense(groupId, month);
-  const addExpense = isArchived ? undefined : expense.add;
+  const addExpense = state === 'archived' ? undefined : expense.add;
   const deletion = useCategoryDeletion(groupId, month);
 
   if (group.data === null) {
@@ -42,7 +42,7 @@ export function DashboardPage({ groupId }: { groupId: string }): ReactElement {
           onRetry={() => void group.refetch()}
         />
       )}
-      {isArchived && <ArchivedNotice />}
+      {state === 'archived' && <ArchivedNotice />}
       {/*
        * The key drops what was typed for one month when another is chosen. It is
        * the address's month, so that a form stays open while its month ends.
@@ -51,21 +51,9 @@ export function DashboardPage({ groupId }: { groupId: string }): ReactElement {
         key={`${groupId}:${named ?? ''}`}
         className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2 3xl:grid-cols-3"
       >
-        <SummaryCards
-          groupId={groupId}
-          month={month}
-          isCurrent={isCurrent}
-          isPastOpen={isPastOpen}
-          onAddExpense={addExpense}
-        />
+        <SummaryCards groupId={groupId} month={month} state={state} onAddExpense={addExpense} />
         <div className="flex min-w-0 flex-col gap-6">
-          <BudgetCategories
-            groupId={groupId}
-            month={month}
-            isCurrent={isCurrent}
-            isPastOpen={isPastOpen}
-            deletion={deletion}
-          />
+          <BudgetCategories groupId={groupId} month={month} state={state} deletion={deletion} />
         </div>
       </div>
       {expense.dialog}

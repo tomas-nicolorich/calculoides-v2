@@ -1,10 +1,10 @@
 // What can be done with an open category. A new action is a button here.
 import type { ReactElement } from 'react';
-import { useParams } from '@tanstack/react-router';
 import { Pencil, Trash2, Undo2 } from 'lucide-react';
 import { SeeExpenses } from '../expenses/see-expenses.tsx';
+import type { Category } from '../month/queries.ts';
 import { Button } from '../ui/button.tsx';
-import type { Category, CategoryDeletion } from './category-draft.ts';
+import type { CategoryDeletion } from './category-draft.ts';
 
 /** Delete, or "Keep category" for an Ending Category. */
 function DeleteOrKeep({
@@ -49,12 +49,14 @@ function DeleteOrKeep({
 }
 
 export function CategoryActions({
+  groupId,
   category,
   isCurrent,
   onEdit,
   onCorrect,
   deletion,
 }: {
+  groupId: string;
   category: Category;
   /** Past months can't be edited. */
   isCurrent: boolean;
@@ -64,7 +66,6 @@ export function CategoryActions({
   /** `null` unless this is the Owner looking at the current month. */
   deletion: CategoryDeletion | null;
 }): ReactElement {
-  const { groupId = '' } = useParams({ strict: false });
   return (
     <div className="flex flex-wrap gap-2 border-t border-slate-100 pt-2 dark:border-slate-800">
       <SeeExpenses groupId={groupId} category={category} />

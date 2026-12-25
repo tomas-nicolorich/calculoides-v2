@@ -33,15 +33,15 @@ describe('the categories on the dashboard', () => {
 
 describe('how spending compares with what there is to spend', () => {
   it.each([
-    [0, 10_000, 'on-track'],
-    [7999, 10_000, 'on-track'],
-    [8000, 10_000, 'behind'],
-    [10_000, 10_000, 'behind'],
-    [10_001, 10_000, 'blocked'],
-    [0, 0, 'on-track'],
-    [1, 0, 'blocked'],
+    [0, 10_000, 'under'],
+    [7999, 10_000, 'under'],
+    [8000, 10_000, 'near'],
+    [10_000, 10_000, 'near'],
+    [10_001, 10_000, 'over'],
+    [0, 0, 'under'],
+    [1, 0, 'over'],
     // Transfers can leave a quota below nothing.
-    [0, -100, 'blocked'],
+    [0, -100, 'over'],
   ] as const)('%i of %i is %s', (spent, budget, state) => {
     expect(spendState(spent, budget)).toBe(state);
   });

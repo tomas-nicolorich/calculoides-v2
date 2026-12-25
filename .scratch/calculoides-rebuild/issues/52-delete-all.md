@@ -36,4 +36,4 @@ To try it, run `bun run db:seed`, log in as Ada, open a Group, add a category an
 ### For later tickets (2026-12-25)
 
 - `deleteAll` in `src/server/delete-all.ts` empties a month of its Expenses or Transfers. Its action is `delete-all-records`.
-- The button and its dialog are `src/screens/records/delete-all.tsx`.
+- The button is `src/screens/records/delete-all.tsx` and its dialog `delete-all-dialog.tsx`.

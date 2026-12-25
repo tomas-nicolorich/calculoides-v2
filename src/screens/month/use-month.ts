@@ -5,6 +5,17 @@ import { monthInAddress } from '../../calendar/months.ts';
 import { currentMonth } from '../../calendar/today.ts';
 import { groupQuery } from '../groups/queries.ts';
 import { monthShown } from './month-shown.ts';
+import type { MonthState } from './queries.ts';
+
+function stateOf(kept: { isArchived: boolean } | undefined, isCurrent: boolean): MonthState {
+  if (kept?.isArchived === true) {
+    return 'archived';
+  }
+  if (isCurrent) {
+    return 'current';
+  }
+  return kept === undefined ? null : 'past-open';
+}
 
 /**
  * The Group with its months, which of them is on screen, and how to change it.
@@ -24,16 +35,15 @@ export function useMonth(groupId: string) {
     void navigate({ to: '.', search: { month: named } });
   }
 
-  const shown = months?.find((kept) => kept.month === month);
   return {
     group,
     month,
     /** As the address has it, which is nothing for the current month. */
     named: asked,
-    isCurrent: month === current,
-    isArchived: shown?.isArchived === true,
-    /** A past Open Period, which the Owner can correct. Known once the Group is. */
-    isPastOpen: month !== current && shown?.isArchived === false,
+    state: stateOf(
+      months?.find((kept) => kept.month === month),
+      month === current,
+    ),
     select,
   };
 }

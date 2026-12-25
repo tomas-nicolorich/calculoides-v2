@@ -2,12 +2,10 @@
 import type { ReactElement } from 'react';
 import { incomePercentages } from '../../calculations/period.ts';
 import { formatMoney } from '../../money/money.ts';
-import type { fetchMonthMembers } from '../../server/months.functions.ts';
+import type { Member } from '../month/queries.ts';
 import { MemberBar } from '../ui/member-bar.tsx';
 import { Skeleton } from '../ui/skeleton.tsx';
 import { StatFigure } from '../ui/stat-figure.tsx';
-
-type Member = NonNullable<Awaited<ReturnType<typeof fetchMonthMembers>>>['members'][number];
 
 export function IncomeSummary({ members }: { members: Member[] }): ReactElement {
   const percentages = incomePercentages(members);

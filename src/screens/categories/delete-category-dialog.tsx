@@ -4,10 +4,9 @@ import type { ReactElement } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { monthName } from '../../calendar/months.ts';
 import { submitCategoryDeletion } from '../../server/categories.functions.ts';
-import { monthBudgetQuery } from '../month/queries.ts';
+import { monthBudgetQuery, type Category } from '../month/queries.ts';
 import { FormDialog } from '../ui/form-dialog.tsx';
 import { useSave } from '../use-save.ts';
-import type { Category } from './category-draft.ts';
 import { explainDeletion } from './explain-deletion.ts';
 
 /** Whether the month, as last loaded, has an Expense or a Transfer in the category. */

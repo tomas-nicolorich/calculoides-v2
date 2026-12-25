@@ -2,13 +2,11 @@
 import type { ReactElement } from 'react';
 import { groupFigures, memberFigures } from '../../calculations/period.ts';
 import { formatMoney } from '../../money/money.ts';
-import type { fetchMonthBudget } from '../../server/months.functions.ts';
+import type { Budget } from '../month/queries.ts';
 import { Avatar } from '../ui/avatar.tsx';
 import { cn } from '../ui/cn.ts';
 import { Skeleton } from '../ui/skeleton.tsx';
 import { StatFigure } from '../ui/stat-figure.tsx';
-
-type Budget = NonNullable<Awaited<ReturnType<typeof fetchMonthBudget>>>;
 
 export function BalanceSummary({ budget }: { budget: Budget }): ReactElement {
   const group = groupFigures(budget);

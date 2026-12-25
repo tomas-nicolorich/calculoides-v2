@@ -8,7 +8,7 @@ import { Badge } from '../ui/badge.tsx';
 import { CategoryIcon } from '../ui/category-icon.tsx';
 import { cn } from '../ui/cn.ts';
 import { ProgressMeter } from '../ui/progress-meter.tsx';
-import type { Budget, Category } from './category-draft.ts';
+import type { Budget, Category } from '../month/queries.ts';
 
 export function CategoryHeader({
   category,

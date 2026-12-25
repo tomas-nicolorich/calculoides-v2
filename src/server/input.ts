@@ -1,4 +1,5 @@
 // What a browser sent, one field at a time.
+import type { NewIncome } from './incomes.ts';
 
 // One address, without the characters that would make it several, or a name too.
 const oneAddress = /^[^\s@,;:<>()[\]"\\]+@[^\s@,;:<>()[\]"\\]+\.[^\s@,;:<>()[\]"\\]+$/u;
@@ -53,6 +54,16 @@ export function flagField(input: unknown, name: string): boolean {
   return value;
 }
 
+/** A Group and one of its months. */
+export function monthOfGroup(input: { groupId: string; month: string }) {
+  return { groupId: textField(input, 'groupId'), month: textField(input, 'month') };
+}
+
+/** Incomes to save in a month of a Group. */
+export function incomesOfMonth(input: { groupId: string; month: string; incomes: NewIncome[] }) {
+  return { ...monthOfGroup(input), incomes: incomesField(input, 'incomes') };
+}
+
 /** The word `everyone`, or a list of IDs. */
 export function selectionField(input: unknown, name: string): 'everyone' | string[] {
   const value = valueOf(input, name);
@@ -80,7 +91,7 @@ function listField(input: unknown, name: string): unknown[] {
 }
 
 /** A list of incomes, each with whose it is. */
-export function incomesField(input: unknown, name: string) {
+function incomesField(input: unknown, name: string) {
   return listField(input, name).map((income) => ({
     memberId: textField(income, 'memberId'),
     incomeCents: numberField(income, 'incomeCents'),

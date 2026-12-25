@@ -3,7 +3,7 @@
 import { byAmount } from '../../calculations/category.ts';
 import { monthAndYear } from '../../calendar/months.ts';
 import { amountText, centsOf } from '../../money/money.ts';
-import type { Budget } from '../categories/category-draft.ts';
+import type { Budget } from '../month/queries.ts';
 import type { ListedExpense } from './queries.ts';
 
 export interface ExpenseDraft {

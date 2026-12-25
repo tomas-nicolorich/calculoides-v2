@@ -1,9 +1,9 @@
 // The Owner's correction of the incomes of a past Open Period, for that month alone.
 import type { ReactElement } from 'react';
 import { monthAndYear } from '../../calendar/months.ts';
+import type { Member } from '../month/queries.ts';
 import { FormDialog } from '../ui/form-dialog.tsx';
 import { IncomeFields, useIncomeForm } from './income-form.tsx';
-import type { Member } from './income-row.tsx';
 import { useIncomeCorrection } from './use-income-save.ts';
 
 /** Give it a new `key` for each opening, so that it starts afresh. */

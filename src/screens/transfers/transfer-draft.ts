@@ -3,7 +3,7 @@
 import { categoryLines } from '../../calculations/category.ts';
 import { monthAndYear } from '../../calendar/months.ts';
 import { centsOf } from '../../money/money.ts';
-import type { Budget, Member } from '../categories/category-draft.ts';
+import type { Budget, Member } from '../month/queries.ts';
 
 export interface TransferDraft {
   /** As typed. */

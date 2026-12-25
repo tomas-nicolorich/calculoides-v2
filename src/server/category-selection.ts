@@ -9,28 +9,15 @@ import {
   periodCategoryMembers,
   periodMembers,
 } from '../database/schema.ts';
+import type { CategoryInMonth } from './month-access.ts';
 
 /** `'everyone'`, or the IDs of the current Members picked. */
 export type Selection = 'everyone' | string[];
 
-/** The month the change starts with. */
-interface Target {
-  groupId: string;
-  month: string;
-  categoryId: string;
-}
-
-type Resolved =
-  | {
-      outcome: 'resolved';
-      /** Who the category applies to from now on, or `null` to leave it as it is. */
-      selection: Selection | null;
-    }
-  | { outcome: 'not-a-member' }
-  | { outcome: 'nobody-selected' };
+type Refused = { outcome: 'not-a-member' } | { outcome: 'nobody-selected' };
 
 /** The IDs of the Member Subset the category has in the month. */
-async function subsetIn(transaction: Transaction, { groupId, month, categoryId }: Target) {
+async function subsetIn(transaction: Transaction, { groupId, month, categoryId }: CategoryInMonth) {
   const rows = await transaction
     .select({ memberId: periodCategoryMembers.memberId })
     .from(periodCategoryMembers)
@@ -45,7 +32,7 @@ async function subsetIn(transaction: Transaction, { groupId, month, categoryId }
 }
 
 /** Who the month counts: those still in the Group, and those who left in it. */
-async function countedIn(transaction: Transaction, { groupId, month }: Target) {
+async function countedIn(transaction: Transaction, { groupId, month }: CategoryInMonth) {
   const counted = await transaction
     .select({ id: members.id, leftAt: members.leftAt })
     .from(periodMembers)
@@ -57,21 +44,26 @@ async function countedIn(transaction: Transaction, { groupId, month }: Target) {
   };
 }
 
+/** A category the form left as saved, which still needs someone in it. */
+export async function savedSelection(
+  transaction: Transaction,
+  target: CategoryInMonth,
+  { appliesToEveryone }: { appliesToEveryone: boolean },
+): Promise<{ outcome: 'resolved'; selection: null } | Refused> {
+  const hasSomeone = appliesToEveryone || (await subsetIn(transaction, target)).size > 0;
+  return hasSomeone ? { outcome: 'resolved', selection: null } : { outcome: 'nobody-selected' };
+}
+
 /**
- * What to save for what the form sent. `kept` is the category as the month has
+ * Who to save for who the form picked. `kept` is the category as the month has
  * it now, or `null` for a new one. A Former Member who is in it stays in it for
  * the month they left, whatever is picked.
  */
-export async function selectionIn(
+export async function pickedSelection(
   transaction: Transaction,
-  target: Target,
-  { kept, selection }: { kept: { appliesToEveryone: boolean } | null; selection: Selection | null },
-): Promise<Resolved> {
-  const subset = await subsetIn(transaction, target);
-  if (selection === null) {
-    const hasSomeone = kept?.appliesToEveryone === true || subset.size > 0;
-    return hasSomeone ? { outcome: 'resolved', selection: null } : { outcome: 'nobody-selected' };
-  }
+  target: CategoryInMonth,
+  { kept, selection }: { kept: { appliesToEveryone: boolean } | null; selection: Selection },
+): Promise<{ outcome: 'resolved'; selection: Selection } | Refused> {
   if (selection === 'everyone') {
     return { outcome: 'resolved', selection };
   }
@@ -85,6 +77,7 @@ export async function selectionIn(
   }
   // A list stays a Member Subset even when it names every current Member: the
   // form may have been opened while someone else was still in the Group.
+  const subset = await subsetIn(transaction, target);
   const staying =
     kept === null ? [] : former.filter((id) => kept.appliesToEveryone || subset.has(id));
   return { outcome: 'resolved', selection: [...picked, ...staying] };
@@ -93,7 +86,7 @@ export async function selectionIn(
 /** Saves it in the month and every later one, each with the Members it counts. */
 export async function writeSelection(
   transaction: Transaction,
-  { groupId, month, categoryId }: Target,
+  { groupId, month, categoryId }: CategoryInMonth,
   selection: Selection,
 ): Promise<void> {
   await transaction

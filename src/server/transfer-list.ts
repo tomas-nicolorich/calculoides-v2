@@ -1,11 +1,11 @@
 // The Transfers of one month that a current Member sees, a page at a time.
 import { and, desc, eq, or } from 'drizzle-orm';
 import { isMonth } from '../calendar/months.ts';
-import { isUuid, type Transaction } from '../database/database.ts';
+import type { Transaction } from '../database/database.ts';
 import { periodCategories, periods, transfers } from '../database/schema.ts';
 import { may, type Actor, type Role } from '../permissions/permissions.ts';
 import { readAsMember } from './month-access.ts';
-import { readPage, recordsPerPage } from './record-pages.ts';
+import { idOrNone, readPage, recordsPerPage } from './record-pages.ts';
 import type { RecordMember } from './record-people.ts';
 
 export interface TransferQuery {
@@ -40,9 +40,6 @@ interface TransferPage {
   /** Every match, on whatever page. */
   count: number;
 }
-
-/** A filter that can't be an ID is no filter. */
-const idOrNone = (text: string | null) => (text !== null && isUuid(text) ? text : null);
 
 /** Which Transfers the query asks for, in a month. */
 function matching(query: TransferQuery) {

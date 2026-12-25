@@ -1,5 +1,6 @@
 // The fields of an Expense's form.
 import type { ReactElement } from 'react';
+import { choiceName } from '../member-names.ts';
 import { MonthFieldsSkeleton, Problem, RecordAmountField } from '../records/record-fields.tsx';
 import { DateField } from '../ui/date-field.tsx';
 import { Field } from '../ui/form.tsx';
@@ -32,7 +33,7 @@ function PaidBy({
         placeholder="Select member"
         options={choices.members.map((member) => ({
           value: member.id,
-          label: member.isFormer ? `${member.name} (Former Member)` : member.name,
+          label: choiceName(member),
         }))}
         onChange={(payerId) => {
           const name = choices.members.find((member) => member.id === payerId)?.name ?? '';

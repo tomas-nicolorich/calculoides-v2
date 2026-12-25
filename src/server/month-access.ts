@@ -32,6 +32,14 @@ export async function readAsMember<Result>(
   );
 }
 
+/** A Budget Category of a Group, in one month. */
+export interface CategoryInMonth {
+  groupId: string;
+  /** Like `2026-03-01`. */
+  month: string;
+  categoryId: string;
+}
+
 /** Nothing was written, because of `month`. See periods/write.ts. */
 export interface NotWritten {
   outcome: 'archived' | 'missing' | 'future';

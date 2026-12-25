@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Budget } from '../categories/category-draft.ts';
+import type { Budget } from '../month/queries.ts';
 import {
   choicesFor as choicesOnceLoaded,
   expenseDraftOf as draftOf,

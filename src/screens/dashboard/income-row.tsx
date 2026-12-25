@@ -7,11 +7,9 @@ import {
   formatPercentage,
   largestAmount,
 } from '../../money/money.ts';
-import type { fetchMonthMembers } from '../../server/months.functions.ts';
+import type { Member } from '../month/queries.ts';
 import { Avatar } from '../ui/avatar.tsx';
 import { Input } from '../ui/input.tsx';
-
-export type Member = NonNullable<Awaited<ReturnType<typeof fetchMonthMembers>>>['members'][number];
 
 /** A Member's row as the form has it now. */
 interface Row {

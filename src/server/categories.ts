@@ -7,8 +7,19 @@ import { categories, periodCategories, periods } from '../database/schema.ts';
 import { isStorableCents } from '../money/money.ts';
 import type { Refusal } from '../permissions/change-group.ts';
 import { may, type Action } from '../permissions/permissions.ts';
-import { selectionIn, writeSelection, type Selection } from './category-selection.ts';
-import { ifEnded, writeAsMember, type Ended, type NotWritten } from './month-access.ts';
+import {
+  pickedSelection,
+  savedSelection,
+  writeSelection,
+  type Selection,
+} from './category-selection.ts';
+import {
+  ifEnded,
+  writeAsMember,
+  type CategoryInMonth,
+  type Ended,
+  type NotWritten,
+} from './month-access.ts';
 
 /** What a category's form holds, apart from who it applies to. */
 interface CategoryFields {
@@ -44,13 +55,6 @@ type CategorySave =
   | Refusal
   | NotWritten;
 
-/** The month the change starts with, which is the current one. */
-interface Target {
-  groupId: string;
-  month: string;
-  categoryId: string;
-}
-
 /** The fields as they are saved. */
 function checked<Input extends CategoryFields>(input: Input): Input {
   const name = input.name.trim();
@@ -64,11 +68,11 @@ function checked<Input extends CategoryFields>(input: Input): Input {
 }
 
 /** The category's rows, in every month. */
-function rowsOf({ groupId, categoryId }: Target) {
+function rowsOf({ groupId, categoryId }: CategoryInMonth) {
   return and(eq(periodCategories.groupId, groupId), eq(periodCategories.categoryId, categoryId));
 }
 
-async function renameOpenMonths(transaction: Transaction, target: Target, name: string) {
+async function renameOpenMonths(transaction: Transaction, target: CategoryInMonth, name: string) {
   const open = transaction
     .select({ month: periods.month })
     .from(periods)
@@ -79,7 +83,7 @@ async function renameOpenMonths(transaction: Transaction, target: Target, name: 
     .where(and(rowsOf(target), inArray(periodCategories.month, open)));
 }
 
-async function keptIn(transaction: Transaction, target: Target) {
+async function keptIn(transaction: Transaction, target: CategoryInMonth) {
   const [kept] = await transaction
     .select()
     .from(periodCategories)
@@ -88,7 +92,7 @@ async function keptIn(transaction: Transaction, target: Target) {
 }
 
 /** The category's ID, unless another category anywhere has it. */
-async function claimId(transaction: Transaction, { groupId, categoryId }: Target) {
+async function claimId(transaction: Transaction, { groupId, categoryId }: CategoryInMonth) {
   const added = await transaction
     .insert(categories)
     .values({ id: categoryId, groupId })
@@ -101,13 +105,14 @@ type Kept = NonNullable<Awaited<ReturnType<typeof keptIn>>>;
 
 async function change(
   transaction: Transaction,
-  target: Target,
+  target: CategoryInMonth,
   { input, kept }: { input: CategoryChange; kept: Kept },
 ): Promise<CategorySave> {
-  const resolved = await selectionIn(transaction, target, {
-    kept,
-    selection: input.selection,
-  });
+  const { selection } = input;
+  const resolved =
+    selection === null
+      ? await savedSelection(transaction, target, kept)
+      : await pickedSelection(transaction, target, { kept, selection });
   if (resolved.outcome !== 'resolved') {
     return resolved;
   }
@@ -128,15 +133,15 @@ async function change(
 
 async function addToMonths(
   transaction: Transaction,
-  target: Target,
+  target: CategoryInMonth,
   input: NewCategory,
 ): Promise<CategorySave> {
-  const resolved = await selectionIn(transaction, target, {
+  const resolved = await pickedSelection(transaction, target, {
     kept: null,
     selection: input.selection,
   });
-  if (resolved.outcome !== 'resolved' || resolved.selection === null) {
-    return resolved.outcome === 'resolved' ? { outcome: 'nobody-selected' } : resolved;
+  if (resolved.outcome !== 'resolved') {
+    return resolved;
   }
   if (!(await claimId(transaction, target))) {
     return { outcome: 'deleted' };
@@ -169,8 +174,8 @@ async function addToMonths(
  */
 function save(
   headers: Headers,
-  { action, groupId, month, categoryId }: Target & { action: Action },
-  write: (transaction: Transaction, target: Target) => Promise<CategorySave>,
+  { action, groupId, month, categoryId }: CategoryInMonth & { action: Action },
+  write: (transaction: Transaction, target: CategoryInMonth) => Promise<CategorySave>,
 ): Promise<CategorySave> {
   const dates: [string] = [month];
   return writeAsMember(headers, { groupId, dates, holdsEveryMonth: true }, (transaction, actor) => {

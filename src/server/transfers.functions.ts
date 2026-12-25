@@ -1,13 +1,12 @@
 import { createServerFn } from '@tanstack/react-start';
 import { getRequestHeaders } from '@tanstack/react-start/server';
-import { numberField, textField, textOrNullField } from './input.ts';
+import { monthOfGroup, numberField, textField, textOrNullField } from './input.ts';
 import { listTransfers, type TransferQuery } from './transfer-list.ts';
 import { createTransfer, deleteTransfer, type TransferInput } from './transfers.ts';
 
 export const fetchTransfers = createServerFn({ method: 'GET' })
   .validator((input: TransferQuery) => ({
-    groupId: textField(input, 'groupId'),
-    month: textField(input, 'month'),
+    ...monthOfGroup(input),
     memberId: textOrNullField(input, 'memberId'),
     categoryId: textOrNullField(input, 'categoryId'),
     page: numberField(input, 'page'),

@@ -2,12 +2,8 @@
 // were not touched is not sent, so that changing something else can never turn it
 // into "everyone", even when it holds every Member who is left.
 import { amountText, centsOf } from '../../money/money.ts';
-import type { fetchMonthBudget } from '../../server/months.functions.ts';
+import type { Category, Member } from '../month/queries.ts';
 import { otherIcon } from '../ui/category-icon.tsx';
-
-export type Budget = NonNullable<Awaited<ReturnType<typeof fetchMonthBudget>>>;
-export type Category = Budget['categories'][number];
-export type Member = Budget['members'][number];
 
 /** Delete and "Keep category", as `use-category-deletion.tsx` does them. */
 export interface CategoryDeletion {
@@ -18,39 +14,46 @@ export interface CategoryDeletion {
   keeping: string | null;
 }
 
-/** Who was picked: everyone, some, or `null` while nothing was. */
-type Picked = 'everyone' | string[] | null;
+/** Who the form picked: everyone, or some. */
+export type Picked = 'everyone' | string[];
 
-export interface Draft {
+/**
+ * `Untouched` is `null` where the Members can still be as saved, because none of
+ * their buttons was pressed, and `never` for a new category.
+ */
+export interface Draft<Untouched extends null = null> {
   name: string;
   /** As typed. */
   amount: string;
   icon: string;
   showsAmountsOwed: boolean;
-  picked: Picked;
+  picked: Picked | Untouched;
 }
 
-/** The form as it opens: for a new category, or with what `category` has. */
-export function draftOf(category: Category | null): Draft {
-  return category === null
-    ? { name: '', amount: '', icon: otherIcon, showsAmountsOwed: false, picked: 'everyone' }
-    : {
-        name: category.name,
-        amount: amountText(category.amount),
-        icon: category.icon ?? otherIcon,
-        showsAmountsOwed: category.showsAmountsOwed,
-        picked: null,
-      };
+/** The form as it opens for a new category. */
+export function newDraft(): Draft<never> {
+  return { name: '', amount: '', icon: otherIcon, showsAmountsOwed: false, picked: 'everyone' };
 }
 
-function isIn(who: Picked, category: Category | null, memberId: string): boolean {
+/** The form as it opens with what `category` has. */
+export function draftOf(category: Category): Draft {
+  return {
+    name: category.name,
+    amount: amountText(category.amount),
+    icon: category.icon ?? otherIcon,
+    showsAmountsOwed: category.showsAmountsOwed,
+    picked: null,
+  };
+}
+
+function isIn(who: Picked | null, category: Category | null, memberId: string): boolean {
   const applies = who ?? category?.appliesTo ?? [];
   return applies === 'everyone' || applies.includes(memberId);
 }
 
 /** The Members who can be picked, who are those still in the Group. */
 export function picksOf(
-  picked: Picked,
+  picked: Picked | null,
   category: Category | null,
   members: Member[],
 ): { member: Member; on: boolean }[] {
@@ -61,11 +64,11 @@ export function picksOf(
 
 /** What is picked after the Member's button is pressed. */
 export function toggled(
-  picked: Picked,
+  picked: Picked | null,
   category: Category | null,
   members: Member[],
   memberId: string,
-): 'everyone' | string[] {
+): Picked {
   const picks = picksOf(picked, category, members);
   const on = picks.filter((pick) => pick.on !== (pick.member.id === memberId));
   return on.length === picks.length ? 'everyone' : on.map((pick) => pick.member.id);
@@ -73,7 +76,7 @@ export function toggled(
 
 /** What the category will apply to if saved as it is. */
 export function reachOf(
-  picked: Picked,
+  picked: Picked | null,
   category: Category | null,
   members: Member[],
 ): 'everyone' | 'subset' | 'nobody' {
@@ -86,8 +89,21 @@ export function reachOf(
   return some.length > 0 ? 'subset' : 'nobody';
 }
 
+/** What the form sends. `selection` is `null` where the Members stay as saved. */
+export interface Fields<Untouched extends null = null> {
+  name: string;
+  icon: string;
+  amountCents: number;
+  showsAmountsOwed: boolean;
+  selection: Picked | Untouched;
+}
+
 /** What to send, or `null` while the form can't be saved. */
-export function fieldsOf(draft: Draft, category: Category | null, members: Member[]) {
+export function fieldsOf<Untouched extends null>(
+  draft: Draft<Untouched>,
+  category: Category | null,
+  members: Member[],
+): Fields<Untouched> | null {
   const name = draft.name.trim();
   const amountCents = centsOf(draft.amount.trim());
   const { icon, showsAmountsOwed, picked } = draft;

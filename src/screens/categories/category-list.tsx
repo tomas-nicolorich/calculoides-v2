@@ -3,8 +3,9 @@ import type { ReactElement } from 'react';
 import { Plus } from 'lucide-react';
 import { byAmount } from '../../calculations/category.ts';
 import { Button } from '../ui/button.tsx';
+import type { Budget, Category, Member } from '../month/queries.ts';
 import { Skeleton } from '../ui/skeleton.tsx';
-import type { Budget, Category, CategoryDeletion, Member } from './category-draft.ts';
+import type { CategoryDeletion } from './category-draft.ts';
 import { CategoryRow } from './category-row.tsx';
 
 function NewCategory({ onClick }: { onClick: () => void }): ReactElement {
@@ -22,6 +23,7 @@ function NewCategory({ onClick }: { onClick: () => void }): ReactElement {
 }
 
 export function CategoryList({
+  groupId,
   budget,
   isCurrent,
   onOpen,
@@ -29,6 +31,7 @@ export function CategoryList({
   onTransfer,
   deletion,
 }: {
+  groupId: string;
   budget: Budget;
   /** Past months show no way to add or edit. */
   isCurrent: boolean;
@@ -70,6 +73,7 @@ export function CategoryList({
         {budget.categories.toSorted(byAmount).map((category) => (
           <CategoryRow
             key={category.id}
+            groupId={groupId}
             category={category}
             budget={budget}
             isCurrent={isCurrent}

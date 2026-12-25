@@ -1,15 +1,9 @@
 // Which Members a category applies to, as buttons that are on or off.
 import type { ReactElement } from 'react';
 import { Check } from 'lucide-react';
+import type { Category, Member } from '../month/queries.ts';
 import { cn } from '../ui/cn.ts';
-import {
-  picksOf,
-  reachOf,
-  toggled,
-  type Category,
-  type Draft,
-  type Member,
-} from './category-draft.ts';
+import { picksOf, reachOf, toggled, type Picked } from './category-draft.ts';
 
 const rules = {
   everyone: 'Everyone. People who join later are added.',
@@ -37,11 +31,12 @@ export function MemberPicks({
   disabled,
   onPick,
 }: {
-  picked: Draft['picked'];
+  /** `null` while no button was pressed on a saved category. */
+  picked: Picked | null;
   category: Category | null;
   members: Member[];
   disabled: boolean;
-  onPick: (picked: Draft['picked']) => void;
+  onPick: (picked: Picked) => void;
 }): ReactElement {
   const left = staying(category, members);
   return (

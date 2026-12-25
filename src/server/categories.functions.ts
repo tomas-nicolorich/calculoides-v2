@@ -7,13 +7,19 @@ import {
   type NewCategory,
 } from './categories.ts';
 import { deleteCategory, keepCategory } from './category-deletion.ts';
-import { flagField, isNull, numberField, selectionField, textField } from './input.ts';
+import {
+  flagField,
+  isNull,
+  monthOfGroup,
+  numberField,
+  selectionField,
+  textField,
+} from './input.ts';
 
 /** One category, in the month that was on screen. */
 const inMonth = (input: { groupId: string; categoryId: string; month: string }) => ({
-  groupId: textField(input, 'groupId'),
+  ...monthOfGroup(input),
   categoryId: textField(input, 'categoryId'),
-  month: textField(input, 'month'),
 });
 
 const fields = (input: NewCategory | CategoryChange) => ({

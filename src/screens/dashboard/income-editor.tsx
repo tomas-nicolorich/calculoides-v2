@@ -2,10 +2,10 @@
 // at once. Only the rows that were changed are sent.
 import type { ReactElement, SubmitEvent } from 'react';
 import { monthAndYear } from '../../calendar/months.ts';
+import type { Member } from '../month/queries.ts';
 import { Alert } from '../ui/alert.tsx';
 import { Button } from '../ui/button.tsx';
 import { IncomeFields, useIncomeForm } from './income-form.tsx';
-import type { Member } from './income-row.tsx';
 import { useIncomeSave } from './use-income-save.ts';
 
 export function IncomeEditor({

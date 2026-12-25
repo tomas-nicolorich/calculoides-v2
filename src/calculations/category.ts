@@ -17,16 +17,16 @@ export function byAmount(first: Listed, second: Listed): number {
   );
 }
 
-/** `blocked` is over, and `behind` is from 80% up. */
-export type SpendState = 'on-track' | 'behind' | 'blocked';
+/** `near` is from 80% up to all of it. */
+export type SpendState = 'under' | 'near' | 'over';
 
 /** How spending compares with what there is to spend, both in cents. */
 export function spendState(spent: number, budget: number): SpendState {
   if (spent > budget) {
-    return 'blocked';
+    return 'over';
   }
   // In fifths, to stay in whole numbers.
-  return budget > 0 && spent * 5 >= budget * 4 ? 'behind' : 'on-track';
+  return budget > 0 && spent * 5 >= budget * 4 ? 'near' : 'under';
 }
 
 export interface CategoryLine {

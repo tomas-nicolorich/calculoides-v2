@@ -6,14 +6,13 @@ import { isUuid, type Transaction } from '../database/database.ts';
 import { expenses, periodCategories, transfers } from '../database/schema.ts';
 import type { Refusal } from '../permissions/change-group.ts';
 import { may, type Action } from '../permissions/permissions.ts';
-import { ifEnded, writeAsMember, type Ended, type NotWritten } from './month-access.ts';
-
-interface Sent {
-  groupId: string;
-  categoryId: string;
-  /** The month on screen, which was the current one. */
-  month: string;
-}
+import {
+  ifEnded,
+  writeAsMember,
+  type CategoryInMonth,
+  type Ended,
+  type NotWritten,
+} from './month-access.ts';
 
 type Answer =
   | { outcome: 'done' }
@@ -24,7 +23,7 @@ type Answer =
   | NotWritten;
 
 /** The category's rows, from the month on. */
-function rowsFrom({ groupId, categoryId, month }: Sent) {
+function rowsFrom({ groupId, categoryId, month }: CategoryInMonth) {
   return and(
     eq(periodCategories.groupId, groupId),
     eq(periodCategories.categoryId, categoryId),
@@ -35,7 +34,7 @@ function rowsFrom({ groupId, categoryId, month }: Sent) {
 /** Runs `write` for a Member who may do `action`, while the month is still the current one. */
 async function onCurrentMonth<Result>(
   headers: Headers,
-  { action, sent }: { action: Action; sent: Sent },
+  { action, sent }: { action: Action; sent: CategoryInMonth },
   write: (transaction: Transaction) => Promise<Result>,
 ): Promise<Result | Answer> {
   const { groupId, categoryId, month } = sent;
@@ -57,7 +56,10 @@ async function onCurrentMonth<Result>(
 }
 
 /** Whether the month has any Expense or Transfer in the category. */
-async function hasRecords(transaction: Transaction, { groupId, categoryId, month }: Sent) {
+async function hasRecords(
+  transaction: Transaction,
+  { groupId, categoryId, month }: CategoryInMonth,
+) {
   const counts = [];
   for (const table of [expenses, transfers]) {
     const inMonth = and(
@@ -77,7 +79,7 @@ async function hasRecords(transaction: Transaction, { groupId, categoryId, month
  * to the next one. The records are looked for here, with the months held, so one
  * added since the screen asked still counts.
  */
-export function deleteCategory(headers: Headers, sent: Sent): Promise<Answer> {
+export function deleteCategory(headers: Headers, sent: CategoryInMonth): Promise<Answer> {
   return onCurrentMonth(headers, { action: 'delete-category', sent }, async (transaction) => {
     await ((await hasRecords(transaction, sent))
       ? transaction.update(periodCategories).set({ isEnding: true }).where(rowsFrom(sent))
@@ -87,7 +89,7 @@ export function deleteCategory(headers: Headers, sent: Sent): Promise<Answer> {
 }
 
 /** "Keep category": an Ending Category goes back to being like any other. */
-export function keepCategory(headers: Headers, sent: Sent): Promise<Answer> {
+export function keepCategory(headers: Headers, sent: CategoryInMonth): Promise<Answer> {
   return onCurrentMonth(headers, { action: 'keep-category', sent }, async (transaction) => {
     const kept = await transaction
       .update(periodCategories)

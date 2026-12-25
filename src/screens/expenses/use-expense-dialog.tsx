@@ -1,7 +1,7 @@
 // Opening the Expense dialog, for every screen that has it.
-import { useState } from 'react';
 import type { ReactElement } from 'react';
 import { startingDate } from '../records/record-date.ts';
+import { useOpening } from '../use-opening.ts';
 import { ExpenseDialog, type OpenedExpense } from './expense-dialog.tsx';
 import type { ListedExpense } from './queries.ts';
 
@@ -21,18 +21,15 @@ export function useExpenseDialog({
   /** Goes anywhere in the screen. */
   dialog: ReactElement | null;
 } {
-  // Kept after closing, so that the closing dialog keeps what it shows.
-  const [opened, setOpened] = useState<OpenedExpense | null>(null);
+  const dialog = useOpening<OpenedExpense>();
 
   function open(expense: ListedExpense | null, deleting: boolean): void {
-    setOpened((before) => ({
-      open: true,
-      opening: (before?.opening ?? 0) + 1,
+    dialog.show({
       expenseId: expense?.id ?? crypto.randomUUID(),
       expense,
       date: startingDate(month),
       deleting,
-    }));
+    });
   }
 
   return {
@@ -46,15 +43,14 @@ export function useExpenseDialog({
       open(expense, true);
     },
     dialog:
-      opened === null ? null : (
+      dialog.shown === null ? null : (
         <ExpenseDialog
-          key={opened.opening}
+          key={dialog.opening}
+          open={dialog.open}
           groupId={groupId}
-          opened={opened}
+          opened={dialog.shown}
           addDescription={addDescription}
-          onClose={() => {
-            setOpened((before) => before && { ...before, open: false });
-          }}
+          onClose={dialog.close}
         />
       ),
   };

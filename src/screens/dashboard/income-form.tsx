@@ -4,8 +4,9 @@ import { useState } from 'react';
 import type { ReactElement } from 'react';
 import { incomePercentages } from '../../calculations/period.ts';
 import { formatMoney } from '../../money/money.ts';
+import type { Member } from '../month/queries.ts';
 import { StatFigure } from '../ui/stat-figure.tsx';
-import { IncomeRow, rowsOf, type Member } from './income-row.tsx';
+import { IncomeRow, rowsOf } from './income-row.tsx';
 
 /** `isOwner` makes every Member's row a field, and otherwise only their own is. */
 export function useIncomeForm(members: Member[], isOwner: boolean) {

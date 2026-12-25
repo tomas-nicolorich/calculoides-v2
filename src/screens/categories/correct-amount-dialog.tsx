@@ -6,7 +6,7 @@ import { monthAndYear } from '../../calendar/months.ts';
 import { amountText, centsOf } from '../../money/money.ts';
 import { FormDialog } from '../ui/form-dialog.tsx';
 import { AmountField } from './amount-field.tsx';
-import type { Category } from './category-draft.ts';
+import type { Category } from '../month/queries.ts';
 import { useAmountCorrection } from './use-category-save.ts';
 
 /** Give it a new `key` for each opening, so that it starts afresh. */

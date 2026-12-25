@@ -2,78 +2,11 @@
 import type { ReactElement } from 'react';
 import { monthAndYear } from '../../calendar/months.ts';
 import { formatMoney } from '../../money/money.ts';
-import type { Member } from '../categories/category-draft.ts';
+import { firstName } from '../member-names.ts';
 import { MonthFieldsSkeleton, Problem, RecordAmountField } from '../records/record-fields.tsx';
-import { Avatar } from '../ui/avatar.tsx';
 import { DateField } from '../ui/date-field.tsx';
-import { Field } from '../ui/form.tsx';
-import { Select } from '../ui/select.tsx';
 import type { TransferChoices, TransferDraft } from './transfer-draft.ts';
-
-const firstName = (name: string) => name.trim().split(/\s+/u)[0] ?? name;
-
-/** One side of the Transfer: a select, or the only one it can be, as plain text. */
-function Side({
-  id,
-  label,
-  chosen,
-  options,
-  placeholder,
-  isFixed,
-  members,
-  problem,
-  onChange,
-}: {
-  id: string;
-  label: string;
-  chosen: Member | undefined;
-  options: Member[];
-  placeholder: string;
-  isFixed: boolean;
-  /** The month's, whose order gives each their colour. */
-  members: Member[];
-  problem: string | null;
-  onChange: (member: Member) => void;
-}): ReactElement {
-  if (isFixed) {
-    return (
-      <div className="space-y-2">
-        <p className="text-sm font-medium text-slate-700 dark:text-slate-300">{label}</p>
-        {chosen !== undefined && (
-          <p className="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700 dark:border-slate-800 dark:bg-slate-800 dark:text-slate-200">
-            <Avatar
-              size="xs"
-              name={chosen.name}
-              colorIndex={members.findIndex(({ id: kept }) => kept === chosen.id)}
-            />
-            <span className="truncate">{chosen.name}</span>
-          </p>
-        )}
-        <Problem message={problem} />
-      </div>
-    );
-  }
-  return (
-    <Field id={id} label={label}>
-      <Select
-        id={id}
-        value={chosen?.id ?? ''}
-        placeholder={placeholder}
-        options={options.map((member) => ({
-          value: member.id,
-          label: member.isFormer ? `${member.name} (Former Member)` : member.name,
-        }))}
-        onChange={(chosenId) => {
-          const member = options.find((option) => option.id === chosenId);
-          if (member !== undefined) {
-            onChange(member);
-          }
-        }}
-      />
-      <Problem message={problem} />
-    </Field>
-  );
-}
+import { TransferSide } from './transfer-side.tsx';
 
 /** Who gives and who receives, among those the month of the date counts. */
 function Parties({
@@ -85,7 +18,7 @@ function Parties({
 }): ReactElement {
   return (
     <>
-      <Side
+      <TransferSide
         id="transfer-giver"
         label="From"
         chosen={choices.giver}
@@ -98,7 +31,7 @@ function Parties({
           onChange({ giverId: giver.id, giverName: giver.name });
         }}
       />
-      <Side
+      <TransferSide
         id="transfer-receiver"
         label="To"
         chosen={choices.receiver}

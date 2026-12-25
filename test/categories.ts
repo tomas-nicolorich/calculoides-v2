@@ -77,7 +77,7 @@ export async function renameIn(groupId: string, month: string, name: string): Pr
   await database.update(periodCategories).set({ name }).where(monthOf(groupId, month));
 }
 
-/** Makes every category of the month an Ending Category, as deleting will. */
+/** Makes every category of the month an Ending Category, as deleting one with records does. */
 export async function endCategories(groupId: string, month: string): Promise<void> {
   await database.update(periodCategories).set({ isEnding: true }).where(monthOf(groupId, month));
 }

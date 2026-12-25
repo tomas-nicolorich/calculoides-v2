@@ -1,10 +1,12 @@
 // The dialog that records a Transfer from a Member's row in a category.
 import { useState } from 'react';
 import type { ReactElement } from 'react';
+import { firstName } from '../member-names.ts';
 import { startingDate } from '../records/record-date.ts';
 import { useRecordMonth } from '../records/use-record-month.ts';
 import { FormDialog } from '../ui/form-dialog.tsx';
 import { LoadError } from '../ui/load-error.tsx';
+import { useOpening } from '../use-opening.ts';
 import {
   transferChoices,
   transferDraftOf,
@@ -19,11 +21,8 @@ interface Named {
   name: string;
 }
 
-/** One opening of the dialog. */
+/** What one opening of the dialog is for. */
 interface Opened {
-  open: boolean;
-  /** Counts the openings, so that each one starts afresh. */
-  opening: number;
   /** Chosen when it opens, so that trying again can't record it twice. */
   transferId: string;
   category: Named;
@@ -34,10 +33,12 @@ interface Opened {
 }
 
 function TransferDialog({
+  open,
   groupId,
-  opened: { open, transferId, category, giver, date },
+  opened: { transferId, category, giver, date },
   onClose,
 }: {
+  open: boolean;
   groupId: string;
   opened: Opened;
   onClose: () => void;
@@ -48,14 +49,13 @@ function TransferDialog({
   const choices = transferChoices(draft, category, { budget: budget.data, month });
   const fields = record.isArchived ? null : transferFieldsOf(draft, choices);
   const saving = useTransferSave({ group: record.group, onDone: onClose });
-  const [first] = draft.giverName.trim().split(/\s+/u);
 
   return (
     <FormDialog
       open={open}
       onClose={onClose}
       title="Transfer Budget"
-      description={`Move budget from ${first}'s quota in ${category.name} to another member.`}
+      description={`Move budget from ${firstName(draft.giverName)}'s quota in ${category.name} to another member.`}
       pending={saving.pending}
       onSubmit={() => {
         if (fields !== null) {
@@ -101,29 +101,25 @@ export function useTransferDialog(
   /** Goes anywhere in the screen. */
   dialog: ReactElement | null;
 } {
-  // Kept after closing, so that the closing dialog keeps what it shows.
-  const [opened, setOpened] = useState<Opened | null>(null);
+  const dialog = useOpening<Opened>();
 
   return {
     record: (category, giver) => {
-      setOpened((before) => ({
-        open: true,
-        opening: (before?.opening ?? 0) + 1,
+      dialog.show({
         transferId: crypto.randomUUID(),
         category,
         giver,
         date: startingDate(month),
-      }));
+      });
     },
     dialog:
-      opened === null ? null : (
+      dialog.shown === null ? null : (
         <TransferDialog
-          key={opened.opening}
+          key={dialog.opening}
+          open={dialog.open}
           groupId={groupId}
-          opened={opened}
-          onClose={() => {
-            setOpened((before) => before && { ...before, open: false });
-          }}
+          opened={dialog.shown}
+          onClose={dialog.close}
         />
       ),
   };

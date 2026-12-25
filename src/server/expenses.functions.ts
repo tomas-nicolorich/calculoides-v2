@@ -2,7 +2,7 @@ import { createServerFn } from '@tanstack/react-start';
 import { getRequestHeaders } from '@tanstack/react-start/server';
 import { listExpenses, type ExpenseQuery } from './expense-list.ts';
 import { createExpense, deleteExpense, editExpense, type ExpenseInput } from './expenses.ts';
-import { numberField, textField, textOrNullField } from './input.ts';
+import { monthOfGroup, numberField, textField, textOrNullField } from './input.ts';
 
 const fields = (input: ExpenseInput) => ({
   groupId: textField(input, 'groupId'),
@@ -16,8 +16,7 @@ const fields = (input: ExpenseInput) => ({
 
 export const fetchExpenses = createServerFn({ method: 'GET' })
   .validator((input: ExpenseQuery) => ({
-    groupId: textField(input, 'groupId'),
-    month: textField(input, 'month'),
+    ...monthOfGroup(input),
     memberId: textOrNullField(input, 'memberId'),
     categoryId: textOrNullField(input, 'categoryId'),
     from: textOrNullField(input, 'from'),

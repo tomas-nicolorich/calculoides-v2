@@ -54,7 +54,9 @@ To try it, run `bun run db:seed`, log in as Ada, open a Group and add a category
 
 **Data and server**
 
-- The month's budget (`monthBudgetQuery`) has each category's name, icon, amount, `appliesTo`, `showsAmountsOwed` and `isEnding`. `category-draft.ts` exports the `Budget`, `Category` and `Member` types.
+- The month's budget (`monthBudgetQuery`) has each category's name, icon, amount, `appliesTo`, `showsAmountsOwed` and `isEnding`. `src/screens/month/queries.ts` exports the `Budget`, `Category`, `Member` and `MonthState` types.
+- `useOpening` (`src/screens/use-opening.ts`) opens a dialog that starts afresh each time. `src/screens/member-names.ts` gives a Member's first name and the "(Former Member)" label.
+- A change to one category takes a `CategoryInMonth` (`src/server/month-access.ts`).
 - `categoryLines(category, budget)` (`src/calculations/category.ts`) gives each Member's quota after Transfers, spending and what is left.
 - `src/server/categories.ts` writes categories. Its `deleted` outcome disables Save on any screen that uses `useSave`.
 - `writeAsMember` takes `holdsEveryMonth` for a change that reaches past Open Periods.

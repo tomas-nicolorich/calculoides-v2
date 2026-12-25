@@ -1,14 +1,20 @@
 // The form for a new Budget Category, and for changing one.
 import { useState } from 'react';
 import type { ReactElement } from 'react';
+import type { Category, Member } from '../month/queries.ts';
 import { FormDialog } from '../ui/form-dialog.tsx';
 import { Field } from '../ui/form.tsx';
 import { IconPicker } from '../ui/icon-picker.tsx';
 import { Input } from '../ui/input.tsx';
 import { AmountField } from './amount-field.tsx';
-import { draftOf, fieldsOf, type Category, type Draft, type Member } from './category-draft.ts';
+import { draftOf, fieldsOf, newDraft, type Draft } from './category-draft.ts';
 import { MemberPicks } from './member-picks.tsx';
-import { useCategorySave } from './use-category-save.ts';
+import {
+  sendCategoryChange,
+  sendNewCategory,
+  useCategorySave,
+  type Sent,
+} from './use-category-save.ts';
 
 interface CategoryDialogProps {
   open: boolean;
@@ -24,8 +30,13 @@ interface CategoryDialogProps {
   onClose: () => void;
 }
 
-/** Give it a new `key` for each opening, so that it starts afresh. */
-export function CategoryDialog({
+/** What differs between a new category and a change to one. */
+interface Form<Untouched extends null> extends CategoryDialogProps {
+  start: () => Draft<Untouched>;
+  send: (sent: Sent<Untouched>) => ReturnType<typeof sendNewCategory>;
+}
+
+function CategoryForm<Untouched extends null>({
   open,
   groupId,
   month,
@@ -33,13 +44,15 @@ export function CategoryDialog({
   category,
   members,
   onClose,
-}: CategoryDialogProps): ReactElement {
+  start,
+  send,
+}: Form<Untouched>): ReactElement {
   const isNew = category === null;
-  const [draft, setDraft] = useState(() => draftOf(category));
-  const { save, pending, blocked, failure } = useCategorySave(isNew, onClose);
+  const [draft, setDraft] = useState(start);
+  const { save, pending, blocked, failure } = useCategorySave(send, onClose);
   const fields = fieldsOf(draft, category, members);
 
-  function change(changed: Partial<Draft>): void {
+  function change(changed: Partial<Draft<Untouched>>): void {
     setDraft((before) => ({ ...before, ...changed }));
   }
 
@@ -125,5 +138,15 @@ export function CategoryDialog({
         </div>
       </div>
     </FormDialog>
+  );
+}
+
+/** Give it a new `key` for each opening, so that it starts afresh. */
+export function CategoryDialog(props: CategoryDialogProps): ReactElement {
+  const { category } = props;
+  return category === null ? (
+    <CategoryForm {...props} start={newDraft} send={sendNewCategory} />
+  ) : (
+    <CategoryForm {...props} start={() => draftOf(category)} send={sendCategoryChange} />
   );
 }
