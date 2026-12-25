@@ -47,7 +47,7 @@ A new Calculoides at the same address, with the same look, in which:
 13. As a User, I want to change my password after entering the current one, so that nobody at my open laptop can change it.
 14. As a User, I want a password change to log out my other devices but not this one, so that I'm safe without being interrupted.
 15. As a User, I want to change my display name, so that others recognise me.
-16. As a User, I want to change my email through a link sent to the new address, so that a typo can't lock me out.
+16. As a User, I want to change my email with my current password and a link sent to the new address, so that neither a typo nor someone at my open laptop can lock me out.
 17. As a User, I want a notice at my old address when my email changes, so that I notice if someone else did it.
 18. As a User, I want signup and email changes to say when the email couldn't be sent, so that I can try again.
 19. As a User, I want to sign out on phones and desktop, so that nobody else on the device sees my data.
@@ -339,7 +339,8 @@ The server checks every action. The screens also hide actions the person can't d
 - No page reveals whether an email has an account. Signup and email change always show their usual message for a taken email. The reset page shows its usual message even if sending failed, and the app logs the failure. One exception, accepted by Tomas on 2026-12-24: while email is down or slow, a logged-in User who changes their email can tell a taken address from a free one.
 - A login with an unconfirmed email looks like a wrong password: "Incorrect email or password, or the email isn't confirmed yet. Check your inbox." The attempt counts, the refusals and roughly the response time match too, whether or not the new link could be sent. With the right password the app also sends that link. Otherwise, signing up with someone's email and then logging in would show whether it has a confirmed account. Decided with Tomas on 2026-12-24.
 - Asking for a new confirmation link answers the same whether or not one was sent, without waiting for it.
-- An email change to a taken address changes nothing and sends nothing. The old email stays in use until the new one is confirmed.
+- An email change needs the current password. Wrong ones count together with those of a password change.
+- An email change to an address with a confirmed account changes nothing and sends nothing. If only an unconfirmed signup holds the address, opening the link replaces that signup. The old email stays in use until the new one is confirmed.
 - Better Auth needs our own code for three rules: a reset confirms the email, a second signup replaces the first one's name and password, and the old address gets a notice.
 - Every email comes from `Calculoides <no-reply@calculoides.com>` through Resend.
 
@@ -367,7 +368,7 @@ The server checks every action. The screens also hide actions the person can't d
 
 ### Deleting
 
-Deletes are permanent, ask for confirmation and are refused in archived Periods. Only deleting the Group removes archived months. "Delete all" asks the Owner to type `DELETE`, for Expenses and Transfers alike.
+Deletes are permanent, ask for confirmation and are refused in archived Periods. Only deleting the Group removes archived months. "Delete all" asks the Owner to type `DELETE`, for Expenses and Transfers alike. Cancelling, removing and declining an Invitation act at once, because the Owner can send a new one.
 
 A deleted Budget Category leaves archived and past Open Periods unchanged. It leaves the Current Period at once if it has no records there. Otherwise it becomes an Ending Category, which still accepts records until the month ends.
 
