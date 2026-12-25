@@ -98,7 +98,7 @@ export interface Month extends Period {
 }
 
 /** The Members a month counts. Their order gives each their colour on screen. */
-async function membersIn(
+export async function membersIn(
   transaction: Transaction,
   groupId: string,
   month: string,

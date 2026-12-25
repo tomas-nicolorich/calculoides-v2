@@ -1,6 +1,6 @@
 // The sidebar's rows for the screens of the Group the User is inside.
 import type { ReactElement } from 'react';
-import { LayoutDashboard, UsersRound } from 'lucide-react';
+import { LayoutDashboard, Receipt, UsersRound } from 'lucide-react';
 import { keepMonth } from '../month/month-search.ts';
 import { activeBalance, NavRow } from './nav-row.tsx';
 import { useCurrentGroupId } from './use-current-group.ts';
@@ -17,6 +17,12 @@ export function GroupRows(): ReactElement | null {
         label="Dashboard"
         icon={<LayoutDashboard size={20} aria-hidden="true" />}
         activeClass={activeBalance}
+      />
+      <NavRow
+        link={{ to: '/expenses/$groupId', params: { groupId }, search: keepMonth }}
+        label="Expenses"
+        icon={<Receipt size={20} aria-hidden="true" />}
+        activeClass="bg-brand-expense/10 text-red-700 dark:text-red-400"
       />
       <NavRow
         link={{ to: '/members/$groupId', params: { groupId } }}

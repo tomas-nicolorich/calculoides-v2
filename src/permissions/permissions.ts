@@ -9,8 +9,16 @@ export interface Actor {
   role: Role;
 }
 
-const anyMember = (): boolean => true;
-const ownerOnly = (actor: Actor): boolean => actor.role === 'owner';
+/**
+ * A rule about a record is told the Members it is in the name of: an Expense's
+ * payer. The other rules look at the actor only.
+ */
+type Rule = (actor: Actor, inNameOf: readonly string[]) => boolean;
+
+const anyMember: Rule = () => true;
+const ownerOnly: Rule = (actor) => actor.role === 'owner';
+const ownerOrNamed: Rule = (actor, inNameOf) =>
+  actor.role === 'owner' || inNameOf.includes(actor.memberId);
 
 const rules = {
   'see-members': anyMember,
@@ -22,6 +30,10 @@ const rules = {
   // Both from the Current Period on. A new name shows in every Open Period.
   'create-category': anyMember,
   'edit-category': anyMember,
+  // In an Open Period. A change needs it for the old payer and for the new one,
+  // so only the Owner can change who paid.
+  'record-expense': ownerOrNamed,
+  'delete-expense': ownerOrNamed,
   'leave-group': anyMember,
   'rename-group': ownerOnly,
   'change-owner': ownerOnly,
@@ -32,6 +44,10 @@ const rules = {
 
 export type Action = keyof typeof rules;
 
-export function may(actor: Actor | null, action: Action): boolean {
-  return actor !== null && rules[action](actor);
+export function may(
+  actor: Actor | null,
+  action: Action,
+  inNameOf: readonly string[] = [],
+): boolean {
+  return actor !== null && rules[action](actor, inNameOf);
 }

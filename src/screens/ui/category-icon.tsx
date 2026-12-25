@@ -422,6 +422,8 @@ export function iconLabel(key: string): string {
 }
 
 const tiles = {
+  // For a line of text.
+  xs: { box: 'h-5 w-5 rounded', glyph: 12 },
   sm: { box: 'h-8 w-8 rounded-lg', glyph: 16 },
   md: { box: 'h-10 w-10 rounded-xl', glyph: 20 },
 };

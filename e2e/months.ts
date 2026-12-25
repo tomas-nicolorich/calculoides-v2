@@ -1,5 +1,24 @@
-// Past months for browser tests, which no screen can make.
+// Past months and ready categories for browser tests, which no screen can make.
+import { randomUUID } from 'node:crypto';
 import { inDatabase } from './members-page.ts';
+
+/** A category for everyone, in every month the Group has. */
+export async function categoryInDatabase(
+  url: string,
+  groupId: string,
+  { name, amountCents }: { name: string; amountCents: number },
+): Promise<void> {
+  await inDatabase(url, async (client) => {
+    const id = randomUUID();
+    await client.query('insert into categories (id, group_id) values ($1, $2)', [id, groupId]);
+    await client.query(
+      `insert into period_categories
+         (group_id, month, category_id, name, amount_cents, applies_to_everyone)
+       select group_id, month, $2, $3, $4, true from periods where group_id = $1`,
+      [groupId, id, name, amountCents],
+    );
+  });
+}
 
 /**
  * A copy of the Group's oldest month, one month earlier, with its incomes and

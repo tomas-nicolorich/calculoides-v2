@@ -1,9 +1,11 @@
-// The Group's name, the month on screen with its Members, and Reload.
+// The Group's name, the month on screen with its Members, Reload and the quick
+// add.
 import type { ReactElement } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { groupQuery } from '../groups/queries.ts';
 import { MonthSelector } from '../month/month-selector.tsx';
 import { monthMembersQuery } from '../month/queries.ts';
+import { AddButton } from '../ui/add-button.tsx';
 import { Avatar, AvatarGroup } from '../ui/avatar.tsx';
 import { ReloadButton } from '../ui/reload-button.tsx';
 import { Skeleton } from '../ui/skeleton.tsx';
@@ -12,10 +14,13 @@ export function DashboardHeader({
   groupId,
   month,
   onSelectMonth,
+  onAddExpense,
 }: {
   groupId: string;
   month: string;
   onSelectMonth: (month: string) => void;
+  /** Left out where the month takes nothing new. */
+  onAddExpense?: () => void;
 }): ReactElement {
   // The page says when this one fails.
   const { data: group, isError: groupFailed } = useQuery(groupQuery(groupId));
@@ -53,15 +58,18 @@ export function DashboardHeader({
         <ReloadButton queryKey={groupQuery(groupId).queryKey} />
       </div>
 
-      {counted !== undefined && counted !== null && (
-        <div className="ml-auto hidden sm:block">
-          <AvatarGroup max={3}>
-            {counted.members.map((member, index) => (
-              <Avatar key={member.id} name={member.name} colorIndex={index} />
-            ))}
-          </AvatarGroup>
-        </div>
-      )}
+      <div className="ml-auto flex items-center gap-3">
+        {counted !== undefined && counted !== null && (
+          <div className="hidden sm:block">
+            <AvatarGroup max={3}>
+              {counted.members.map((member, index) => (
+                <Avatar key={member.id} name={member.name} colorIndex={index} />
+              ))}
+            </AvatarGroup>
+          </div>
+        )}
+        {onAddExpense !== undefined && <AddButton label="Add Expense" onClick={onAddExpense} />}
+      </div>
     </header>
   );
 }

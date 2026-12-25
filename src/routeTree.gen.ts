@@ -22,6 +22,7 @@ import { Route as OpenForgotPasswordRouteImport } from './routes/_open/forgot-pa
 import { Route as OpenResetPasswordRouteImport } from './routes/_open/reset-password'
 import { Route as ApiHealthRouteImport } from './routes/api/health'
 import { Route as AppDashboardGroupIdRouteImport } from './routes/_app/dashboard.$groupId'
+import { Route as AppExpensesGroupIdRouteImport } from './routes/_app/expenses.$groupId'
 import { Route as AppMembersGroupIdRouteImport } from './routes/_app/members.$groupId'
 import { Route as OpenInvitationsTokenRouteImport } from './routes/_open/invitations.$token'
 import { Route as OpenJoinInvitationIdRouteImport } from './routes/_open/join.$invitationId'
@@ -90,6 +91,11 @@ const AppDashboardGroupIdRoute = AppDashboardGroupIdRouteImport.update({
   path: '/dashboard/$groupId',
   getParentRoute: () => AppRoute,
 } as any)
+const AppExpensesGroupIdRoute = AppExpensesGroupIdRouteImport.update({
+  id: '/expenses/$groupId',
+  path: '/expenses/$groupId',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppMembersGroupIdRoute = AppMembersGroupIdRouteImport.update({
   id: '/members/$groupId',
   path: '/members/$groupId',
@@ -128,6 +134,7 @@ export interface FileRoutesByFullPath {
   '/reset-password': typeof OpenResetPasswordRoute
   '/api/health': typeof ApiHealthRoute
   '/dashboard/$groupId': typeof AppDashboardGroupIdRoute
+  '/expenses/$groupId': typeof AppExpensesGroupIdRoute
   '/members/$groupId': typeof AppMembersGroupIdRoute
   '/invitations/$token': typeof OpenInvitationsTokenRoute
   '/join/$invitationId': typeof OpenJoinInvitationIdRoute
@@ -145,6 +152,7 @@ export interface FileRoutesByTo {
   '/reset-password': typeof OpenResetPasswordRoute
   '/api/health': typeof ApiHealthRoute
   '/dashboard/$groupId': typeof AppDashboardGroupIdRoute
+  '/expenses/$groupId': typeof AppExpensesGroupIdRoute
   '/members/$groupId': typeof AppMembersGroupIdRoute
   '/invitations/$token': typeof OpenInvitationsTokenRoute
   '/join/$invitationId': typeof OpenJoinInvitationIdRoute
@@ -166,6 +174,7 @@ export interface FileRoutesById {
   '/_open/reset-password': typeof OpenResetPasswordRoute
   '/api/health': typeof ApiHealthRoute
   '/_app/dashboard/$groupId': typeof AppDashboardGroupIdRoute
+  '/_app/expenses/$groupId': typeof AppExpensesGroupIdRoute
   '/_app/members/$groupId': typeof AppMembersGroupIdRoute
   '/_open/invitations/$token': typeof OpenInvitationsTokenRoute
   '/_open/join/$invitationId': typeof OpenJoinInvitationIdRoute
@@ -185,6 +194,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/api/health'
     | '/dashboard/$groupId'
+    | '/expenses/$groupId'
     | '/members/$groupId'
     | '/invitations/$token'
     | '/join/$invitationId'
@@ -202,6 +212,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/api/health'
     | '/dashboard/$groupId'
+    | '/expenses/$groupId'
     | '/members/$groupId'
     | '/invitations/$token'
     | '/join/$invitationId'
@@ -222,6 +233,7 @@ export interface FileRouteTypes {
     | '/_open/reset-password'
     | '/api/health'
     | '/_app/dashboard/$groupId'
+    | '/_app/expenses/$groupId'
     | '/_app/members/$groupId'
     | '/_open/invitations/$token'
     | '/_open/join/$invitationId'
@@ -332,6 +344,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppDashboardGroupIdRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/expenses/$groupId': {
+      id: '/_app/expenses/$groupId'
+      path: '/expenses/$groupId'
+      fullPath: '/expenses/$groupId'
+      preLoaderRoute: typeof AppExpensesGroupIdRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/members/$groupId': {
       id: '/_app/members/$groupId'
       path: '/members/$groupId'
@@ -374,6 +393,7 @@ interface AppRouteChildren {
   AppGroupsRoute: typeof AppGroupsRoute
   AppProfileRoute: typeof AppProfileRoute
   AppDashboardGroupIdRoute: typeof AppDashboardGroupIdRoute
+  AppExpensesGroupIdRoute: typeof AppExpensesGroupIdRoute
   AppMembersGroupIdRoute: typeof AppMembersGroupIdRoute
 }
 
@@ -381,6 +401,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppGroupsRoute: AppGroupsRoute,
   AppProfileRoute: AppProfileRoute,
   AppDashboardGroupIdRoute: AppDashboardGroupIdRoute,
+  AppExpensesGroupIdRoute: AppExpensesGroupIdRoute,
   AppMembersGroupIdRoute: AppMembersGroupIdRoute,
 }
 

@@ -20,8 +20,12 @@ interface FormDialogProps {
     /** For another reason than a save on its way. */
     disabled: boolean;
   };
-  /** The fields. */
-  children: ReactNode;
+  /** The fields. None, to ask for a confirmation. */
+  children?: ReactNode;
+  /** A further action, left of Cancel. */
+  extra?: ReactNode;
+  /** What Cancel does, when it isn't closing the dialog. */
+  onCancel?: () => void;
 }
 
 /** A dialog with a form, and Cancel next to the button that sends it. */
@@ -35,6 +39,8 @@ export function FormDialog({
   failure,
   submit: { label, pendingLabel = 'Saving…', variant = 'balance', disabled },
   children,
+  extra,
+  onCancel = onClose,
 }: FormDialogProps): ReactElement {
   function send(event: SubmitEvent<HTMLFormElement>): void {
     event.preventDefault();
@@ -59,7 +65,8 @@ export function FormDialog({
         <FormError message={failure} className="text-left" />
 
         <div className="flex gap-3">
-          <Button variant="outline" className="flex-1" disabled={pending} onClick={onClose}>
+          {extra}
+          <Button variant="outline" className="flex-1" disabled={pending} onClick={onCancel}>
             Cancel
           </Button>
           <Button type="submit" variant={variant} className="flex-1" disabled={pending || disabled}>

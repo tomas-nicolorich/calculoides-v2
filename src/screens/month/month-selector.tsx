@@ -12,16 +12,19 @@ export function MonthSelector({
   months,
   selected,
   onSelect,
+  instead,
 }: {
   /** The Group's months, oldest first. Missing until they are loaded. */
   months: readonly string[] | undefined;
   selected: string;
   onSelect: (month: string) => void;
+  /** Shown in place of the month, when the screen doesn't list by it. */
+  instead?: string;
 }): ReactElement {
   const position = months?.indexOf(selected) ?? -1;
   const previous = position > 0 ? months?.[position - 1] : undefined;
   const next = position === -1 ? undefined : months?.[position + 1];
-  const title = monthAndYear(selected);
+  const title = instead ?? monthAndYear(selected);
 
   return (
     <div className="flex items-center rounded-xl border border-slate-200 bg-card dark:border-slate-800">
@@ -50,7 +53,8 @@ export function MonthSelector({
           <Menu.Positioner className="z-50 outline-none" sideOffset={8}>
             <Menu.Popup className="max-h-72 w-64 overflow-y-auto rounded-2xl border border-slate-200 bg-white p-2 shadow-2xl outline-none dark:border-slate-800 dark:bg-slate-900">
               <Menu.RadioGroup
-                value={selected}
+                // With something else shown, choosing the same month brings it back.
+                value={instead === undefined ? selected : ''}
                 onValueChange={(month: string) => {
                   onSelect(month);
                 }}

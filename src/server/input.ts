@@ -30,6 +30,11 @@ export function textField(input: unknown, name: string): string {
   return value;
 }
 
+/** A text field that says something, or `null` on purpose. */
+export function textOrNullField(input: unknown, name: string): string | null {
+  return isNull(input, name) ? null : textField(input, name);
+}
+
 /** A number. Whoever takes it checks which numbers it can be. */
 export function numberField(input: unknown, name: string): number {
   const value = valueOf(input, name);

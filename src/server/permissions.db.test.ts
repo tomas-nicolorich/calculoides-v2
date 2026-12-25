@@ -1,14 +1,15 @@
 // The permissions table of the spec, row by row: each action is tried on the
 // server as each of the four, in a Group of its own. A ticket that builds an
 // action adds its row to `rows`.
-import { randomUUID } from 'node:crypto';
 import { eq } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { everyone, flat } from '../../test/flat.ts';
 import { monthRows, withCategory, type Row } from '../../test/month-rows.ts';
+import { recordRows, withExpenses } from '../../test/record-rows.ts';
 import { database } from '../database/database.ts';
 import {
   attempts,
+  expenses,
   groups,
   invitations,
   members,
@@ -26,19 +27,21 @@ import {
   renameGroup,
 } from './members.ts';
 
-/** A Group of the four, with one unanswered Invitation and one category. */
+/** A Group of the four, with one unanswered Invitation, one category and its Expenses. */
 async function invitedFlat() {
   const group = await flat();
-  const email = `${randomUUID()}@example.com`;
+  const email = `${crypto.randomUUID()}@example.com`;
   await invite(group.people.Owner.headers, { groupId: group.groupId, email });
   const [invitation] = (await listInvitations(group.people.Owner.headers, group.groupId)) ?? [];
-  return { ...(await withCategory(group)), invitationId: invitation?.id ?? '' };
+  const made = await withExpenses(await withCategory(group));
+  return { ...made, invitationId: invitation?.id ?? '' };
 }
 
 type Flat = Awaited<ReturnType<typeof invitedFlat>>;
 
 const rows: Row<Flat>[] = [
   ...monthRows,
+  ...recordRows,
   {
     action: 'see the Members page',
     allowed: ['Owner', 'Member'],
@@ -72,7 +75,7 @@ const rows: Row<Flat>[] = [
     action: 'invite someone',
     allowed: ['Owner'],
     attempt: async ({ groupId, people }, who) => {
-      const email = `${randomUUID()}@example.com`;
+      const email = `${crypto.randomUUID()}@example.com`;
       const { outcome } = await invite(people[who].headers, { groupId, email });
       return outcome === 'sent';
     },
@@ -172,6 +175,11 @@ async function stored(groupId: string) {
       .from(periodCategories)
       .where(eq(periodCategories.groupId, groupId))
       .orderBy(periodCategories.month, periodCategories.categoryId),
+    expenses: await database
+      .select()
+      .from(expenses)
+      .where(eq(expenses.groupId, groupId))
+      .orderBy(expenses.id),
   };
 }
 
