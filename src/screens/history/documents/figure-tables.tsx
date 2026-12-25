@@ -12,8 +12,8 @@ type Figures =
   | ReturnType<typeof monthlyPlan<Category>>
   | ReturnType<typeof monthlyReport<Category>>;
 
-/** As many Members' quotas as fit beside each other. */
-const membersPerTable = 5;
+/** As many columns of amounts as fit the page with seven figures in one piece. */
+const amountsPerTable = 6;
 
 /** "€301.87 under quota", with the amount kept in one piece. */
 function Settlement({ cents }: { cents: number }): ReactElement {
@@ -52,7 +52,7 @@ export function MembersTable({
     ...('paid' in figures.memberTotals ? ['Paid', 'Settlement'] : []),
   ];
   const columns = [
-    { name: 'Member', width: 'w-[22%]' },
+    { name: 'Member', width: 'w-[18%]' },
     ...names.map((name) => ({ name, isNumber: true })),
   ];
   const own = new Map(members.map((member) => [member.id, member]));
@@ -93,6 +93,7 @@ export function CategoriesTable({
     ...('spent' in categoryTotals ? [{ name: 'Spent', isNumber: true }] : []),
   ];
   // With many Members, their quotas go on in further tables, under the same categories.
+  const membersPerTable = amountsPerTable - (amounts.length - 1);
   const starts = Array.from(
     { length: roundedUpQuotient(members.length, membersPerTable) },
     (_value, index) => index * membersPerTable,

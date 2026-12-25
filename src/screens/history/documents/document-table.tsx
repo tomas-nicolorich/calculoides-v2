@@ -70,7 +70,8 @@ export function DocumentTable({
         ))}
         {totals !== undefined && (
           // A row of the body, because a table's foot would repeat on each page.
-          <tr className="break-inside-avoid border-t border-black font-semibold">
+          // Never alone at the top of a page.
+          <tr className="break-inside-avoid break-before-avoid border-t border-black font-semibold">
             <Cells columns={columns} cells={totals} />
           </tr>
         )}
