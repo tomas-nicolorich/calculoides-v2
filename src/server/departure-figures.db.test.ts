@@ -1,12 +1,13 @@
 // What leaving does to the figures and records, and the balances shown first.
 import { and, eq } from 'drizzle-orm';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { confirmLeaving, confirmRemoval } from '../../test/departures.ts';
 import { contributors, goalWith, quotasOf, rentFlat } from '../../test/rent-flat.ts';
 import { currentInstant } from '../calendar/today.ts';
 import { database } from '../database/database.ts';
 import { expenses, members, periodMembers, periods, transfers, users } from '../database/schema.ts';
 import { createMissingPeriods } from '../periods/create.ts';
-import { departureBalances, leaveGroup, removeMember } from './members.ts';
+import { departureBalances } from './members.ts';
 
 const february = '2026-02-01';
 const march = '2026-03-01';
@@ -77,7 +78,7 @@ describe('the balances shown before leaving or removing', () => {
   it('don’t stand in the way of leaving, whatever they are', async () => {
     const { groupId, people } = await rentFlat();
 
-    await expect(leaveGroup(people.Member.headers, { groupId })).resolves.toStrictEqual({
+    await expect(confirmLeaving(people.Member.headers, { groupId })).resolves.toStrictEqual({
       outcome: 'done',
     });
   });
@@ -88,7 +89,7 @@ describe('the quotas after a Member leaves', () => {
     const { groupId, people, olga, mel } = await rentFlat();
 
     // Nobody has opened the Group since February, so March and April don't exist yet.
-    await leaveGroup(people.Member.headers, { groupId });
+    await confirmLeaving(people.Member.headers, { groupId });
 
     const shared = [february, march, april];
     await expect(quotasOf(groupId, mel)).resolves.toStrictEqual(
@@ -118,7 +119,7 @@ describe('what a Member leaves behind', () => {
     await goalWith(groupId, [olga, mel]);
     await goalWith(groupId, [mel]);
 
-    await removeMember(people.Owner.headers, { groupId, memberId: mel });
+    await confirmRemoval(people.Owner.headers, { groupId, memberId: mel });
 
     await expect(contributors(groupId)).resolves.toStrictEqual([olga]);
   });
@@ -129,7 +130,7 @@ describe('what a Member leaves behind', () => {
     await database.insert(expenses).values({ ...inRent, payerId: mel, description: 'Bulbs' });
     await database.insert(transfers).values({ ...inRent, giverId: mel, receiverId: olga });
 
-    await removeMember(people.Owner.headers, { groupId, memberId: mel });
+    await confirmRemoval(people.Owner.headers, { groupId, memberId: mel });
 
     const theirs = { name: users.name, leftAt: members.leftAt };
     const paid = await database

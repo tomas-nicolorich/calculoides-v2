@@ -106,19 +106,19 @@ const rows: Row<Flat>[] = [
   {
     action: 'leave the Group',
     allowed: ['Owner', 'Member'],
-    attempt: async ({ groupId, people }, who) => {
+    attempt: async ({ groupId, month, people }, who) => {
       // Only the Owner has to say who takes over.
       const nextOwnerId = people.Member.memberId;
-      const { outcome } = await leaveGroup(people[who].headers, { groupId, nextOwnerId });
+      const { outcome } = await leaveGroup(people[who].headers, { groupId, month, nextOwnerId });
       return outcome === 'done';
     },
   },
   {
     action: 'remove another Member',
     allowed: ['Owner'],
-    attempt: async ({ groupId, people }, who) => {
+    attempt: async ({ groupId, month, people }, who) => {
       const { memberId } = people.Member;
-      const { outcome } = await removeMember(people[who].headers, { groupId, memberId });
+      const { outcome } = await removeMember(people[who].headers, { groupId, month, memberId });
       return outcome === 'done';
     },
   },
@@ -229,12 +229,13 @@ describe.each(table)('to $action', ({ allowed, refused, attempt }) => {
 const departures = [
   {
     how: 'leaves',
-    depart: ({ groupId, people }: Flat) => leaveGroup(people.Member.headers, { groupId }),
+    depart: ({ groupId, month, people }: Flat) =>
+      leaveGroup(people.Member.headers, { groupId, month }),
   },
   {
     how: 'is removed',
-    depart: ({ groupId, people }: Flat) =>
-      removeMember(people.Owner.headers, { groupId, memberId: people.Member.memberId }),
+    depart: ({ groupId, month, people }: Flat) =>
+      removeMember(people.Owner.headers, { groupId, month, memberId: people.Member.memberId }),
   },
 ];
 

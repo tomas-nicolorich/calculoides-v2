@@ -31,7 +31,7 @@ export function LeaveDialog({
 }: LeaveDialogProps): ReactElement {
   const [picked, setPicked] = useState('');
   const balances = useQuery({ ...departureQuery(groupId, memberId), enabled: open });
-  const { leave, pending, failure } = useDeparture(groupId);
+  const { leave, pending, ended, failure } = useDeparture(groupId);
   // The one who was picked may have gone since.
   const nextOwnerId = (others.find((member) => member.id === picked) ?? others[0])?.id;
 
@@ -42,11 +42,21 @@ export function LeaveDialog({
       title={`Leave ${groupName}?`}
       pending={pending}
       onSubmit={() => {
-        leave(isOwner ? nextOwnerId : undefined);
+        // The month the dialog names. The button waits for it.
+        if (balances.data) {
+          leave({
+            month: balances.data.currentMonth,
+            nextOwnerId: isOwner ? nextOwnerId : undefined,
+          });
+        }
       }}
       failure={failure}
       // Nobody leaves without having seen their balances.
-      submit={{ label: 'Leave Group', variant: 'expense', disabled: balances.data === undefined }}
+      submit={{
+        label: 'Leave Group',
+        variant: 'expense',
+        disabled: ended || balances.data === undefined,
+      }}
     >
       <DepartureBalances
         query={balances}

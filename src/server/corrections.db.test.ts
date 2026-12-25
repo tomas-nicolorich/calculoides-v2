@@ -2,12 +2,12 @@
 import { randomUUID } from 'node:crypto';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { archive, food, history } from '../../test/categories.ts';
+import { confirmRemoval } from '../../test/departures.ts';
 import { periodOf } from '../../test/groups.ts';
 import { rentFlat } from '../../test/rent-flat.ts';
 import { createCategory } from './categories.ts';
 import { correctAmount, correctIncomes } from './corrections.ts';
 import { openGroup } from './groups.ts';
-import { removeMember } from './members.ts';
 
 const done = { outcome: 'done' } as const;
 const asMember = { outcome: 'refused', role: 'member' } as const;
@@ -74,7 +74,7 @@ describe('the Owner correcting incomes in a past Open Period', () => {
   it('reaches a Former Member in a month that counts them', async () => {
     const group = await flatInApril();
     const { groupId, people, mel } = group;
-    await removeMember(people.Owner.headers, { groupId, memberId: mel });
+    await confirmRemoval(people.Owner.headers, { groupId, memberId: mel });
 
     await expect(
       correctIncomes(people.Owner.headers, {

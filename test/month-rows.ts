@@ -30,7 +30,8 @@ function category(groupId: string, categoryId: string) {
 export async function withCategory(group: Awaited<ReturnType<typeof flat>>): Promise<MonthFlat> {
   const categoryId = randomUUID();
   await createCategory(group.people.Owner.headers, category(group.groupId, categoryId));
-  return { ...group, categoryId, pastMonth: await addPastMonth(group.groupId) };
+  const pastMonth = await addPastMonth(group.groupId);
+  return { ...group, categoryId, month: currentMonth(), pastMonth };
 }
 
 export const monthRows: Row<MonthFlat>[] = [

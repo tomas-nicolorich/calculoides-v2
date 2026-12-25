@@ -1,5 +1,5 @@
-// A form left open on the dashboard while its month ends: nothing is saved, and
-// the reason stays on screen as the dashboard moves to the new month.
+// A form left open while its month ends: nothing is saved, and the reason stays on
+// screen as the page behind it moves to the new month.
 import { randomUUID } from 'node:crypto';
 import { expect } from '@playwright/test';
 import type { Page } from '@playwright/test';
@@ -7,7 +7,7 @@ import { lastDayOf, monthAfter, monthAndYear, monthName } from '../src/calendar/
 import { currentMonth } from '../src/calendar/today.ts';
 import { test } from './app.ts';
 import { signUpAndConfirm } from './journey.ts';
-import { createGroup, inDatabase } from './members-page.ts';
+import { createGroup, inDatabase, ownersPage, row } from './members-page.ts';
 import { categoryInDatabase } from './months.ts';
 
 const month = currentMonth();
@@ -46,7 +46,7 @@ function stored(url: string, groupId: string) {
        from period_members m where group_id = $1 group by group_id, month order by month`,
       [groupId],
     );
-    return rows.map((row) => [row.income, row.categories]);
+    return rows.map(({ income, categories }) => [income, categories]);
   });
 }
 
@@ -111,3 +111,56 @@ for (const { opens, title, submit } of [
     await expect(monthShown(page, next)).toBeVisible();
   });
 }
+
+test('the dialog to remove a Member says the month has ended, and names the new one next time', async ({
+  page,
+  app,
+}) => {
+  await app.setClock(`${lastDayOf(month)}T10:00:00Z`);
+  const { mel } = await ownersPage(page, app, 'turn-remove');
+  const open = row(page, mel).getByRole('button', { name: 'Remove' });
+  await open.click();
+  const dialog = page.getByRole('dialog', { name: 'Remove Mel Member?' });
+  const remove = dialog.getByRole('button', { name: 'Remove' });
+  await expect(dialog).toContainText(`they still count until the end of ${monthName(month)}.`);
+  await app.setClock(`${next.slice(0, -2)}01T10:00:00Z`);
+
+  await remove.click();
+
+  await expect(dialog.getByRole('alert')).toHaveText(ended);
+  await expect(remove).toBeDisabled();
+  await dialog.getByRole('button', { name: 'Cancel' }).click();
+  await expect(row(page, mel)).toBeVisible();
+
+  await open.click();
+  await expect(dialog).toContainText(`they still count until the end of ${monthName(next)}.`);
+  await remove.click();
+  await expect(row(page, mel)).toHaveCount(0);
+});
+
+test('the dialog to leave says the month has ended, and names the new one next time', async ({
+  page,
+  app,
+}) => {
+  await app.setClock(`${lastDayOf(month)}T10:00:00Z`);
+  await ownersPage(page, app, 'turn-leave');
+  const open = page.getByRole('button', { name: 'Leave', exact: true });
+  await open.click();
+  const dialog = page.getByRole('dialog', { name: 'Leave Flat?' });
+  const leave = dialog.getByRole('button', { name: 'Leave Group' });
+  await expect(dialog).toContainText(`you still count until the end of ${monthName(month)}.`);
+  await app.setClock(`${next.slice(0, -2)}01T10:00:00Z`);
+
+  await leave.click();
+
+  await expect(dialog.getByRole('alert')).toHaveText(
+    `${monthName(month)} has ended, so you didn't leave the Group.`,
+  );
+  await expect(leave).toBeDisabled();
+  await dialog.getByRole('button', { name: 'Cancel' }).click();
+
+  await open.click();
+  await expect(dialog).toContainText(`you still count until the end of ${monthName(next)}.`);
+  await leave.click();
+  await expect(page).toHaveURL('/groups');
+});

@@ -280,7 +280,7 @@ The database enforces how records fit together, at most one Owner per Group, val
 - **Budget Quota:** the category's amount split by the incomes of its responsible Members, by largest remainder, so the quotas add up exactly to the amount. Transfers then move quota from giver to receiver. A Member with an income of 0 has a quota of €0, unless no responsible Member has an income: then the amount is split equally among them.
 - **Rounding ties:** the higher income goes first, then the lower ID, so results never depend on row order.
 - **Settlement:** total paid minus total quota after Transfers, across every category.
-- **Remaining Balance and savings ceiling:** both are income minus total quotas after Transfers. The ceiling always uses the Current Period, whichever month is on screen.
+- **Remaining Balance and savings ceiling:** for a Member, both are their income minus their total quotas after Transfers. The total Remaining Balance is total income minus every category's amount, so a category with "No Members selected" lowers it too. The ceiling always uses the Current Period, whichever month is on screen.
 - **Amounts Owed:** for each marked category:
   1. A Member's part is their quota after Transfers. If the Group spent less than the amount, part = quota × spent ÷ amount.
   2. Spending above the amount stays with whoever paid. If several Members paid, they share the extra in proportion to what each paid.
@@ -329,7 +329,7 @@ The server checks every action. The screens also hide actions the person can't d
 | Delete the Group | No | Yes |
 
 - The rules for Expenses and Transfers are the same in past Open Periods. Archived Periods refuse changes from everyone.
-- Only the Owner can record anything in a Former Member's name, and only in Open Periods that still count that person.
+- Only the Owner can record anything in a Former Member's name, and only in Open Periods that still count that person. A current Member can still delete a Transfer they had with a Former Member.
 - A change of Owner takes effect at once, without the new Owner's approval. When an Owner leaves, the handover and the departure succeed or fail together.
 
 ### Accounts

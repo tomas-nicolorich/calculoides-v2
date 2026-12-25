@@ -3,12 +3,12 @@
 import { randomUUID } from 'node:crypto';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { categoryIn, flatOfThree, flatWithSubset, food, rentAt } from '../../test/categories.ts';
+import { confirmRemoval } from '../../test/departures.ts';
 import { periodOf } from '../../test/groups.ts';
 import { rejoin } from '../../test/rejoin.ts';
 import { rentFlat } from '../../test/rent-flat.ts';
 import { createCategory, editCategory } from './categories.ts';
 import { openGroup } from './groups.ts';
-import { removeMember } from './members.ts';
 
 const done = { outcome: 'done' } as const;
 
@@ -24,7 +24,7 @@ afterEach(() => {
 type Group = Awaited<ReturnType<typeof flatOfThree>>;
 
 function remove({ groupId, people }: Group, memberId: string) {
-  return removeMember(people.Owner.headers, { groupId, memberId });
+  return confirmRemoval(people.Owner.headers, { groupId, memberId });
 }
 
 /**

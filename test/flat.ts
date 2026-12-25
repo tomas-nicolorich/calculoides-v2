@@ -31,6 +31,7 @@ export interface Row<Group> {
 /** A flat with a category, in its current month and in the Open Period before. */
 export type MonthFlat = Awaited<ReturnType<typeof flat>> & {
   categoryId: string;
+  month: string;
   pastMonth: string;
 };
 

@@ -55,10 +55,11 @@ export interface Ended {
 /**
  * For a change from the Current Period on, whose form names the month it had on
  * screen. Ask inside the write, where the months are held: that month can end
- * while the change waits for them.
+ * while the change waits for them. A departure counts from when it was asked for
+ * instead, so it gives the month it was then as `current`.
  */
-export function ifEnded(month: string): Ended | null {
-  return month === currentMonth() ? null : { outcome: 'ended', month };
+export function ifEnded(month: string, current: string = currentMonth()): Ended | null {
+  return month === current ? null : { outcome: 'ended', month };
 }
 
 const notInGroup: Refusal = { outcome: 'refused', role: null };

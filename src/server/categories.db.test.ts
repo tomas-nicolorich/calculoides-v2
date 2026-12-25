@@ -12,11 +12,11 @@ import {
   renameIn,
   rentAt,
 } from '../../test/categories.ts';
+import { confirmRemoval } from '../../test/departures.ts';
 import { periodOf } from '../../test/groups.ts';
 import { inTurn } from '../../test/locks.ts';
 import { rentFlat } from '../../test/rent-flat.ts';
 import { createCategory, editCategory } from './categories.ts';
-import { removeMember } from './members.ts';
 import { monthBudget } from './months.ts';
 
 const done = { outcome: 'done' } as const;
@@ -284,7 +284,7 @@ describe('a category that is not saved', () => {
     const [, saved] = await inTurn(
       'members',
       () =>
-        removeMember(group.people.Owner.headers, {
+        confirmRemoval(group.people.Owner.headers, {
           groupId: group.groupId,
           memberId: group.mel,
         }),

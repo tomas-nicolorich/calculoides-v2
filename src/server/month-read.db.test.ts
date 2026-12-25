@@ -2,12 +2,12 @@
 import { randomUUID } from 'node:crypto';
 import { and, eq } from 'drizzle-orm';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { confirmRemoval } from '../../test/departures.ts';
 import { makeGroup } from '../../test/groups.ts';
 import { rentFlat } from '../../test/rent-flat.ts';
 import { database } from '../database/database.ts';
 import { expenses, periodMembers, periods, transfers } from '../database/schema.ts';
 import { openGroup } from './groups.ts';
-import { removeMember } from './members.ts';
 import { monthBudget, monthMembers } from './months.ts';
 
 beforeEach(() => {
@@ -90,7 +90,7 @@ describe('the Members of a month', () => {
     const { groupId, people, mel } = await rentFlat();
     await openGroup(people.Owner.headers, groupId);
     vi.setSystemTime(new Date('2026-04-16T12:00:00Z'));
-    await removeMember(people.Owner.headers, { groupId, memberId: mel });
+    await confirmRemoval(people.Owner.headers, { groupId, memberId: mel });
     vi.setSystemTime(new Date('2026-05-02T12:00:00Z'));
 
     const april = await monthMembers(people.Owner.headers, { groupId, month: '2026-04-01' });

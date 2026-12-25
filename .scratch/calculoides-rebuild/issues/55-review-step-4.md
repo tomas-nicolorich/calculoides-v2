@@ -37,7 +37,9 @@ Each ticket lists its smaller choices under "For Tomas to review in 55". These m
 3. **A category for everyone includes whoever left this month** ([48](48-budget-categories.md)), even a new category, because this month still counts them. Their quotas can then change in the month they leave. Recommended: keep it.
 4. **"Delete all" is hidden while dates filter Expenses** ([52](52-delete-all.md)), because no single month is on screen. Recommended: keep it.
 5. **Deleting a category while its last record is being deleted** ([51](51-delete-category.md)). The category leaves at once although the dialog said it would stay until the month ends, so there is no "Keep category". Recommended: keep it, because no record is lost.
-6. **Leaving, or removing a Member, just after midnight on the last day** (step 3). The dialog names a month that the server doesn't check, so a confirmation after midnight counts the Member for the whole next month. Not fixed. Recommended: refuse it with a message, as incomes and categories now do.
+6. **Leaving, or removing a Member, just after midnight on the last day** (step 3). The dialog names a month that the server doesn't check, so a confirmation after midnight counts the Member for the whole next month. Recommended: refuse it with a message, as incomes and categories now do.
+
+**Decided (2026-12-25):** Tomas agreed with all six recommendations. The spec and [24](24-permissions.md) now say what 1 and 2 decided. For 6, the server refuses a departure that names a month that has ended, the dialog says so, and opening it again names the new month.
 
 ## Code review (2026-12-25)
 

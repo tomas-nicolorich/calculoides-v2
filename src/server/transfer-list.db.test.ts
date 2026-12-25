@@ -2,10 +2,10 @@
 import { randomUUID } from 'node:crypto';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { archive } from '../../test/categories.ts';
+import { confirmRemoval } from '../../test/departures.ts';
 import { openFlat } from '../../test/expenses.ts';
 import { move, transfersPage } from '../../test/transfers.ts';
 import { createCategory } from './categories.ts';
-import { removeMember } from './members.ts';
 import { createTransfer } from './transfers.ts';
 
 /** Today is 15 April. */
@@ -128,7 +128,7 @@ describe('the Transfers of a month', () => {
   it('marks a Former Member', async () => {
     const group = await openFlat({ withOtto: true });
     await recorded(group, { receiverId: group.otto });
-    await removeMember(group.people.Owner.headers, {
+    await confirmRemoval(group.people.Owner.headers, {
       groupId: group.groupId,
       memberId: group.otto,
     });

@@ -1,13 +1,15 @@
 // The save of something the Owner does to the Group or to who is in it.
-import { refusedBecause, useSave } from '../use-save.ts';
+import { monthRefusal } from '../month/month-refusal.ts';
+import { useSave } from '../use-save.ts';
 
 type Outcome =
   | { outcome: 'done' | 'not-a-member' }
+  | { outcome: 'ended'; month: string }
   | { outcome: 'refused'; role: 'owner' | 'member' | null };
 
 function explain(result: Outcome): string {
-  return result.outcome === 'refused'
-    ? refusedBecause(result.role)
+  return result.outcome === 'refused' || result.outcome === 'ended'
+    ? monthRefusal(result)
     : 'That Member is no longer in this Group.';
 }
 
@@ -17,7 +19,7 @@ export function useGroupSave<Input>(
 ): {
   save: (input: Input) => void;
   pending: boolean;
-  /** The permission is gone, so trying again is pointless. */
+  /** The permission is gone or the month is over, so trying again is pointless. */
   refused: boolean;
   failure: string | null;
 } {

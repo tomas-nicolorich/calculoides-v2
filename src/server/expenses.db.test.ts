@@ -3,12 +3,12 @@
 import { eq } from 'drizzle-orm';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { archive } from '../../test/categories.ts';
+import { confirmRemoval } from '../../test/departures.ts';
 import { bill, expensesPage, listed, openFlat } from '../../test/expenses.ts';
 import { ownTransaction, untilWaiting } from '../../test/locks.ts';
 import { database } from '../database/database.ts';
 import { expenses, periodCategories, periodMembers } from '../database/schema.ts';
 import { createExpense, deleteExpense, editExpense } from './expenses.ts';
-import { removeMember } from './members.ts';
 import { monthBudget } from './months.ts';
 
 const done = { outcome: 'done' } as const;
@@ -154,7 +154,10 @@ describe('a new Expense', () => {
 describe('who an Expense can be in the name of', () => {
   it('includes a Former Member in a month that still counts them, for the Owner', async () => {
     const group = await openFlat();
-    await removeMember(group.people.Owner.headers, { groupId: group.groupId, memberId: group.mel });
+    await confirmRemoval(group.people.Owner.headers, {
+      groupId: group.groupId,
+      memberId: group.mel,
+    });
 
     await expect(createExpense(group.people.Owner.headers, bill(group))).resolves.toStrictEqual(
       done,

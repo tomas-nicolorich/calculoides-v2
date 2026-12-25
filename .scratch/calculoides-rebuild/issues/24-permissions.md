@@ -52,7 +52,7 @@ Members manage their own records, incomes and Contributions, and plan the Group'
 | [Rename the Group or change its Owner](14-invitation-members-screens.md) | No | Yes |
 | [Delete the Group](12-deleting.md) | No | Yes |
 
-1. **Former Members** see nothing and can do nothing in the Group. Only the Owner can add, edit or delete records in their name, in Open Periods that still count them ([What happens when a member leaves](06-member-leaves.md)).
+1. **Former Members** see nothing and can do nothing in the Group. Only the Owner can add, edit or delete records in their name, in Open Periods that still count them ([What happens when a member leaves](06-member-leaves.md)). One exception, decided in [55](55-review-step-4.md): a current Member can delete a Transfer they had with a Former Member.
 2. **Past Open Periods:** the rules for Expenses and Transfers are the same there. Archived Periods refuse changes from everyone, the Owner included.
 3. **Fixing a Transfer:** delete it and record it again.
 4. **Editing a Budget Category** covers its name, icon, amount, selected Members and "Show who owes whom". Any Member can therefore change everyone's quotas.

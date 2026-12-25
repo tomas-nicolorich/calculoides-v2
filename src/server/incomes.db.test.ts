@@ -2,13 +2,13 @@
 import { randomUUID } from 'node:crypto';
 import { and, asc, eq } from 'drizzle-orm';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { confirmRemoval } from '../../test/departures.ts';
 import { inTurn, ownTransaction, untilWaiting } from '../../test/locks.ts';
 import { rentFlat } from '../../test/rent-flat.ts';
 import { database } from '../database/database.ts';
 import { periodMembers, periods } from '../database/schema.ts';
 import { openGroup } from './groups.ts';
 import { changeIncomes as saveIncomes, type NewIncome } from './incomes.ts';
-import { removeMember } from './members.ts';
 
 const done = { outcome: 'done' } as const;
 const notAMember = { outcome: 'not-a-member' } as const;
@@ -131,7 +131,7 @@ describe('a Member changing their own income', () => {
 
     const [, saved] = await inTurn(
       'members',
-      () => removeMember(people.Owner.headers, { groupId, memberId: mel }),
+      () => confirmRemoval(people.Owner.headers, { groupId, memberId: mel }),
       () =>
         changeIncomes(people.Member.headers, {
           groupId,
@@ -224,7 +224,7 @@ describe('an Owner changing several incomes', () => {
 
   it('can change that of someone who left this month, which still counts them', async () => {
     const { groupId, people, olga, mel } = await flatInApril();
-    await removeMember(people.Owner.headers, { groupId, memberId: mel });
+    await confirmRemoval(people.Owner.headers, { groupId, memberId: mel });
 
     await expect(
       changeIncomes(people.Owner.headers, {
@@ -240,7 +240,7 @@ describe('an Owner changing several incomes', () => {
 
   it('cannot change that of someone who left in an earlier month', async () => {
     const { groupId, people, mel } = await flatInApril();
-    await removeMember(people.Owner.headers, { groupId, memberId: mel });
+    await confirmRemoval(people.Owner.headers, { groupId, memberId: mel });
     vi.setSystemTime(new Date('2026-05-02T12:00:00Z'));
 
     await expect(

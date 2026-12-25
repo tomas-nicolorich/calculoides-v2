@@ -4,11 +4,11 @@
 import { randomUUID } from 'node:crypto';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { archive, flatWithSubset } from '../../test/categories.ts';
+import { confirmRemoval } from '../../test/departures.ts';
 import { openFlat } from '../../test/expenses.ts';
 import { periodOf } from '../../test/groups.ts';
 import { quotasOf } from '../../test/rent-flat.ts';
 import { aprilQuotas, move } from '../../test/transfers.ts';
-import { removeMember } from './members.ts';
 import { createTransfer, deleteTransfer } from './transfers.ts';
 
 const done = { outcome: 'done' } as const;
@@ -104,7 +104,7 @@ describe('a new Transfer', () => {
     const { Owner, Member } = group.people;
     // April still counts Otto, who gets quota that he could give.
     await createTransfer(Owner.headers, { ...move(group), receiverId: group.otto });
-    await removeMember(Owner.headers, { groupId: group.groupId, memberId: group.otto });
+    await confirmRemoval(Owner.headers, { groupId: group.groupId, memberId: group.otto });
     const input = {
       ...move(group),
       amountCents: 100,
