@@ -79,11 +79,28 @@ test('the browser’s own print gives the month’s document, black on white', a
   await expect(plan(page)).toHaveCount(0);
   await page.emulateMedia({ media: 'screen' });
 
+  // An open dialog stays off the paper.
+  await page.getByRole('button', { name: 'Undo Archive' }).click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.emulateMedia({ media: 'print' });
+  await expect(page.getByRole('dialog')).toBeHidden();
+  await page.emulateMedia({ media: 'screen' });
+  await page.getByRole('button', { name: 'Cancel' }).click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+
   // Once a button has chosen, the menu prints the same again.
   await print(page, 'Monthly Plan');
   await page.emulateMedia({ media: 'print' });
   await expect(plan(page)).toBeVisible();
   await expect(report(page)).toHaveCount(0);
+
+  // A page left open past midnight prints the day it is printed. The browser
+  // says when the menu is about to print, which emulating paper doesn't.
+  await page.clock.setFixedTime('2030-01-05T12:00:00Z');
+  await page.evaluate(() => {
+    globalThis.dispatchEvent(new Event('beforeprint'));
+  });
+  await expect(plan(page)).toContainText('Printed on 05 Jan 2030');
 });
 
 test('another screen prints without the navigation, in light colours', async ({ page, app }) => {
