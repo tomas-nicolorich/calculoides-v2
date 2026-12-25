@@ -71,6 +71,10 @@ describe('running the import', () => {
     expect(output).toContain('Users only in the Demo Group, who stay behind:\n- Dora (dora@');
     expect(output).toContain('Logins without a User, which stay behind:\n- gus@example.com');
     expect(output).toContain('Users without a password, who move:\n- Finn (finn@example.com)');
+    // Each by name and email: after a signup with it, the old password still works.
+    expect(output).toContain(
+      'Users whose email is not confirmed, who move:\n- cleo (cleo@example.com)\n- Finn (finn@example.com)',
+    );
     expectNoSecrets(output);
   });
 

@@ -2,10 +2,13 @@
 import { randomUUID } from 'node:crypto';
 import { inspect } from 'node:util';
 import { hashPassword } from 'better-auth/crypto';
+import { eq } from 'drizzle-orm';
 import { Pool } from 'pg';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { answers, databases, disconnect } from '../../test/import.ts';
 import { old } from '../../test/old-database.ts';
+import { goalFigures } from '../../src/calculations/savings.ts';
+import { periodMembers, savingsGoals } from '../../src/database/schema.ts';
 import type { Answers } from '../import/answers.ts';
 import { compareData } from './compare-data.ts';
 
@@ -614,7 +617,30 @@ describe('right after an import', () => {
   });
 
   it('finds nothing, also where old and new default Contributions differ', async () => {
-    const { compare } = await imported();
+    const { database, compare } = await imported();
+    // Ada's default to Holiday under the new rules, from what the import saved.
+    const holiday = await database
+      .select({
+        target: savingsGoals.targetCents,
+        currentAmount: savingsGoals.currentCents,
+        targetMonth: savingsGoals.targetMonth,
+      })
+      .from(savingsGoals)
+      .where(eq(savingsGoals.id, goals.holiday));
+    const inFlat = await database
+      .select({ id: periodMembers.memberId, income: periodMembers.incomeCents })
+      .from(periodMembers)
+      .where(eq(periodMembers.groupId, groups.flat));
+    const adas = holiday.map((goal) =>
+      goalFigures({ ...goal, customised: new Map() }, inFlat, '2026-12-01').contributions.get(
+        members.ada,
+      ),
+    );
+
+    // The old app's, by hand, is €145.22: €308.29 a month (to the nearest cent),
+    // of which Ada's Income Percentage, 47.1, rounds down to €145.20, and as the
+    // highest she also got the €0.02 that rounding left.
+    expect(adas).toStrictEqual([14_541]);
 
     await expect(compare()).resolves.toMatchObject({
       differences: [],
