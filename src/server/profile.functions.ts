@@ -15,5 +15,8 @@ export const submitPasswordChange = createServerFn({ method: 'POST' })
   .handler(({ data }) => changePassword(getRequestHeaders(), data));
 
 export const submitEmailChange = createServerFn({ method: 'POST' })
-  .validator((input: { email: string }) => ({ email: textField(input, 'email') }))
-  .handler(({ data }) => changeEmail(getRequestHeaders(), data.email));
+  .validator((input: { email: string; currentPassword: string }) => ({
+    email: textField(input, 'email'),
+    currentPassword: passwordField(input, 'currentPassword'),
+  }))
+  .handler(({ data }) => changeEmail(getRequestHeaders(), data));

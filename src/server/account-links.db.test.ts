@@ -30,7 +30,7 @@ function reset(token: string, secret = chosen): ReturnType<typeof resetPassword>
 
 /** Asks for a new email and returns the link that arrives there. */
 async function changeLink(session: Headers, newEmail: string): Promise<string> {
-  await changeEmail(session, newEmail);
+  await changeEmail(session, { email: newEmail, currentPassword: password });
   return linkSentTo(outbox, newEmail);
 }
 
@@ -103,7 +103,7 @@ describe('a link for a new email', () => {
     const [outcome, answer] = await inTurn(
       'accounts',
       () => reset(token),
-      () => changeEmail(stolen, 'slow-thief@example.com'),
+      () => changeEmail(stolen, { email: 'slow-thief@example.com', currentPassword: password }),
     );
 
     expect(outcome).toBe('password-reset');
