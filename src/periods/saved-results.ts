@@ -3,6 +3,7 @@
 // with it.
 import { and, asc, eq } from 'drizzle-orm';
 import type { AnyPgColumn } from 'drizzle-orm/pg-core';
+import { settlementOf } from '../calculations/period.ts';
 import type { MonthResults } from '../calculations/results.ts';
 import type { Transaction } from '../database/database.ts';
 import {
@@ -54,7 +55,7 @@ export async function savedSettlements(
         memberId,
         name,
         colorIndex,
-        cents: paid - quota,
+        cents: settlementOf({ paid, quota }),
       })),
     ]),
   );
@@ -63,7 +64,8 @@ export async function savedSettlements(
 /** Saves the results of a month that has none saved. */
 export async function saveResults(
   transaction: Transaction,
-  { groupId, month }: { groupId: string; month: string },
+  groupId: string,
+  month: string,
   results: MonthResults,
 ): Promise<void> {
   const at = { groupId, month };

@@ -22,14 +22,14 @@ function RowSettlements({
   return (
     <span className="hidden min-w-0 flex-1 flex-wrap items-center gap-x-6 gap-y-2 md:flex">
       {settlements?.map(({ memberId, name, colorIndex, cents }) => {
-        const { text, color } = standing(cents);
+        const { amount, text, color } = standing(cents);
         return (
           <span key={memberId} className="flex items-center gap-2 text-sm whitespace-nowrap">
             <Avatar size="xs" name={name} colorIndex={colorIndex} />
             <span className="sr-only">{name}: </span>
             <span>
               <span className="font-mono font-semibold text-slate-900 tnum dark:text-white">
-                {formatMoney(Math.abs(cents))}
+                {amount}
               </span>{' '}
               <span className={`text-xs font-medium ${color}`}>{text}</span>
             </span>

@@ -39,15 +39,33 @@ describe('the figures of a Monthly Plan', () => {
     const { members, memberTotals } = monthlyPlan(month);
 
     expect(members).toStrictEqual([
-      { id: 'ana', income: 500_000, incomePercentage: 50, quota: 86_000, left: 414_000 },
-      { id: 'bea', income: 300_000, incomePercentage: 30, quota: 51_600, left: 248_400 },
-      { id: 'cem', income: 200_000, incomePercentage: 20, quota: 34_400, left: 165_600 },
+      {
+        id: 'ana',
+        income: 500_000,
+        incomePercentage: 50,
+        quota: 86_000,
+        remainingBalance: 414_000,
+      },
+      {
+        id: 'bea',
+        income: 300_000,
+        incomePercentage: 30,
+        quota: 51_600,
+        remainingBalance: 248_400,
+      },
+      {
+        id: 'cem',
+        income: 200_000,
+        incomePercentage: 20,
+        quota: 34_400,
+        remainingBalance: 165_600,
+      },
     ]);
     expect(memberTotals).toStrictEqual({
       income: 1_000_000,
       incomePercentage: 100,
       quota: 172_000,
-      left: 828_000,
+      remainingBalance: 828_000,
     });
   });
 
@@ -68,7 +86,13 @@ describe('the figures of a Monthly Report', () => {
     const { members, memberTotals } = monthlyReport(month);
 
     expect(
-      members.map(({ id, quota, left, paid, settlement }) => [id, quota, left, paid, settlement]),
+      members.map(({ id, quota, remainingBalance, paid, settlement }) => [
+        id,
+        quota,
+        remainingBalance,
+        paid,
+        settlement,
+      ]),
     ).toStrictEqual([
       ['ana', 85_000, 415_000, 150_000, 65_000],
       ['bea', 52_600, 247_400, 20_000, -32_600],
@@ -78,7 +102,7 @@ describe('the figures of a Monthly Report', () => {
       income: 1_000_000,
       incomePercentage: 100,
       quota: 172_000,
-      left: 828_000,
+      remainingBalance: 828_000,
       paid: 172_000,
       settlement: 0,
     });

@@ -1,5 +1,6 @@
 // Where each Member of a month stands: what they paid against their quotas.
 import type { ReactElement } from 'react';
+import { settlementOf } from '../../calculations/period.ts';
 import { memberResults } from '../../calculations/results.ts';
 import { formatMoney } from '../../money/money.ts';
 import type { Budget, Member } from '../month/queries.ts';
@@ -17,7 +18,7 @@ function Balance({
   paid: number;
   quota: number;
 }): ReactElement {
-  const { text, color } = standing(paid - quota);
+  const { amount, text, color } = standing(settlementOf({ paid, quota }));
   return (
     <li className="flex items-center justify-between gap-3 px-4 py-3">
       <span className="flex min-w-0 items-center gap-3">
@@ -38,7 +39,7 @@ function Balance({
       </span>
       <span className="flex-none text-right">
         <span className="block font-mono font-semibold text-slate-900 tnum dark:text-white">
-          {formatMoney(Math.abs(paid - quota))}
+          {amount}
         </span>
         <span className={`text-xs font-medium ${color}`}>{text}</span>
       </span>
@@ -49,10 +50,8 @@ function Balance({
 export function Balances({ budget }: { budget: Budget }): ReactElement {
   const resultOf = memberResults(budget.results);
   return (
-    <ul
-      aria-label="Balance per Member"
-      className="divide-y divide-slate-100 rounded-xl border border-slate-200 dark:divide-slate-800 dark:border-slate-800"
-    >
+    // No name of its own: the heading above says what these are.
+    <ul className="divide-y divide-slate-100 rounded-xl border border-slate-200 dark:divide-slate-800 dark:border-slate-800">
       {budget.members.map((member, index) => {
         const { paid, quota } = resultOf(member.id);
         return (

@@ -4,23 +4,21 @@ import type { ReactElement } from 'react';
 import type { monthlyPlan, monthlyReport } from '../../../calculations/documents.ts';
 import { formatMoney, formatPercentage, roundedUpQuotient } from '../../../money/money.ts';
 import { printedName } from '../../member-names.ts';
-import type { Budget, Category } from '../../month/queries.ts';
+import type { Budget } from '../../month/queries.ts';
 import { standing } from '../../standing.ts';
 import { type Column, DocumentSection, DocumentTable } from './document-table.tsx';
 
-type Figures =
-  | ReturnType<typeof monthlyPlan<Category>>
-  | ReturnType<typeof monthlyReport<Category>>;
+type Figures = ReturnType<typeof monthlyPlan> | ReturnType<typeof monthlyReport>;
 
 /** As many columns of amounts as fit the page with seven figures in one piece. */
 const amountsPerTable = 6;
 
 /** "€301.87 under quota", with the amount kept in one piece. */
-function Settlement({ cents }: { cents: number }): ReactElement {
+function settlementCell(cents: number): ReactElement {
+  const { amount, text } = standing(cents);
   return (
     <>
-      <span className="whitespace-nowrap">{formatMoney(Math.abs(cents))}</span>{' '}
-      {standing(cents).text}
+      <span className="whitespace-nowrap">{amount}</span> {text}
     </>
   );
 }
@@ -30,10 +28,10 @@ function figureCells(figures: Figures['memberTotals']) {
     formatMoney(figures.income),
     formatPercentage(figures.incomePercentage),
     formatMoney(figures.quota),
-    formatMoney(figures.left),
+    formatMoney(figures.remainingBalance),
   ];
   return 'paid' in figures
-    ? [...cells, formatMoney(figures.paid), <Settlement key="" cents={figures.settlement} />]
+    ? [...cells, formatMoney(figures.paid), settlementCell(figures.settlement)]
     : cells;
 }
 
