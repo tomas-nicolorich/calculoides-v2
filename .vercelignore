@@ -10,7 +10,7 @@ test-results
 .check
 .vitest
 playwright-report
-# The addresses of the old and new databases are in one of these.
+# .env.import holds the addresses of the old and new databases.
 .env*
 # Real category IDs and the answers for the switch.
 import-answers.json

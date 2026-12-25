@@ -35,9 +35,9 @@ describe('settings', () => {
       resendApiKey: 'made-up-key',
       recipients: 'everyone',
     });
-    expect(readSettings({ ...resend, EMAIL_RECIPIENTS: 'Owner@Example.com' }).email).toStrictEqual({
+    expect(readSettings({ ...resend, EMAIL_RECIPIENTS: 'Tomas@Example.com' }).email).toStrictEqual({
       resendApiKey: 'made-up-key',
-      recipients: { only: 'owner@example.com' },
+      recipients: { only: 'tomas@example.com' },
     });
   });
 
@@ -49,13 +49,13 @@ describe('settings', () => {
   it.each([
     'Everyone',
     'all',
-    'owner',
-    'owner@',
+    'tomas',
+    'tomas@',
     '@example.com',
-    ' owner@example.com',
-    'owner@example.com,ada@example.com',
-    'owner@example.com ada@example.com',
-    'Owner <owner@example.com>',
+    ' tomas@example.com',
+    'tomas@example.com,ada@example.com',
+    'tomas@example.com ada@example.com',
+    'Tomas <tomas@example.com>',
     '*@example.com',
   ])('refuses "%s" as who may be emailed, without repeating it', (value) => {
     const reading = () => readSettings({ ...resend, EMAIL_RECIPIENTS: value });

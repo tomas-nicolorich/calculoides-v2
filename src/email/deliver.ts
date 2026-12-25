@@ -1,5 +1,6 @@
-// How a rendered email leaves in this environment: through Resend, into a local
-// folder, or into the log. Nothing else in the app sends email.
+// What this environment does with a rendered email: it sends it through Resend,
+// saves it into a local folder, or writes it to the log. Nothing else in the app
+// sends email.
 import { randomUUID } from 'node:crypto';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
@@ -11,7 +12,7 @@ const from = 'Calculoides <no-reply@calculoides.com>';
 export interface Envelope {
   to: string;
   subject: string;
-  /** The link the email exists for, if it has one, printed where the email doesn't leave. */
+  /** The link the email exists for, if it has one, printed where the email isn't sent. */
   link?: string;
 }
 
@@ -39,7 +40,7 @@ async function saveToOutbox(outbox: string, email: Envelope, html: string): Prom
 
 /**
  * The rehearsal's email to anyone but the one address: it goes to the log, with
- * the link it exists for, and leaves for nowhere else.
+ * the link it exists for, and nowhere else.
  */
 function writeToLog(email: Envelope): void {
   const link = email.link === undefined ? '' : ` | Link: ${email.link}`;

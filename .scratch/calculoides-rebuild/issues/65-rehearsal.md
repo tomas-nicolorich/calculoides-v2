@@ -61,8 +61,10 @@ One real fault was found outside the scan and fixed: `vercel deploy` uploads the
 - **Only the exact address** gets email, ignoring capitals. `you+something@` does not.
 - **A production deploy by hand**, without `bun run deploy`, makes an app that doesn't start. Not verified: whether **Redeploy** on Vercel's website keeps the setting. A rollback does, because it brings back the same deployment.
 - **The checklist adds** three things the ticket doesn't ask for: the rehearsal is closed to anyone but you with Vercel Authentication, its Neon branch gets a new password, and the branch deletes itself after 7 days.
-- **Not verified**, and marked in the checklist: Supabase's certificate and the database role from the import script, Vercel Authentication with this app, whether pausing also stops the old project's other addresses, and moving the domain away from a paused project. No website step was clicked through.
+- **Not verified**, and marked in the checklist: Supabase's certificate and the database role from the import script, Vercel Authentication with this app, and whether pausing also stops the old project's other addresses. No website step was clicked through. Moving the domain is not verified either ([ticket 66](66-switch.md), Comments).
+- **Someone else's address** among the unconfirmed Users (step 10): the checklist tells you to stop and decide, because no ticket says what to do. The import can't leave out one User. A password reset by the owner of the address ends the other person's access.
+- **`www.calculoides.com`:** ticket 66's note has `calculoides.com` show the app and `www` redirect to it, also if the old project does the opposite, because the app answers at one address.
 
 ### For later tickets (2026-12-25)
 
-- **Switch (66):** `BETTER_AUTH_URL` becomes `https://calculoides.com` in the vault and on Vercel, followed by `bun run deploy`. Production's made-up data has to be emptied before the import. Moving the domain is step 13 of the checklist, and depends on whether both projects share an account.
+- **Switch (66):** `BETTER_AUTH_URL` becomes `https://calculoides.com` in the vault and on Vercel, followed by `bun run deploy`. Production's made-up data has to be emptied before the import. The commands that move the domain are in [ticket 66](66-switch.md), Comments. Step 13 of the checklist confirms the shared account and records the domains and their redirects.

@@ -1,6 +1,5 @@
-// `vercel deploy` uploads the folder it runs in and doesn't read .gitignore, so
-// .vercelignore is what keeps local files on this machine. Git applies its rules
-// here, which are written the same way.
+// Checks what .vercelignore keeps off Vercel. Its header says why it exists. Git
+// applies its rules here, because they are written the same way as Git's.
 import { spawnSync } from 'node:child_process';
 import { copyFile, mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -11,11 +10,16 @@ import { afterAll, beforeAll, expect, it } from 'vitest';
 const project = fileURLToPath(new URL('../..', import.meta.url));
 let folder = '';
 
+/** Runs Git. `check-ignore` exits with 1 when it ignores none of the paths. */
 function git(...args: string[]): string {
-  const { stdout } = spawnSync('git', ['-c', 'core.excludesFile=/dev/null', ...args], {
-    cwd: folder,
-    encoding: 'utf8',
-  });
+  const { status, stdout, stderr, error } = spawnSync(
+    'git',
+    ['-c', 'core.excludesFile=/dev/null', ...args],
+    { cwd: folder, encoding: 'utf8' },
+  );
+  if (status !== 0 && status !== 1) {
+    throw new Error(`git ${args[0]} failed. ${error?.message ?? stderr.trim()}`);
+  }
   return stdout;
 }
 

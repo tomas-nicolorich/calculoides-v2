@@ -65,7 +65,7 @@ async function setUp(): Promise<Setup> {
 const tables = `select 1 from pg_tables where schemaname = 'public'`;
 const previous = JSON.stringify({ name: 'calculoides-v2', url: 'older-version.vercel.app' });
 
-it('checks, migrates, deploys the commit to email everyone, and confirms it', async () => {
+it('checks, migrates, deploys the commit with EMAIL_RECIPIENTS=everyone, and confirms it', async () => {
   const { folder, databaseUrl, run, log } = await setUp();
 
   await run();
