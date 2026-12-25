@@ -54,7 +54,10 @@ export function monthBudget(headers: Headers, request: MonthRequest): Promise<Mo
   });
 }
 
-/** Who the month counts, with their incomes and Income Percentages. */
+/**
+ * The part of `monthBudget` about its Members: them with their incomes, the
+ * month's results, which hold their Income Percentages, and the User's role.
+ */
 export async function monthMembers(
   headers: Headers,
   request: MonthRequest,
