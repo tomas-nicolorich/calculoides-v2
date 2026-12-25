@@ -97,7 +97,13 @@ test('journey 1: sign up, create a Group, invite someone and have them join', as
 
   await openGroup(page, 'Flat 4B');
   await expect(page).toHaveURL(/\/dashboard\/[0-9a-f-]{36}$/u);
-  await expect(menu(page, 'Primary')).toHaveText(['Dashboard', 'Members', 'Groups', 'Profile']);
+  await expect(menu(page, 'Primary')).toHaveText([
+    'Dashboard',
+    'Expenses',
+    'Members',
+    'Groups',
+    'Profile',
+  ]);
   await expect(page.getByRole('button', { name: 'Switch group' })).toHaveText('Flat 4B');
 
   await menu(page, 'Primary').filter({ hasText: 'Groups' }).click();
@@ -394,7 +400,7 @@ test('the sidebar collapses, and stays that way', async ({ page, app }) => {
   await page.getByRole('link', { name: 'Groups', exact: true }).hover();
   await expect(page.locator('div[data-rail]').getByText('Groups', { exact: true })).toBeVisible();
   await openGroup(page, 'Rail');
-  await expect(menu(page, 'Primary')).toHaveCount(4);
+  await expect(menu(page, 'Primary')).toHaveCount(5);
 
   await page.getByRole('button', { name: 'Expand sidebar' }).click();
   await expect(sidebar).toHaveCSS('width', '232px');
@@ -438,7 +444,7 @@ test.describe('on a phone', () => {
     await expect(sheet).toBeHidden();
 
     await openGroup(page, 'Pocket');
-    await expect(menu(page, 'Tabs')).toHaveText(['Dashboard', 'More']);
+    await expect(menu(page, 'Tabs')).toHaveText(['Dashboard', 'Records', 'More']);
     await page.getByRole('button', { name: 'More' }).click();
     await sheet.getByRole('link', { name: 'Groups' }).click();
     await expect(page).toHaveURL('/groups');
