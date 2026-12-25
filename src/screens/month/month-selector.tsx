@@ -1,19 +1,25 @@
 import type { ReactElement } from 'react';
 import { Menu } from '@base-ui/react/menu';
+import { Link } from '@tanstack/react-router';
 import { ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
 import { monthAndYear } from '../../calendar/months.ts';
+import { cn } from '../ui/cn.ts';
 import { IconButton } from '../ui/icon-button.tsx';
+import { keepMonth } from './month-search.ts';
 
 const itemClass =
   'cursor-pointer rounded-xl px-3 py-2.5 text-sm text-slate-700 outline-none data-checked:font-semibold data-checked:text-slate-900 data-highlighted:bg-slate-50 dark:text-slate-200 dark:data-checked:text-white dark:data-highlighted:bg-slate-800';
 
 /** Arrows on either side of the month's name, which opens a menu of all months. */
 export function MonthSelector({
+  groupId,
   months,
   selected,
   onSelect,
   instead,
 }: {
+  /** Whose History "See all months" opens. */
+  groupId: string;
   /** The Group's months, oldest first. Missing until they are loaded. */
   months: readonly string[] | undefined;
   selected: string;
@@ -65,6 +71,14 @@ export function MonthSelector({
                   </Menu.RadioItem>
                 ))}
               </Menu.RadioGroup>
+              <Menu.Separator className="my-2 h-px bg-slate-100 dark:bg-slate-800" />
+              <Menu.LinkItem
+                closeOnClick
+                className={cn(itemClass, 'block font-medium text-brand-balance')}
+                render={<Link to="/history/$groupId" params={{ groupId }} search={keepMonth} />}
+              >
+                See all months
+              </Menu.LinkItem>
             </Menu.Popup>
           </Menu.Positioner>
         </Menu.Portal>

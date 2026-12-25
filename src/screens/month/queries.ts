@@ -3,6 +3,7 @@
 // Group's key, so that a save and the Reload button load them again. A section of
 // its own gets a query of its own here, under `monthKey`.
 import { queryOptions } from '@tanstack/react-query';
+import { fetchFullMonth } from '../../server/history.functions.ts';
 import { fetchMonthBudget, fetchMonthMembers } from '../../server/months.functions.ts';
 import { groupsKey } from '../groups/queries.ts';
 
@@ -16,6 +17,8 @@ export type MonthState = 'current' | 'past-open' | 'archived' | null;
 export type Budget = NonNullable<Awaited<ReturnType<typeof fetchMonthBudget>>>;
 export type Category = Budget['categories'][number];
 export type Member = Budget['members'][number];
+/** What `fullMonthQuery` loads of a month that the Group has. */
+export type FullMonth = NonNullable<Awaited<ReturnType<typeof fetchFullMonth>>>;
 
 /** Everything about one month, like `2026-03-01`, is under this key. */
 function monthKey(groupId: string, month: string) {
@@ -27,6 +30,14 @@ export function monthMembersQuery(groupId: string, month: string) {
   return queryOptions({
     queryKey: [...monthKey(groupId, month), 'members'],
     queryFn: () => fetchMonthMembers({ data: { groupId, month } }),
+  });
+}
+
+/** The month's budget with all its records, from one state, for its History page. */
+export function fullMonthQuery(groupId: string, month: string) {
+  return queryOptions({
+    queryKey: [...monthKey(groupId, month), 'full'],
+    queryFn: () => fetchFullMonth({ data: { groupId, month } }),
   });
 }
 

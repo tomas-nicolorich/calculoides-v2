@@ -32,10 +32,20 @@ function SwitcherError({ onRetry }: { onRetry: () => void }): ReactElement {
   );
 }
 
+/** The section a chosen Group opens at, from the one on screen. */
+function sectionFrom({ groupId, month }: { groupId?: string; month?: string }) {
+  if (groupId === undefined) {
+    return '/dashboard/$groupId';
+  }
+  // A month's page is about one Group, so the other Group gets its History list.
+  // Elsewhere inside a Group, `.` is the same section for the chosen one.
+  return month === undefined ? '.' : '/history/$groupId';
+}
+
 /** Lists the User's Groups. Choosing one keeps the section on screen. */
 export function GroupSwitcher(): ReactElement {
   const { data: groups, isError, refetch } = useQuery(myGroupsQuery);
-  const { groupId } = useParams({ strict: false });
+  const { groupId, month } = useParams({ strict: false });
   const active = groups?.find((group) => group.id === groupId);
   const noneLabel = groups?.length === 0 ? 'No groups yet' : 'Select a group';
 
@@ -79,9 +89,8 @@ export function GroupSwitcher(): ReactElement {
                   closeOnClick
                   className={`${itemClass} ${groupColour}`}
                   render={
-                    // Inside a Group, `.` is the same section for the chosen one.
                     <Link
-                      to={groupId === undefined ? '/dashboard/$groupId' : '.'}
+                      to={sectionFrom({ groupId, month })}
                       params={{ groupId: group.id }}
                       // The month stays, for a Group that has it.
                       search={keepMonth}

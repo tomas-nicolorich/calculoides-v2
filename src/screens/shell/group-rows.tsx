@@ -1,6 +1,13 @@
 // The sidebar's rows for the screens of the Group the User is inside.
 import type { ReactElement } from 'react';
-import { ArrowLeftRight, LayoutDashboard, PiggyBank, Receipt, UsersRound } from 'lucide-react';
+import {
+  ArrowLeftRight,
+  History,
+  LayoutDashboard,
+  PiggyBank,
+  Receipt,
+  UsersRound,
+} from 'lucide-react';
 import { keepMonth } from '../month/month-search.ts';
 import { activeBalance, NavRow } from './nav-row.tsx';
 import { useCurrentGroupId } from './use-current-group.ts';
@@ -35,6 +42,12 @@ export function GroupRows(): ReactElement | null {
         label="Savings"
         icon={<PiggyBank size={20} aria-hidden="true" />}
         activeClass="bg-brand-income/10 text-emerald-700 dark:text-emerald-400"
+      />
+      <NavRow
+        link={{ to: '/history/$groupId', params: { groupId }, search: keepMonth }}
+        label="History"
+        icon={<History size={20} aria-hidden="true" />}
+        activeClass="bg-brand-category/10 text-violet-700 dark:text-violet-400"
       />
       <NavRow
         link={{ to: '/members/$groupId', params: { groupId } }}

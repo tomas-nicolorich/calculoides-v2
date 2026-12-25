@@ -51,6 +51,7 @@ export function DashboardHeader({
 
       <div className="flex items-center gap-2">
         <MonthSelector
+          groupId={groupId}
           months={group?.months.map((kept) => kept.month)}
           selected={month}
           onSelect={onSelectMonth}

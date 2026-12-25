@@ -133,8 +133,15 @@ export function memberFigures(period: Period): Map<string, MemberFigures> {
  */
 export function groupFigures(period: Period): { income: number; remainingBalance: number } {
   const income = period.members.reduce((sum, member) => sum + member.income, 0);
-  const budget = period.categories.reduce((sum, category) => sum + category.amount, 0);
-  return { income, remainingBalance: income - budget };
+  return { income, remainingBalance: income - periodTotals(period).budget };
+}
+
+/** Every category's amount, and every Expense. */
+export function periodTotals({ categories, expenses }: Period): { budget: number; spent: number } {
+  return {
+    budget: categories.reduce((sum, category) => sum + category.amount, 0),
+    spent: expenses.reduce((sum, expense) => sum + expense.amount, 0),
+  };
 }
 
 /**
