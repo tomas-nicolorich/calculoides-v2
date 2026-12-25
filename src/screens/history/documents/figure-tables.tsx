@@ -111,7 +111,11 @@ export function CategoriesTable({
               key={start}
               columns={[
                 ...amounts,
-                ...shown.map((member) => ({ name: `${member.name}'s quota`, isNumber: true })),
+                ...shown.map((member) => ({
+                  key: member.id,
+                  name: `${member.name}'s quota`,
+                  isNumber: true,
+                })),
               ]}
               rows={categories.map((category) => ({
                 key: category.id,

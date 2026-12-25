@@ -6,6 +6,8 @@ import { cn } from '../../ui/cn.ts';
 
 export interface Column {
   name: string;
+  /** Tells apart two columns that can have the same name. */
+  key?: string;
   /** Its share of the page's width. Columns without one share the rest. */
   width?: string;
   /** Amounts and percentages line up on the right. */
@@ -28,7 +30,7 @@ function Cells({ columns, cells }: { columns: Column[]; cells: ReactNode[] }): R
   return (
     <>
       {columns.map((column, index) => (
-        <td key={column.name} className={cellClass(column)}>
+        <td key={column.key ?? column.name} className={cellClass(column)}>
           {cells[index]}
         </td>
       ))}
@@ -53,7 +55,7 @@ export function DocumentTable({
         <tr className="border-b border-black">
           {columns.map((column) => (
             <th
-              key={column.name}
+              key={column.key ?? column.name}
               scope="col"
               className={cn(cellClass(column), column.width, 'font-semibold')}
             >
