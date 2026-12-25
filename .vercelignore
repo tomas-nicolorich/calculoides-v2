@@ -1,0 +1,19 @@
+# `vercel deploy` uploads the folder it runs in and doesn't read .gitignore.
+# Everything listed there goes here too (scripts/deploy/upload.test.ts).
+node_modules
+.output
+.vercel
+.tanstack
+.nitro
+.fallow
+test-results
+.check
+.vitest
+playwright-report
+# The addresses of the old and new databases are in one of these.
+.env*
+# Real category IDs and the answers for the switch.
+import-answers.json
+.emails
+# Claude's settings, and whole checkouts in its worktrees.
+.claude

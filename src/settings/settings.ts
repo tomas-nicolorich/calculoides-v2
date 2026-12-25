@@ -13,8 +13,31 @@ function required(environment: Environment, name: string): string {
   return value;
 }
 
-/** Production sends through Resend. Locally, emails go to a folder. */
-type EmailSettings = { resendApiKey: string } | { outbox: string };
+/** Who Resend may email: everyone, or the one address of the rehearsal. */
+type Recipients = 'everyone' | { only: string };
+
+/** Production and the rehearsal send through Resend. Locally, emails go to a folder. */
+type EmailSettings = { resendApiKey: string; recipients: Recipients } | { outbox: string };
+
+// One plain address: no list, no name around it, and no wildcard.
+const oneAddress = /^[^\s,;<>"*@]+@[^\s,;<>"*@]+$/u;
+
+/**
+ * A Resend key alone sends nothing: who may be emailed has to be said, so that a
+ * setting forgotten in the rehearsal, which holds real addresses, stops the app
+ * instead of emailing them. `bun run deploy` says `everyone` in what it deploys.
+ */
+function readRecipients(environment: Environment): Recipients {
+  const value = required(environment, 'EMAIL_RECIPIENTS');
+  if (value === 'everyone') {
+    return value;
+  }
+  if (!oneAddress.test(value)) {
+    // The value is not repeated, because it can hold someone's address.
+    throw new Error('EMAIL_RECIPIENTS must be "everyone" or one email address.');
+  }
+  return { only: value.toLowerCase() };
+}
 
 /**
  * Exactly one way has to be set, so that a missing Resend key in production
@@ -24,7 +47,7 @@ function readEmailSettings(environment: Environment): EmailSettings {
   const resendApiKey = optional(environment, 'RESEND_API_KEY');
   const outbox = optional(environment, 'EMAIL_OUTBOX');
   if (resendApiKey !== null && outbox === null) {
-    return { resendApiKey };
+    return { resendApiKey, recipients: readRecipients(environment) };
   }
   if (outbox !== null && resendApiKey === null) {
     return { outbox };

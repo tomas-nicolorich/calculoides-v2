@@ -15,6 +15,7 @@ export async function breakTheSender(outbox: string): Promise<void> {
 export function slowSender(milliseconds: number): void {
   vi.stubEnv('EMAIL_OUTBOX', '');
   vi.stubEnv('RESEND_API_KEY', 're_made_up');
+  vi.stubEnv('EMAIL_RECIPIENTS', 'everyone');
   vi.stubGlobal('fetch', async () => {
     await new Promise((resolve) => {
       setTimeout(resolve, milliseconds);

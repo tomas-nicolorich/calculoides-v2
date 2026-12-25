@@ -28,14 +28,44 @@ describe('settings', () => {
     expect(readSettings({ ...complete, APP_VERSION: 'abc123' }).version).toBe('abc123');
   });
 
-  it('sends through Resend when it has a Resend key', () => {
-    const settings = readSettings({
-      ...complete,
-      EMAIL_OUTBOX: undefined,
-      RESEND_API_KEY: 'made-up-key',
-    });
+  const resend = { ...complete, EMAIL_OUTBOX: undefined, RESEND_API_KEY: 'made-up-key' };
 
-    expect(settings.email).toStrictEqual({ resendApiKey: 'made-up-key' });
+  it('sends through Resend to everyone, or to one address only', () => {
+    expect(readSettings({ ...resend, EMAIL_RECIPIENTS: 'everyone' }).email).toStrictEqual({
+      resendApiKey: 'made-up-key',
+      recipients: 'everyone',
+    });
+    expect(readSettings({ ...resend, EMAIL_RECIPIENTS: 'Owner@Example.com' }).email).toStrictEqual({
+      resendApiKey: 'made-up-key',
+      recipients: { only: 'owner@example.com' },
+    });
+  });
+
+  it('refuses a Resend key that does not say who may be emailed', () => {
+    expect(() => readSettings(resend)).toThrow('EMAIL_RECIPIENTS');
+    expect(() => readSettings({ ...resend, EMAIL_RECIPIENTS: '' })).toThrow('EMAIL_RECIPIENTS');
+  });
+
+  it.each([
+    'Everyone',
+    'all',
+    'owner',
+    'owner@',
+    '@example.com',
+    ' owner@example.com',
+    'owner@example.com,ada@example.com',
+    'owner@example.com ada@example.com',
+    'Owner <owner@example.com>',
+    '*@example.com',
+  ])('refuses "%s" as who may be emailed, without repeating it', (value) => {
+    const reading = () => readSettings({ ...resend, EMAIL_RECIPIENTS: value });
+
+    expect(reading).toThrow('EMAIL_RECIPIENTS must be');
+    expect(reading).not.toThrow(value);
+  });
+
+  it('needs nobody named for emails that only go to a folder', () => {
+    expect(readSettings(complete).email).toStrictEqual({ outbox: '.emails' });
   });
 
   it('refuses to start without exactly one way to send email', () => {
