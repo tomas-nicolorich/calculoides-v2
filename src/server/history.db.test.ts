@@ -9,7 +9,7 @@ import { bill, openFlat } from '../../test/expenses.ts';
 import { makeGroup } from '../../test/groups.ts';
 import { rentFlat } from '../../test/rent-flat.ts';
 import { database } from '../database/database.ts';
-import { periodMembers, transfers } from '../database/schema.ts';
+import { periodMembers, settlements, transfers } from '../database/schema.ts';
 import { createExpense } from './expenses.ts';
 import { openGroup } from './groups.ts';
 import { fullMonth, listHistory } from './history.ts';
@@ -114,6 +114,16 @@ describe('the History list', () => {
         { memberId: mel, name: 'Mel Member', colorIndex: 1, cents: 65_000 },
       ],
     ]);
+  });
+
+  it('fails on an archived month that has no saved Settlements', async () => {
+    const { groupId, people } = await openFlat();
+    await archive(groupId, '2026-02-01');
+    await database.delete(settlements).where(eq(settlements.groupId, groupId));
+
+    await expect(listHistory(people.Member.headers, groupId)).rejects.toThrow(
+      'no saved Settlements',
+    );
   });
 
   it('shows a Member the months before they joined', async () => {

@@ -31,6 +31,15 @@ function byMonth(rows: { month: string; cents: string | null }[]): Map<string, n
   return new Map(rows.map(({ month, cents }) => [month, Number(cents)]));
 }
 
+/** An Archive saves one for each Member of the month, and every month has some. */
+function settlementsOf(saved: Map<string, SavedSettlement[]>, month: string): SavedSettlement[] {
+  const settled = saved.get(month);
+  if (settled === undefined) {
+    throw new Error('An archived month has no saved Settlements.');
+  }
+  return settled;
+}
+
 async function months(transaction: Transaction, groupId: string): Promise<HistoryMonth[]> {
   const current = currentMonth();
   const kept = await transaction
@@ -69,7 +78,7 @@ async function months(transaction: Transaction, groupId: string): Promise<Histor
     hasRecords: spent.has(month) || hasTransfers.has(month),
     isCurrent: month === current,
     isArchived: archivedAt !== null,
-    settlements: archivedAt === null ? null : (settled.get(month) ?? []),
+    settlements: archivedAt === null ? null : settlementsOf(settled, month),
   }));
 }
 
