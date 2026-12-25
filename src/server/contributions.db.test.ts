@@ -4,8 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { confirmRemoval } from '../../test/departures.ts';
 import { inTurn } from '../../test/locks.ts';
 import { goalWith, rentFlat } from '../../test/rent-flat.ts';
-import { goalFigures } from '../calculations/savings.ts';
-import { monthBudget } from './months.ts';
+import { contributionsShown } from '../../test/savings-figures.ts';
 import { createGoal, listGoals, saveContributions, type ContributionChange } from './savings.ts';
 
 const done = { outcome: 'done' } as const;
@@ -102,23 +101,11 @@ describe('saving Contributions', () => {
   });
 });
 
-/** What each Member saves toward the flat's one goal, as the Savings screen works it out. */
+/** What each Member saves toward the flat's one goal, as the Savings screen shows it. */
 async function monthlyIn(group: Flat) {
   const { groupId, people } = group;
-  const goal = await onlyGoal(group);
-  const budget = await monthBudget(people.Owner.headers, { groupId, month: '2026-04-01' });
-  const members = (budget?.members ?? []).filter((member) => !member.isFormer);
-  const { contributions } = goalFigures(
-    {
-      target: goal.targetCents,
-      currentAmount: goal.currentCents,
-      targetMonth: goal.targetMonth,
-      customised: goal.customised,
-    },
-    members,
-    '2026-04-01',
-  );
-  return byName(group, contributions);
+  const april = { groupId, month: '2026-04-01' };
+  return byName(group, await contributionsShown(people.Owner.headers, april));
 }
 
 describe('after someone leaves', () => {

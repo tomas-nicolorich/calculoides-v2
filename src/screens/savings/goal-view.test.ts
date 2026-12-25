@@ -1,24 +1,8 @@
 // What a Savings Goal's card shows, from the goal as saved and the Current
 // Period's Members.
 import { describe, expect, it } from 'vitest';
+import { april, flat, mel, olga, sofa } from '../../../test/sofa-goal.ts';
 import { lookOf, viewOf } from './goal-view.ts';
-
-const april = '2026-04-01';
-
-const olga = { id: 'olga', name: 'Olga', income: 300_000, isFormer: false, isSelf: true };
-const mel = { id: 'mel', name: 'Mel', income: 100_000, isFormer: false, isSelf: false };
-const flat = [olga, mel];
-
-/** €1,000 more by September leaves May to August to save in. */
-const sofa = {
-  id: 'sofa',
-  name: 'Sofa',
-  icon: 'sofa',
-  targetCents: 125_000,
-  currentCents: 25_000,
-  targetMonth: '2026-09-01',
-  customised: [] as { memberId: string; amountCents: number }[],
-};
 
 /** Each row as `[name, percentage, amount, colour]`. */
 const rowsOf = (...[goal, members]: [typeof sofa, typeof flat]) =>
