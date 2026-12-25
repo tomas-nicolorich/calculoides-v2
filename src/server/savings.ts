@@ -9,7 +9,7 @@ import { isUuid, type Transaction } from '../database/database.ts';
 import { customContributions, savingsGoals } from '../database/schema.ts';
 import { isStorableCents } from '../money/money.ts';
 import { areCurrentMembers, changeGroup, type Refusal } from '../permissions/change-group.ts';
-import { may } from '../permissions/permissions.ts';
+import { mayChangeRows } from '../permissions/permissions.ts';
 import { signedInUserId } from './groups.ts';
 import { readAsMember } from './month-access.ts';
 
@@ -244,8 +244,8 @@ export async function saveContributions(
   const access = { groupId, userId, action: 'change-own-contribution' } as const;
   return changeGroup(access, async (transaction, actor) => {
     const memberIds = contributions.map((row) => row.memberId);
-    const ownOnly = memberIds.every((id) => id === actor.memberId);
-    if (!ownOnly && !may(actor, 'change-others-contribution')) {
+    const actions = { own: access.action, others: 'change-others-contribution' } as const;
+    if (!mayChangeRows(actor, memberIds, actions)) {
       return { outcome: 'refused', role: actor.role } as const;
     }
     if ((await transaction.$count(savingsGoals, whereGoal(groupId, goalId))) === 0) {
