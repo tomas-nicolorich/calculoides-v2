@@ -26,7 +26,7 @@ export function GoalListSkeleton(): ReactElement {
 export function NoGoals({ onAdd }: { onAdd: () => void }): ReactElement {
   return (
     <Card className="flex flex-col items-center gap-3 py-10 text-center">
-      <p className="text-sm text-slate-400">No savings goals found.</p>
+      <p className="text-sm text-slate-400">No Savings Goals found.</p>
       <Button variant="outline" size="sm" onClick={onAdd}>
         Add your first Savings Goal
       </Button>

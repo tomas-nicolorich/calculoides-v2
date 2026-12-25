@@ -136,7 +136,7 @@ test('the first Savings Goal is added, changed and deleted', async ({ page, app 
   await confirmation.getByRole('button', { name: 'Delete Savings Goal' }).click();
 
   await expect(page.getByRole('dialog')).toBeHidden();
-  await expect(page.getByText('No savings goals found.')).toBeVisible();
+  await expect(page.getByText('No Savings Goals found.')).toBeVisible();
 });
 
 test('the Contributions change with an income, and when a Member is removed', async ({
@@ -209,7 +209,7 @@ test('a Member who isn’t the Owner can change a Savings Goal, not delete it', 
 
 test('a failed load has its Retry, and never says that there are none', async ({ page, app }) => {
   const { groupId } = await savings(page, app);
-  const empty = page.getByText('No savings goals found.');
+  const empty = page.getByText('No Savings Goals found.');
   await expect(empty).toBeVisible();
   const failingMonth = await failAnswersWith(page, inMonth);
 
