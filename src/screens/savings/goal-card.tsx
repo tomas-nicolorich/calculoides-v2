@@ -3,14 +3,14 @@
 import type { ReactElement } from 'react';
 import { monthAndYear } from '../../calendar/months.ts';
 import { formatMoney } from '../../money/money.ts';
-import type { Member } from '../month/queries.ts';
+import type { Budget } from '../month/queries.ts';
 import { Badge } from '../ui/badge.tsx';
 import { Card } from '../ui/card.tsx';
 import { CategoryIcon } from '../ui/category-icon.tsx';
 import { cn } from '../ui/cn.ts';
 import { ProgressMeter } from '../ui/progress-meter.tsx';
 import { RowMenu } from '../ui/row-menu.tsx';
-import { Contributions } from './contributions.tsx';
+import { GoalContributions } from './goal-contributions.tsx';
 import { lookOf, viewOf } from './goal-view.ts';
 import type { Goal } from './queries.ts';
 
@@ -42,23 +42,37 @@ function Dates({
 }
 
 export function GoalCard({
+  groupId,
   goal,
-  members,
+  budget,
   currentMonth,
+  others,
+  isAdjusting,
+  onAdjust,
+  onAdjusted,
+  onGone,
   onEdit,
   onDelete,
 }: {
+  groupId: string;
   goal: Goal;
-  /** The Current Period's, those who have left included. */
-  members: Member[];
+  /** The Current Period, whose incomes split the Contributions. */
+  budget: Budget;
   currentMonth: string;
+  /** The Contributions to each other goal, as saved. */
+  others: ReadonlyMap<string, number>[];
+  isAdjusting: boolean;
+  onAdjust: () => void;
+  /** Adjust ended, saved or not. */
+  onAdjusted: () => void;
+  /** Adjust's save found the goal deleted. */
+  onGone: (name: string) => void;
   onEdit: () => void;
   /** Left out for someone who isn't the Owner. */
   onDelete?: (() => void) | undefined;
 }): ReactElement {
   const { name, icon, targetCents, currentCents, targetMonth } = goal;
-  const { rows, total, forecast } = viewOf(goal, members, currentMonth);
-  const look = lookOf(forecast);
+  const look = lookOf(viewOf(goal, budget.members, currentMonth).forecast);
   const headingId = `goal-${goal.id}`;
 
   return (
@@ -103,7 +117,17 @@ export function GoalCard({
             projected={look.projected}
             projectedColour={look.projectedColour}
           />
-          <Contributions goalName={name} rows={rows} total={total} />
+          <GoalContributions
+            groupId={groupId}
+            goal={goal}
+            budget={budget}
+            currentMonth={currentMonth}
+            others={others}
+            isAdjusting={isAdjusting}
+            onAdjust={onAdjust}
+            onClose={onAdjusted}
+            onGone={onGone}
+          />
         </div>
       </Card>
     </article>

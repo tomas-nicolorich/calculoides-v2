@@ -17,17 +17,20 @@ export interface ContributionRow {
   /** Their Income Percentage among those who haven't left, who share the goal. */
   percentage: number;
   amount: number;
+  /** The amount is one they set, instead of what Income Split gives. */
+  isCustomised: boolean;
 }
 
 /** `members` are the Current Period's, those who have left included. */
 export function viewOf(goal: Goal, members: readonly Member[], currentMonth: string) {
   const current = members.filter((member) => !member.isFormer);
+  const customised = new Map(goal.customised.map((row) => [row.memberId, row.amountCents]));
   const { contributions, forecast } = goalFigures(
     {
       target: goal.targetCents,
       currentAmount: goal.currentCents,
       targetMonth: goal.targetMonth,
-      customised: new Map(goal.customised.map((row) => [row.memberId, row.amountCents])),
+      customised,
     },
     current,
     currentMonth,
@@ -38,8 +41,11 @@ export function viewOf(goal: Goal, members: readonly Member[], currentMonth: str
     colorIndex: members.indexOf(member),
     percentage: percentages.get(member.id) ?? 0,
     amount: contributions.get(member.id) ?? 0,
+    // A reached goal asks everyone for nothing, whatever they had set.
+    isCustomised: forecast.status !== 'reached' && customised.has(member.id),
   }));
-  return { rows, total: rows.reduce((sum, row) => sum + row.amount, 0), forecast };
+  const total = rows.reduce((sum, row) => sum + row.amount, 0);
+  return { rows, total, forecast, contributions };
 }
 
 /** How a card shows where its goal is going. */

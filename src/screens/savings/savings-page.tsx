@@ -1,5 +1,6 @@
 // The Savings Goals of a Group. They have no month selector: they are worked out
 // with the Current Period, whichever month is on screen elsewhere.
+import { useState } from 'react';
 import type { ReactElement } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { currentMonth } from '../../calendar/today.ts';
@@ -7,6 +8,7 @@ import { NoAccess } from '../groups/no-access.tsx';
 import { groupQuery } from '../groups/queries.ts';
 import { monthBudgetQuery } from '../month/queries.ts';
 import { AddButton } from '../ui/add-button.tsx';
+import { Alert } from '../ui/alert.tsx';
 import { LoadError } from '../ui/load-error.tsx';
 import { ReloadButton } from '../ui/reload-button.tsx';
 import { useOpening } from '../use-opening.ts';
@@ -64,6 +66,8 @@ export function SavingsPage({ groupId }: { groupId: string }): ReactElement {
   const { month, budget, goals, noAccess, hasFailed, retry } = useSavings(groupId);
   const form = useOpening<{ goalId: string; goal: Goal | null }>();
   const deletion = useOpening<Goal>();
+  // The name of a goal that was gone when its Contributions were saved.
+  const [gone, setGone] = useState<string | null>(null);
 
   function add(): void {
     form.show({ goalId: crypto.randomUUID(), goal: null });
@@ -85,11 +89,24 @@ export function SavingsPage({ groupId }: { groupId: string }): ReactElement {
       {hasFailed && (
         <LoadError message="Couldn't load the Savings Goals." stale={loaded} onRetry={retry} />
       )}
+      {gone !== null && (
+        <Alert
+          action={{
+            label: 'Dismiss',
+            onClick: () => {
+              setGone(null);
+            },
+          }}
+        >
+          {`"${gone}" was deleted, so its Contributions weren't saved.`}
+        </Alert>
+      )}
       {!loaded && !hasFailed && <GoalListSkeleton />}
       {/* Never beside a failed load, which can't say that there are none. */}
       {loaded && goals.length === 0 && !hasFailed && <NoGoals onAdd={add} />}
       {loaded && goals.length > 0 && (
         <GoalList
+          groupId={groupId}
           goals={goals}
           budget={budget}
           currentMonth={month}
@@ -97,6 +114,7 @@ export function SavingsPage({ groupId }: { groupId: string }): ReactElement {
             form.show({ goalId: goal.id, goal });
           }}
           onDelete={deletion.show}
+          onGone={setGone}
         />
       )}
       {form.shown !== null && (

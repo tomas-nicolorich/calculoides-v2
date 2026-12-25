@@ -1,7 +1,15 @@
 import { createServerFn } from '@tanstack/react-start';
 import { getRequestHeaders } from '@tanstack/react-start/server';
-import { numberField, textField } from './input.ts';
-import { createGoal, deleteGoal, editGoal, listGoals, type GoalInput } from './savings.ts';
+import { contributionsField, numberField, textField } from './input.ts';
+import {
+  createGoal,
+  deleteGoal,
+  editGoal,
+  listGoals,
+  saveContributions,
+  type ContributionChange,
+  type GoalInput,
+} from './savings.ts';
 
 /** One Savings Goal of a Group. */
 const theGoal = (input: { groupId: string; goalId: string }) => ({
@@ -29,6 +37,13 @@ export const submitNewGoal = createServerFn({ method: 'POST' })
 export const submitGoal = createServerFn({ method: 'POST' })
   .validator(fields)
   .handler(({ data }) => editGoal(getRequestHeaders(), data));
+
+export const submitContributions = createServerFn({ method: 'POST' })
+  .validator((input: { groupId: string; goalId: string; contributions: ContributionChange[] }) => ({
+    ...theGoal(input),
+    contributions: contributionsField(input, 'contributions'),
+  }))
+  .handler(({ data }) => saveContributions(getRequestHeaders(), data));
 
 export const submitGoalDeletion = createServerFn({ method: 'POST' })
   .validator(theGoal)

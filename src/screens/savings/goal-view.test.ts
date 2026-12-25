@@ -60,6 +60,17 @@ describe('the Contributions of a card', () => {
     ]);
   });
 
+  it('mark no amount as customised once the goal is reached', () => {
+    const customised = [{ memberId: 'mel', amountCents: 1000 }];
+    const marks = (currentCents: number) =>
+      viewOf({ ...sofa, currentCents, customised }, flat, april).rows.map(
+        (row) => row.isCustomised,
+      );
+
+    expect(marks(25_000)).toStrictEqual([false, true]);
+    expect(marks(125_000)).toStrictEqual([false, false]);
+  });
+
   it('ask for the whole remainder once the month has arrived', () => {
     const arrived = { ...sofa, targetMonth: '2026-04-01' };
 
