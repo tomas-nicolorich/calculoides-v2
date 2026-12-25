@@ -23,6 +23,7 @@ export function RecentList({
   groupId,
   items,
   empty,
+  hint,
   add,
 }: {
   subtitle: string;
@@ -32,6 +33,8 @@ export function RecentList({
   items: RecentItem[];
   /** What to say in place of the rows. */
   empty: string;
+  /** Where to add the first one, if not from here. */
+  hint?: string;
   /** Offers to add the first one. */
   add?: { label: string; onClick: () => void };
 }): ReactElement {
@@ -51,6 +54,7 @@ export function RecentList({
       {items.length === 0 ? (
         <div className="flex flex-col items-center gap-3 py-8">
           <p className="text-sm text-slate-400">{empty}</p>
+          {hint !== undefined && <p className="text-sm text-slate-400">{hint}</p>}
           {add !== undefined && (
             <Button variant="cta" size="sm" onClick={add.onClick}>
               {add.label}

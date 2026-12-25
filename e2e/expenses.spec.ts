@@ -57,7 +57,11 @@ async function record(page: Page, add: Locator, description: string, amount: str
   await expect(page.getByRole('dialog')).toBeHidden();
 }
 
-const addButton = (page: Page) => page.getByRole('button', { name: 'Add Expense', exact: true });
+/** Every "Add Expense". A list that loads empty brings one of its own. */
+const addButtons = (page: Page) => page.getByRole('button', { name: 'Add Expense', exact: true });
+
+/** The header's, or the round one on a phone: there from the start. */
+const addButton = (page: Page) => addButtons(page).first();
 
 test('a quick add on the dashboard shows there and on the Expenses page', async ({ page, app }) => {
   const groupId = await flat(page, app);
@@ -94,7 +98,7 @@ test('the Expenses page edits, filters and deletes', async ({ page, app }) => {
   await page.goto(`/expenses/${groupId}`);
   await expect(page.getByText(/^No expenses in \w+ \d{4}\.$/u)).toBeVisible();
   // The empty card's own button, below the header's.
-  await record(page, addButton(page).last(), 'Keys', '150');
+  await record(page, addButtons(page).last(), 'Keys', '150');
 
   await page.getByRole('button', { name: 'Options for Keys' }).click();
   await page.getByRole('menuitem', { name: 'Edit' }).click();
@@ -168,6 +172,8 @@ test('a date in a past month records the Expense there', async ({ page, app }) =
 test('trying again after a lost answer records the Expense once', async ({ page, app }) => {
   const groupId = await flat(page, app);
   await page.goto(`/expenses/${groupId}`);
+  // The list has loaded, so its own "Add Expense" is there beside the header's.
+  await expect(page.getByText(/^No expenses in/u)).toBeVisible();
   await addButton(page).click();
   const dialog = page.getByRole('dialog', { name: 'Add Expense' });
   await fill(dialog, 'Keys', '150');
@@ -238,7 +244,7 @@ test('a dialog says why when its Expense was deleted or its month archived', asy
   await expect(archived.getByRole('button', { name: 'Save Changes' })).toBeDisabled();
   await expect(archived.getByLabel('Description')).toHaveValue('Changed');
   await archived.getByRole('button', { name: 'Cancel' }).click();
-  await expect(addButton(page)).toHaveCount(0);
+  await expect(addButtons(page)).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Options for Deposit' })).toHaveCount(0);
 });
 
@@ -257,7 +263,7 @@ test.describe('on a phone', () => {
       .click();
     await expect(heading(page, 'All Expenses')).toBeVisible();
     // The round one above the tab bar.
-    await record(page, addButton(page).first(), 'Keys', '150');
+    await record(page, addButton(page), 'Keys', '150');
 
     const keys = page.getByRole('list', { name: 'Expenses' }).getByRole('button');
     const dialog = page.getByRole('dialog', { name: 'Edit Expense' });

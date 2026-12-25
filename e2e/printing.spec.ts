@@ -6,7 +6,7 @@ import { monthAndYear } from '../src/calendar/months.ts';
 import { test } from './app.ts';
 import { archiveBeside } from './archiving.ts';
 import { flatWithHistory } from './flat-with-history.ts';
-import { makeOwner } from './members-page.ts';
+import { inDatabase, makeOwner } from './members-page.ts';
 import { print, printedRows } from './printing.ts';
 
 /** `2026-03` as screens name it, "March 2026". */
@@ -101,6 +101,31 @@ test('the browser’s own print gives the month’s document, black on white', a
     globalThis.dispatchEvent(new Event('beforeprint'));
   });
   await expect(plan(page)).toContainText('Printed on 05 Jan 2030');
+});
+
+test('two Members with the same name each keep one column', async ({ page, app }) => {
+  const { groupId, mel, last } = await flatWithHistory(page, app);
+  await inDatabase(app.databaseUrl, (client) =>
+    client.query("update users set name = 'Ada' where email = $1", [mel]),
+  );
+  await archiveBeside(page, groupId, last);
+  await page.goto(`/history/${groupId}/${last}`);
+
+  // One document after the other, as their tables differ.
+  await print(page, 'Monthly Report');
+  await print(page, 'Monthly Plan');
+  await page.emulateMedia({ media: 'print' });
+  await expect(printedRows(plan(page), 'Members')).toHaveText([
+    'MemberIncomeIncome PercentageQuotaLeft after quota',
+    'Ada€1,000.0050.0%€300.00€700.00',
+    'Ada€1,000.0050.0%€300.00€700.00',
+    'Total€2,000.00100.0%€600.00€1,400.00',
+  ]);
+  await expect(printedRows(plan(page), 'Budget Categories')).toHaveText([
+    "CategoryAmountAda's quotaAda's quota",
+    'Rent€600.00€300.00€300.00',
+    'Total€600.00€300.00€300.00',
+  ]);
 });
 
 test('another screen prints without the navigation, in light colours', async ({ page, app }) => {

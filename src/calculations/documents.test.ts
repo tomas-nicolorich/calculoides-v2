@@ -120,6 +120,14 @@ describe('the figures of an archived month', () => {
     },
   };
 
+  it('refuse a quota that wasn’t saved, rather than print €0.00 for it', () => {
+    const anasOnly = archived.results.quotas.slice(0, 1);
+    const missing = { ...archived, results: { ...archived.results, quotas: anasOnly } };
+
+    expect(() => monthlyPlan(missing)).toThrow('no quota');
+    expect(() => monthlyReport(missing)).toThrow('no quota');
+  });
+
   it('are the saved ones, in both documents', () => {
     expect(monthlyPlan(archived).categories[0]?.quotas).toStrictEqual([111, 889]);
     expect(monthlyPlan(archived).members.map((member) => member.incomePercentage)).toStrictEqual([
