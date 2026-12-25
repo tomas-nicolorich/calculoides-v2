@@ -56,6 +56,8 @@ One real fault was found outside the scan and fixed: `vercel deploy` uploads the
 
 ### For Tomas to review (2026-12-25)
 
+**Tomas agreed on 2026-12-26** with what the checklist adds, the links in the log, deciding about someone else's address only if the rehearsal finds one, and where `www` redirects. He still has to look at the source of the earlier deploys.
+
 - **Earlier deploys** uploaded whatever was in the folder then, such as `.claude/` (settings and worktrees), `.emails/` and `.check/`. Look at the source of the deployments of `calculoides-v2`, and delete any you don't want kept.
 - **The log** of the rehearsal holds, for each email not sent, the address, the subject and the link. The links work on the rehearsal.
 - **Only the exact address** gets email, ignoring capitals. `you+something@` does not.
