@@ -9,7 +9,7 @@ import { clearAttempts, countAttempt } from './attempts.ts';
 import type { Count, TooMany } from './attempts.ts';
 import { afterEmailChange, auth } from './auth.ts';
 import { heldAnswer } from './background.ts';
-import { keepsItsEmail } from './confirmed.ts';
+import { isEmailKept } from './confirmed.ts';
 import { isEmailAddress } from './input.ts';
 
 /** How long Better Auth gives a link whose `expiresIn` is left out. */
@@ -80,7 +80,7 @@ async function sendChangeLink(
     // A password reset may have logged this device out since the request came.
     // The answer stays the same, which a taken address would give too.
     const loggedOut = (await currentUser(headers)) === null;
-    const taken = await keepsItsEmail(newEmail);
+    const taken = await isEmailKept(newEmail);
     if (loggedOut || taken) {
       return false;
     }

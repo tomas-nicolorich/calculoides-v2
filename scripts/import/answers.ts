@@ -16,7 +16,7 @@ const shape = '{ "demoGroup": "<ID>", "categories": { "<ID>": "everyone" or "onl
 
 function fields(value: unknown, what: string): [string, unknown][] {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) {
-    throw new Error(`${what} is not as ${shape}.`);
+    throw new Error(`${what} has the wrong form. The answers file looks like this: ${shape}.`);
   }
   return Object.entries(value);
 }
@@ -25,8 +25,19 @@ function isChoice(value: unknown): value is Choice {
   return value === 'everyone' || value === 'only these';
 }
 
+function json(text: string): unknown {
+  try {
+    return JSON.parse(text);
+  } catch (error) {
+    if (!(error instanceof SyntaxError)) {
+      throw error;
+    }
+    throw new Error(`The answers file isn't JSON. ${error.message}`, { cause: error });
+  }
+}
+
 export function parseAnswers(text: string): Answers {
-  const file = new Map(fields(JSON.parse(text), 'The answers file'));
+  const file = new Map(fields(json(text), 'The answers file'));
   const unknown = [...file.keys()].filter((key) => key !== 'demoGroup' && key !== 'categories');
   if (unknown.length > 0) {
     throw new Error(`The answers file has ${unknown.join(', ')}. It is ${shape}.`);

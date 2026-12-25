@@ -4,11 +4,12 @@
 import type { Pool } from 'pg';
 import { inOldDatabase } from '../import/old-database.ts';
 import type { OldData } from '../import/old-database.ts';
+import { idsOf } from './must-move.ts';
 import type { NewData } from './new-database.ts';
 import type { RowNames } from './rows.ts';
 
 // The tables whose rows never move.
-const counts = `select
+const countQuery = `select
   (select count(*) from calculoides.expenses)::int as "Expenses",
   (select count(*) from calculoides.transfers)::int as "Transfers",
   (select count(*) from calculoides.settlements)::int as "Settlements",
@@ -25,20 +26,10 @@ function listed(heading: string, names: string[]): string[] {
   return names.length === 0 ? [] : [`${heading}: ${names.join(', ')}`];
 }
 
-function idsIn(tables: { id: string }[][]): Set<string> {
-  return new Set(tables.flat().map((row) => row.id));
-}
-
 /** Says whether a row is neither in the new database nor meant to be. */
 function staysBehind({ moving, next }: Side) {
-  const there = idsIn([next.users, next.groups, next.members, next.categories, next.goals]);
-  const meant = idsIn([
-    moving.users,
-    moving.groups,
-    moving.members,
-    moving.categories,
-    moving.goals,
-  ]);
+  const there = idsOf(next.users, next.groups, next.members, next.categories, next.goals);
+  const meant = idsOf(moving.users, moving.groups, moving.members, moving.categories, moving.goals);
   return ({ id }: { id: string }) => !there.has(id) && !meant.has(id);
 }
 
@@ -82,10 +73,10 @@ function otherGroupLinks({ data, moving, next, names }: Side): string[] {
 export async function leftBehind(from: Pool, side: Side): Promise<string[]> {
   const { data, names } = side;
   const { rows } = await inOldDatabase(from, (client) =>
-    client.query<Record<string, number>>(counts),
+    client.query<Record<string, number>>(countQuery),
   );
   const left = staysBehind(side);
-  const users = new Set(data.users.map((user) => user.id));
+  const users = idsOf(data.users);
   return [
     ...demoGroupLines(side),
     ...listed(

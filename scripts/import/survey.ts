@@ -5,7 +5,6 @@ import type { OldData, OldMember, OldUser } from './old-database.ts';
 import type { Moving } from './who-moves.ts';
 
 export interface Person {
-  id: string;
   name: string;
   email: string;
 }
@@ -16,7 +15,7 @@ export function survey(data: OldData, moving: Moving) {
   // As the new database names them, and shows them.
   const person = (user: OldUser): Person => {
     const email = emailOf(user, logins.get(user.id)) ?? user.email.toLowerCase();
-    return { id: user.id, name: nameOf(user, email), email };
+    return { name: nameOf(user, email), email };
   };
   const ofUsers = (some: OldUser[]) => some.map((user) => person(user));
   const ofMembers = (members: OldMember[]) => {
@@ -34,7 +33,7 @@ export function survey(data: OldData, moving: Moving) {
     onlyInDemo: ofUsers(moving.onlyInDemo),
     loginsWithoutUser: data.logins
       .filter((login) => !users.has(login.id))
-      .map(({ id, email }) => ({ id, email: email ?? 'no email' })),
+      .map(({ email }) => ({ email: email ?? 'no email' })),
     inNoGroup: ofUsers(moving.inNoGroup),
     withoutPassword: ofUsers(moving.users.filter((user) => !logins.get(user.id)?.passwordHash)),
     unconfirmed: ofUsers(moving.users.filter((user) => !logins.get(user.id)?.confirmedAt)),

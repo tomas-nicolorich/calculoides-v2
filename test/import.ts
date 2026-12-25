@@ -52,7 +52,7 @@ export async function databases() {
 }
 
 /** How many rows the new database holds, in all of the app's tables. */
-export async function newRows(pool: Pool): Promise<number> {
+export async function countNewRows(pool: Pool): Promise<number> {
   const { rows } = await pool.query<{ total: string }>(
     `select coalesce(sum((xpath('/row/n/text()',
        query_to_xml(format('select count(*) as n from %I', tablename), false, true, '')))[1]::text::int), 0)

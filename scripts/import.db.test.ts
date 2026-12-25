@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterAll, afterEach, describe, expect, it } from 'vitest';
-import { answers, databases, disconnect, newRows } from '../test/import.ts';
+import { answers, countNewRows, databases, disconnect } from '../test/import.ts';
 import { old } from '../test/old-database.ts';
 
 const script = fileURLToPath(new URL('import.ts', import.meta.url));
@@ -55,7 +55,7 @@ describe('running the import', () => {
   Suggestion: only these`);
     expect(output).toContain(`"${old.categories.internet}": "everyone"`);
     expectNoSecrets(output);
-    await expect(newRows(made.to)).resolves.toBe(0);
+    await expect(countNewRows(made.to)).resolves.toBe(0);
   });
 
   it('imports with the answers, and says what moved and what stayed behind', async () => {

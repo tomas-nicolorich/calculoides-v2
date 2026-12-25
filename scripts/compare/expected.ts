@@ -80,13 +80,20 @@ function addGroups(side: Side): void {
       User: names.label(member.userId),
       Owner: owners.get(member.groupId) === member.userId,
       'join date (UTC)': member.joinedAt,
-      'former Member': false,
+      'Former Member': false,
     });
     if (months.has(member.groupId)) {
-      const what = `The income of the Member ${names.label(member.id)}`;
-      rows.set(names.income(member.id), { amount: cents(side, member.income, what) });
+      const income = names.income(member.id);
+      rows.set(income, { amount: cents(side, member.income, income) });
     }
   }
+}
+
+/** The Group's Members with their incomes. `addGroups` reports an income that isn't an amount. */
+function earnersOf({ moving }: Side, groupId: string) {
+  return moving.members
+    .filter((member) => member.groupId === groupId)
+    .map(({ id, income }) => ({ id, income: centsOf(income) ?? 0 }));
 }
 
 /** The old links of a category to Members of its Group, or none where the answer is everyone. */
@@ -103,7 +110,7 @@ function subsetOf({ moving, answers }: Side, category: OldCategory) {
 }
 
 function addCategory(side: Side, category: OldCategory): void {
-  const { moving, names, months, rows } = side;
+  const { names, months, rows } = side;
   rows.set(names.category(category.id), { Group: names.label(category.groupId) });
   if (!months.has(category.groupId)) {
     return;
@@ -119,10 +126,8 @@ function addCategory(side: Side, category: OldCategory): void {
     'shows who owes whom': false,
     ending: false,
   });
-  const ofGroup = moving.members.filter((member) => member.groupId === category.groupId);
-  const responsible = ofGroup
-    .filter((member) => everyone || subset.includes(member.id))
-    .map(({ id, income }) => ({ id, income: centsOf(income) ?? 0 }));
+  const ofGroup = earnersOf(side, category.groupId);
+  const responsible = ofGroup.filter((member) => everyone || subset.includes(member.id));
   const quotas = oldQuotas(amount, responsible);
   for (const { id } of ofGroup) {
     rows.set(names.quota(id, category.id), { amount: quotas.get(id) ?? 0 });
@@ -149,7 +154,7 @@ function addGoals(side: Side): void {
       moving.contributions
         .filter((contribution) => contribution.goalId === goal.id)
         .map(({ memberId, customAmount }) => {
-          const whose = `The Contribution of the Member ${names.label(memberId)} ${what}`;
+          const whose = names.customised(memberId, goal.id);
           return [memberId, cents(side, customAmount, whose)];
         }),
     );
@@ -158,12 +163,9 @@ function addGoals(side: Side): void {
     }
     const month = months.get(goal.groupId);
     if (month !== undefined) {
-      const members = moving.members
-        .filter((member) => member.groupId === goal.groupId)
-        .map(({ id, income }) => ({ id, income: centsOf(income) ?? 0 }));
       addContributions(rows, names, {
         goal: { id: goal.id, target, currentAmount, targetMonth, customised },
-        members,
+        members: earnersOf(side, goal.groupId),
         month,
       });
     }

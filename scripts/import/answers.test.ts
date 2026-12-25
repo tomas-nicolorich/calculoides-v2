@@ -22,12 +22,12 @@ describe('the answers file', () => {
   });
 
   it.each([
-    ['[]', 'is not as'],
+    ['[]', 'The answers file has the wrong form'],
     ['{"demogroup": "g1"}', 'demogroup'],
     ['{"demoGroup": 1}', 'demoGroup'],
     ['{"categories": {"c1": "Everyone"}}', 'c1'],
-    ['{"categories": ["c1"]}', 'categories'],
-    ['{"demoGroup": "g1",}', 'JSON'],
+    ['{"categories": ["c1"]}', 'categories has the wrong form'],
+    ['{"demoGroup": "g1",}', "The answers file isn't JSON"],
   ])('refuses %s', (text, about) => {
     expect(() => parseAnswers(text)).toThrow(about);
   });

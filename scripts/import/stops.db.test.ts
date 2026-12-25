@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { inspect } from 'node:util';
 import { Pool } from 'pg';
 import { afterEach, describe, expect, inject, it } from 'vitest';
-import { answers, databases, disconnect, newRows } from '../../test/import.ts';
+import { answers, countNewRows, databases, disconnect } from '../../test/import.ts';
 import { old, runSql } from '../../test/old-database.ts';
 import type { Answers } from './answers.ts';
 import { importData } from './import-data.ts';
@@ -28,7 +28,7 @@ async function stops(change: string, given: Answers = answers): Promise<string> 
 
   const result = await made.import(given);
 
-  await expect(newRows(made.to)).resolves.toBe(0);
+  await expect(countNewRows(made.to)).resolves.toBe(0);
   return result.outcome === 'stopped' ? result.problems.join('\n') : 'It did not stop.';
 }
 
@@ -179,7 +179,7 @@ describe('the two databases', () => {
       outcome: 'stopped',
       problems: ['The new database is not empty.'],
     });
-    await expect(newRows(made.to)).resolves.toBe(1);
+    await expect(countNewRows(made.to)).resolves.toBe(1);
   });
 
   // A real constraint that the write of one table meets. The query of the
@@ -194,7 +194,7 @@ describe('the two databases', () => {
 
       expect(String(failure)).toContain('violates check constraint "none"');
       expect(inspect(failure, { depth: 10 })).not.toContain('$2a$');
-      await expect(newRows(made.to)).resolves.toBe(0);
+      await expect(countNewRows(made.to)).resolves.toBe(0);
     },
   );
 
@@ -205,7 +205,7 @@ describe('the two databases', () => {
       await made.changeOld(`delete from ${table}`);
 
       await expect(made.import()).rejects.toThrow('The old database gave no');
-      await expect(newRows(made.to)).resolves.toBe(0);
+      await expect(countNewRows(made.to)).resolves.toBe(0);
     },
   );
 
@@ -227,7 +227,7 @@ describe('the two databases', () => {
         'row-level security',
       );
 
-      await expect(newRows(made.to)).resolves.toBe(0);
+      await expect(countNewRows(made.to)).resolves.toBe(0);
     } finally {
       await from.end();
       await runSql(made.oldUrl, `drop owned by ${role}; drop role ${role}`);

@@ -16,17 +16,18 @@ export function comparePasswords(
   accounts: NewData['accounts'],
   names: RowNames,
 ): string[] {
-  const whose = (userId: string) => `The password of the User ${names.label(userId)}`;
   const malformed = [...hashes]
     .filter(([, hash]) => !wholeHash.test(hash))
-    .map(([userId]) => `${whose(userId)} isn't a bcrypt hash in the old database.`);
+    .map(([userId]) => `${names.password(userId)} isn't a bcrypt hash in the old database.`);
   const changed = accounts.flatMap(({ providerId, accountId, userId, password }) => {
     const old = hashes.get(userId);
     // An account that shouldn't be there is reported as a row of its own.
     if (providerId !== 'credential' || accountId !== userId || old === undefined) {
       return [];
     }
-    return password === old ? [] : [`${whose(userId)} isn't stored as the old app's hash.`];
+    return password === old
+      ? []
+      : [`${names.password(userId)} isn't stored as the old app's hash.`];
   });
   return [...malformed, ...changed];
 }
