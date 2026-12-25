@@ -25,12 +25,15 @@ export function CategoryList({
   budget,
   isCurrent,
   onOpen,
+  onCorrect,
 }: {
   budget: Budget;
   /** Past months show no way to add or edit. */
   isCurrent: boolean;
   /** Opens the form: for a new category, or for `category`. */
   onOpen: (category: Category | null) => void;
+  /** Opens the Owner's correction of the amount, or `null` where there is none. */
+  onCorrect: ((category: Category) => void) | null;
 }): ReactElement {
   const add = isCurrent ? (
     <NewCategory
@@ -67,6 +70,12 @@ export function CategoryList({
             onEdit={() => {
               onOpen(category);
             }}
+            onCorrect={
+              onCorrect &&
+              (() => {
+                onCorrect(category);
+              })
+            }
           />
         ))}
       </ul>

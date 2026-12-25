@@ -66,12 +66,20 @@ export function isNull(input: unknown, name: string): boolean {
 }
 
 /** A list. Whoever takes it reads each of its entries. */
-export function listField(input: unknown, name: string): unknown[] {
+function listField(input: unknown, name: string): unknown[] {
   const value = valueOf(input, name);
   if (!Array.isArray(value)) {
     throw missing(name);
   }
   return value;
+}
+
+/** A list of incomes, each with whose it is. */
+export function incomesField(input: unknown, name: string) {
+  return listField(input, name).map((income) => ({
+    memberId: textField(income, 'memberId'),
+    incomeCents: numberField(income, 'incomeCents'),
+  }));
 }
 
 /** A password, as typed: spaces count. Better Auth checks how long a new one is. */

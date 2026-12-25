@@ -20,6 +20,20 @@ export type Who = keyof typeof names;
 
 export const everyone: readonly Who[] = ['Owner', 'Member', 'Former Member', 'outsider'];
 
+/** One action of the permissions table. */
+export interface Row<Group> {
+  action: string;
+  allowed: Who[];
+  /** Tries it, and says whether the server did it. */
+  attempt: (group: Group, who: Who) => Promise<boolean>;
+}
+
+/** A flat with a category, in its current month and in the Open Period before. */
+export type MonthFlat = Awaited<ReturnType<typeof flat>> & {
+  categoryId: string;
+  pastMonth: string;
+};
+
 interface User {
   headers: Headers;
   userId: string;

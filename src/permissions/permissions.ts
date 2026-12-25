@@ -22,6 +22,9 @@ const rules = {
   // Both from the Current Period on. A new name shows in every Open Period.
   'create-category': anyMember,
   'edit-category': anyMember,
+  // In a past Open Period, for that month alone.
+  'correct-income': ownerOnly,
+  'correct-amount': ownerOnly,
   'leave-group': anyMember,
   'rename-group': ownerOnly,
   'change-owner': ownerOnly,

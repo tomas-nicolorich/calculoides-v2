@@ -2,61 +2,93 @@ import { useState } from 'react';
 import type { ReactElement } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Pencil } from 'lucide-react';
+import { useOpening } from '../members/use-opening.ts';
 import { monthMembersQuery } from '../month/queries.ts';
 import { DataCard } from '../ui/data-card.tsx';
 import { IconButton } from '../ui/icon-button.tsx';
+import { CorrectIncomesDialog } from './correct-incomes-dialog.tsx';
 import { IncomeEditor } from './income-editor.tsx';
 import { IncomeSkeleton, IncomeSummary } from './income-summary.tsx';
 
-/** The month's incomes, and in the current month the form that changes them. */
+/** The card's pencil, which opens the form for the month on screen. */
+function Start({ label, onClick }: { label: string; onClick: () => void }): ReactElement {
+  return (
+    <IconButton size="sm" aria-label={label} onClick={onClick}>
+      <Pencil size={14} aria-hidden="true" />
+    </IconButton>
+  );
+}
+
+/**
+ * The month's incomes, with the form that changes them in the current month, and
+ * the Owner's correction in a past Open Period.
+ */
 export function IncomeOverview({
   groupId,
   month,
   isCurrent,
+  isPastOpen,
 }: {
   groupId: string;
   month: string;
   isCurrent: boolean;
+  isPastOpen: boolean;
 }): ReactElement {
   const query = useQuery(monthMembersQuery(groupId, month));
   const [editing, setEditing] = useState(false);
-  const canStart = isCurrent && !editing && query.data !== undefined && query.data !== null;
+  const correction = useOpening();
+  const loaded = query.data ?? null;
+
+  let action: ReactElement | null = null;
+  if (loaded !== null && isCurrent && !editing) {
+    action = (
+      <Start
+        label="Edit incomes"
+        onClick={() => {
+          setEditing(true);
+        }}
+      />
+    );
+  } else if (isPastOpen && loaded?.role === 'owner') {
+    action = <Start label="Correct incomes" onClick={correction.show} />;
+  }
 
   return (
-    <DataCard
-      title="Income Overview"
-      action={
-        canStart ? (
-          <IconButton
-            size="sm"
-            aria-label="Edit incomes"
-            onClick={() => {
-              setEditing(true);
-            }}
-          >
-            <Pencil size={14} aria-hidden="true" />
-          </IconButton>
-        ) : null
-      }
-      query={query}
-      message="Couldn't load the incomes."
-      skeleton={<IncomeSkeleton />}
-    >
-      {({ role, members }) =>
-        editing ? (
-          <IncomeEditor
-            groupId={groupId}
-            month={month}
-            isOwner={role === 'owner'}
-            members={members}
-            onClose={() => {
-              setEditing(false);
-            }}
-          />
-        ) : (
-          <IncomeSummary members={members} />
-        )
-      }
-    </DataCard>
+    <>
+      <DataCard
+        title="Income Overview"
+        action={action}
+        query={query}
+        message="Couldn't load the incomes."
+        skeleton={<IncomeSkeleton />}
+      >
+        {({ role, members }) =>
+          editing ? (
+            <IncomeEditor
+              groupId={groupId}
+              month={month}
+              isOwner={role === 'owner'}
+              members={members}
+              onClose={() => {
+                setEditing(false);
+              }}
+            />
+          ) : (
+            <IncomeSummary members={members} />
+          )
+        }
+      </DataCard>
+      {/* Outside the check of who may open it, so that a refusal stays on screen. */}
+      {loaded !== null && (
+        <CorrectIncomesDialog
+          key={correction.opening}
+          open={correction.open}
+          groupId={groupId}
+          month={month}
+          members={loaded.members}
+          onClose={correction.close}
+        />
+      )}
+    </>
   );
 }

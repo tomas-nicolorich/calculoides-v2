@@ -6,17 +6,10 @@ import { currentMonth } from '../src/calendar/today.ts';
 import { createCategory, editCategory } from '../src/server/categories.ts';
 import { changeIncomes } from '../src/server/incomes.ts';
 import { monthBudget, monthMembers } from '../src/server/months.ts';
-import type { flat, Who } from './flat.ts';
+import { addPastMonth, correctionRows } from './correction-rows.ts';
+import type { flat, MonthFlat, Row } from './flat.ts';
 
-export interface Row<Group> {
-  action: string;
-  allowed: Who[];
-  /** Tries it, and says whether the server did it. */
-  attempt: (group: Group, who: Who) => Promise<boolean>;
-}
-
-/** A flat with a category in its current month. */
-type MonthFlat = Awaited<ReturnType<typeof flat>> & { categoryId: string };
+export type { Row } from './flat.ts';
 
 /** What a category's form sends. */
 function category(groupId: string, categoryId: string) {
@@ -31,14 +24,15 @@ function category(groupId: string, categoryId: string) {
   };
 }
 
-/** Gives the flat its one category, which its Owner adds. */
+/** Gives the flat its one category, which its Owner adds, and a past month. */
 export async function withCategory(group: Awaited<ReturnType<typeof flat>>): Promise<MonthFlat> {
   const categoryId = randomUUID();
   await createCategory(group.people.Owner.headers, category(group.groupId, categoryId));
-  return { ...group, categoryId };
+  return { ...group, categoryId, pastMonth: await addPastMonth(group.groupId) };
 }
 
 export const monthRows: Row<MonthFlat>[] = [
+  ...correctionRows,
   {
     action: 'create a Budget Category',
     allowed: ['Owner', 'Member'],

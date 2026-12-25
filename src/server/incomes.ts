@@ -1,6 +1,6 @@
 // A change of income, which applies to the whole Current Period and later ones.
 // Past Open Periods keep the old one.
-import { and, eq, gte } from 'drizzle-orm';
+import { and, eq, gte, type SQL } from 'drizzle-orm';
 import { currentMonth } from '../calendar/today.ts';
 import type { Transaction } from '../database/database.ts';
 import { periodMembers } from '../database/schema.ts';
@@ -21,8 +21,15 @@ type IncomeSave =
   | Refusal
   | NotWritten;
 
+/** Throws unless each income is an amount that can be saved. */
+export function checkIncomes(incomes: NewIncome[]): void {
+  if (!incomes.every(({ incomeCents }) => isStorableCents(incomeCents))) {
+    throw new Error('An income is a whole number of cents, 0 or more.');
+  }
+}
+
 /** Whether the month counts each of these Members, which includes one who left in it. */
-async function allCounted(
+export async function allCounted(
   transaction: Transaction,
   { groupId, month }: { groupId: string; month: string },
   incomes: NewIncome[],
@@ -35,14 +42,27 @@ async function allCounted(
   return incomes.every(({ memberId }) => ids.has(memberId));
 }
 
+/** Writes each income into the Member's rows of the months that `months` matches. */
+export async function writeIncomes(
+  transaction: Transaction,
+  { groupId, months }: { groupId: string; months: SQL },
+  incomes: NewIncome[],
+): Promise<void> {
+  for (const { memberId, incomeCents } of incomes) {
+    // oxlint-disable-next-line eslint/no-await-in-loop -- one connection runs one query at a time
+    await transaction
+      .update(periodMembers)
+      .set({ incomeCents })
+      .where(and(eq(periodMembers.groupId, groupId), eq(periodMembers.memberId, memberId), months));
+  }
+}
+
 /** Changes these Members' incomes: all of them, or none. */
 export async function changeIncomes(
   headers: Headers,
   { groupId, incomes }: { groupId: string; incomes: NewIncome[] },
 ): Promise<IncomeSave> {
-  if (!incomes.every(({ incomeCents }) => isStorableCents(incomeCents))) {
-    throw new Error('An income is a whole number of cents, 0 or more.');
-  }
+  checkIncomes(incomes);
   const month = currentMonth();
   const write = { groupId, dates: [month] as [string] };
   const saved = await writeAsMember(headers, write, async (transaction, actor) => {
@@ -53,20 +73,9 @@ export async function changeIncomes(
     if (!(await allCounted(transaction, { groupId, month }, incomes))) {
       return { outcome: 'not-a-member' } as const;
     }
-    for (const { memberId, incomeCents } of incomes) {
-      // oxlint-disable-next-line eslint/no-await-in-loop -- one connection runs one query at a time
-      await transaction
-        .update(periodMembers)
-        .set({ incomeCents })
-        .where(
-          and(
-            eq(periodMembers.groupId, groupId),
-            eq(periodMembers.memberId, memberId),
-            // A new month can start between choosing the date and getting the locks.
-            gte(periodMembers.month, month),
-          ),
-        );
-    }
+    // A new month can start between choosing the date and getting the locks.
+    const months = gte(periodMembers.month, month);
+    await writeIncomes(transaction, { groupId, months }, incomes);
     return { outcome: 'done' } as const;
   });
   return saved;

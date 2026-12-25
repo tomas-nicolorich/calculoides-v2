@@ -1,5 +1,7 @@
-// The save of the category form, for a new category or a change to one.
+// The saves of a category: its form, for a new category or a change to one, and
+// the correction of its amount.
 import { submitCategory, submitNewCategory } from '../../server/categories.functions.ts';
+import { submitAmountCorrection } from '../../server/corrections.functions.ts';
 import { monthRefusal } from '../month/month-refusal.ts';
 import { useSave } from '../use-save.ts';
 import type { fieldsOf } from './category-draft.ts';
@@ -31,6 +33,18 @@ function explain(result: Result): string | null {
     }
   }
   return monthRefusal(result);
+}
+
+/** The Owner's correction of an amount in a past Open Period. */
+export function useAmountCorrection(
+  { groupId, month }: { groupId: string; month: string },
+  onDone: () => void,
+) {
+  return useSave(
+    (input: { categoryId: string; amountCents: number }) =>
+      submitAmountCorrection({ data: { groupId, month, ...input } }),
+    { onDone, explain },
+  );
 }
 
 export function useCategorySave(isNew: boolean, onDone: () => void) {
