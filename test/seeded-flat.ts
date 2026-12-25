@@ -5,6 +5,7 @@ import { loggedInHeaders } from '../scripts/seed-members.ts';
 import { listExpenses } from '../src/server/expense-list.ts';
 import { myGroups, openGroup } from '../src/server/groups.ts';
 import { monthBudget } from '../src/server/months.ts';
+import { listGoals } from '../src/server/savings.ts';
 import { listTransfers } from '../src/server/transfer-list.ts';
 
 const everything = { memberId: null, categoryId: null, page: 1 };
@@ -42,6 +43,11 @@ export async function seededFlat() {
         dates: shown.map((expense) => expense.date),
         payers: new Set(shown.map((expense) => expense.payer.id)),
       };
+    },
+    /** The Savings Goals of the Group with this name, as Ada reads them. */
+    async goals(name: string) {
+      const group = groups.find((kept) => kept.name === name);
+      return (await listGoals(headers, group?.id ?? '')) ?? [];
     },
     async transferCount(month: string) {
       const listed = await listTransfers(headers, { ...everything, groupId, month });
