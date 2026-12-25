@@ -5,6 +5,10 @@ import { Avatar } from '../ui/avatar.tsx';
 import type { ContributionRow } from './goal-view.ts';
 import { OverBalance } from './over-balance.tsx';
 
+/** For a ghost button that stays blue, in both themes and under the pointer. */
+export const blueGhostClass =
+  'text-brand-balance hover:text-brand-balance hover:bg-brand-balance/10 dark:text-brand-balance dark:hover:text-brand-balance dark:hover:bg-brand-balance/20';
+
 /** A row's amount, marked if the Member set it. */
 export function Amount({ amount, isCustomised }: ContributionRow): ReactElement {
   return (

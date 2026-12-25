@@ -2,8 +2,9 @@
 import type { ReactElement } from 'react';
 import { membersOverCeiling } from '../../calculations/savings.ts';
 import { Button } from '../ui/button.tsx';
+import { cn } from '../ui/cn.ts';
 import { AdjustContributions, type AdjustProps } from './adjust-contributions.tsx';
-import { Amount, Contributions } from './contributions.tsx';
+import { Amount, blueGhostClass, Contributions } from './contributions.tsx';
 import { viewOf } from './goal-view.ts';
 
 export function GoalContributions({
@@ -31,7 +32,7 @@ export function GoalContributions({
           <Button
             variant="ghost"
             size="sm"
-            className="h-6 px-2 text-[11px] text-brand-balance hover:bg-brand-balance/10 dark:hover:bg-brand-balance/20"
+            className={cn('h-6 px-2 text-[11px]', blueGhostClass)}
             onClick={onAdjust}
           >
             Adjust

@@ -19,13 +19,11 @@ import {
   untouched,
   type ContributionChange,
 } from './adjustment.ts';
-import { Amount, Contributions } from './contributions.tsx';
+import { Amount, blueGhostClass, Contributions } from './contributions.tsx';
 import { explainContributionsSave } from './explain-goal-save.ts';
 import { lookOf } from './goal-view.ts';
 import type { Goal } from './queries.ts';
 
-const quietClass =
-  'w-full text-brand-balance hover:bg-brand-balance/10 dark:hover:bg-brand-balance/20';
 const answerClass = 'flex-1 font-bold uppercase tracking-widest text-xs';
 
 export interface AdjustProps {
@@ -117,7 +115,7 @@ export function AdjustContributions(props: AdjustProps): ReactElement {
           <Button
             variant="ghost"
             size="sm"
-            className={quietClass}
+            className={cn('w-full', blueGhostClass)}
             disabled={pending}
             onClick={() => {
               const mine = rows.filter((row) => mayChange(row.member));
