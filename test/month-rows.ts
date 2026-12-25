@@ -6,6 +6,7 @@ import { currentMonth } from '../src/calendar/today.ts';
 import { createCategory, editCategory } from '../src/server/categories.ts';
 import { changeIncomes } from '../src/server/incomes.ts';
 import { monthBudget, monthMembers } from '../src/server/months.ts';
+import { categoryDeletionRows } from './category-deletion-rows.ts';
 import { addPastMonth, correctionRows } from './correction-rows.ts';
 import type { flat, MonthFlat, Row } from './flat.ts';
 
@@ -33,6 +34,7 @@ export async function withCategory(group: Awaited<ReturnType<typeof flat>>): Pro
 
 export const monthRows: Row<MonthFlat>[] = [
   ...correctionRows,
+  ...categoryDeletionRows,
   {
     action: 'create a Budget Category',
     allowed: ['Owner', 'Member'],

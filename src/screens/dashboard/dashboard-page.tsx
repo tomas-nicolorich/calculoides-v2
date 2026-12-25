@@ -1,5 +1,6 @@
 import type { ReactElement } from 'react';
 import { BudgetCategories } from '../categories/budget-categories.tsx';
+import { useCategoryDeletion } from '../categories/use-category-deletion.tsx';
 import { useQuickExpense } from '../expenses/recent-expenses.tsx';
 import { NoAccess } from '../groups/no-access.tsx';
 import { ArchivedNotice } from '../month/archived-notice.tsx';
@@ -16,6 +17,7 @@ export function DashboardPage({ groupId }: { groupId: string }): ReactElement {
   const { group, month, isCurrent, isArchived, isPastOpen, select } = useMonth(groupId);
   const expense = useQuickExpense(groupId, month);
   const addExpense = isArchived ? undefined : expense.add;
+  const deletion = useCategoryDeletion(groupId, month);
 
   if (group.data === null) {
     return (
@@ -59,10 +61,12 @@ export function DashboardPage({ groupId }: { groupId: string }): ReactElement {
             month={month}
             isCurrent={isCurrent}
             isPastOpen={isPastOpen}
+            deletion={deletion}
           />
         </div>
       </div>
       {expense.dialog}
+      {deletion.dialog}
     </div>
   );
 }

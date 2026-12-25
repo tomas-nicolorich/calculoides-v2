@@ -3,7 +3,7 @@
 import { useId, useState } from 'react';
 import type { ReactElement } from 'react';
 import { CategoryActions } from './category-actions.tsx';
-import type { Budget, Category, Member } from './category-draft.ts';
+import type { Budget, Category, CategoryDeletion, Member } from './category-draft.ts';
 import { CategoryHeader } from './category-header.tsx';
 import { CategoryQuotas } from './category-quotas.tsx';
 
@@ -14,6 +14,7 @@ export function CategoryRow({
   onEdit,
   onCorrect,
   onTransfer,
+  deletion,
 }: {
   category: Category;
   /** The month the category is in. */
@@ -23,6 +24,8 @@ export function CategoryRow({
   onCorrect: (() => void) | null;
   /** Records a Transfer from a Member, or `null` in a month that takes none. */
   onTransfer: ((giver: Member) => void) | null;
+  /** `null` where nothing can be deleted or kept. */
+  deletion: CategoryDeletion | null;
 }): ReactElement {
   const [open, setOpen] = useState(false);
   const detailsId = useId();
@@ -47,6 +50,7 @@ export function CategoryRow({
             isCurrent={isCurrent}
             onEdit={onEdit}
             onCorrect={onCorrect}
+            deletion={deletion}
           />
         </div>
       )}

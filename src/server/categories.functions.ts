@@ -6,7 +6,15 @@ import {
   type CategoryChange,
   type NewCategory,
 } from './categories.ts';
+import { deleteCategory, keepCategory } from './category-deletion.ts';
 import { flagField, isNull, numberField, selectionField, textField } from './input.ts';
+
+/** One category, in the month that was on screen. */
+const inMonth = (input: { groupId: string; categoryId: string; month: string }) => ({
+  groupId: textField(input, 'groupId'),
+  categoryId: textField(input, 'categoryId'),
+  month: textField(input, 'month'),
+});
 
 const fields = (input: NewCategory | CategoryChange) => ({
   groupId: textField(input, 'groupId'),
@@ -30,3 +38,11 @@ export const submitCategory = createServerFn({ method: 'POST' })
     selection: isNull(input, 'selection') ? null : selectionField(input, 'selection'),
   }))
   .handler(({ data }) => editCategory(getRequestHeaders(), data));
+
+export const submitCategoryDeletion = createServerFn({ method: 'POST' })
+  .validator(inMonth)
+  .handler(({ data }) => deleteCategory(getRequestHeaders(), data));
+
+export const submitKeptCategory = createServerFn({ method: 'POST' })
+  .validator(inMonth)
+  .handler(({ data }) => keepCategory(getRequestHeaders(), data));

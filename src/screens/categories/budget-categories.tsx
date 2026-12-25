@@ -8,7 +8,7 @@ import { monthBudgetQuery } from '../month/queries.ts';
 import { useTransferDialog } from '../transfers/transfer-dialog.tsx';
 import { DataCard } from '../ui/data-card.tsx';
 import { CategoryDialog } from './category-dialog.tsx';
-import type { Budget, Category } from './category-draft.ts';
+import type { Budget, Category, CategoryDeletion } from './category-draft.ts';
 import { CategoriesSkeleton, CategoryList } from './category-list.tsx';
 import { CorrectAmountDialog } from './correct-amount-dialog.tsx';
 
@@ -31,11 +31,13 @@ export function BudgetCategories({
   month,
   isCurrent,
   isPastOpen,
+  deletion,
 }: {
   groupId: string;
   month: string;
   isCurrent: boolean;
   isPastOpen: boolean;
+  deletion: CategoryDeletion;
 }): ReactElement {
   const query = useQuery(monthBudgetQuery(groupId, month));
   // Kept after closing, so that the closing dialog keeps what it shows.
@@ -75,6 +77,7 @@ export function BudgetCategories({
             onCorrect={isPastOpen && data.role === 'owner' ? openCorrection : null}
             // Both kinds of Open Period take Transfers.
             onTransfer={isCurrent || isPastOpen ? transfer.record : null}
+            deletion={isCurrent && data.role === 'owner' ? deletion : null}
           />
         )}
       </DataCard>
