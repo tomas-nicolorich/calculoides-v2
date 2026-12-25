@@ -26,9 +26,17 @@ bun run check:quick                # format, lint, types, Fallow; also runs on e
 bun run check                      # plus tests, build and the browser tests
 ```
 
+Every failed test is kept in `.check/failures.log`, so one that fails only sometimes can still be found after the next run.
+
 After changing `src/database/schema.ts`, run `bun run db:generate`.
 
-`main` takes changes only through pull requests, and GitHub runs `bun run check` on each one. Merging deploys nothing.
+`bun run shots /expenses /login` builds the app and takes pictures of those pages with the made-up data, on desktop and phone, light and dark. A Group's page opens the seeded "Example flat".
+
+- `--click "New Category"` presses a button first, and can be repeated.
+- `--out <folder>` says where the pictures go.
+- `--no-build` uses the last build.
+
+`main` takes changes only through pull requests, and GitHub runs the same checks as `bun run check` on each one, split into parallel jobs. Commit messages, merges included, follow [Conventional Commits](https://www.conventionalcommits.org). Merging deploys nothing.
 
 ## Deploy
 

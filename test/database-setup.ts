@@ -9,6 +9,15 @@ beforeEach(() => {
   vi.spyOn(process.stdout, 'write').mockReturnValue(true);
 });
 
+// Better Auth warns about every wrong password a test types. A test that checks
+// what is logged puts its own spy on top of this; anything else still shows. It
+// is no spy itself, because `vi.restoreAllMocks` would remove it.
+const writeError = process.stderr.write.bind(process.stderr);
+Object.assign(process.stderr, {
+  write: (text: string | Uint8Array) =>
+    String(text).startsWith('Better Auth warn: ') || writeError(text),
+});
+
 const outbox = await mkdtemp(join(tmpdir(), 'calculoides-outbox-'));
 afterAll(() => rm(outbox, { recursive: true, force: true }));
 

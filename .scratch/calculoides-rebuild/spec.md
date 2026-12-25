@@ -467,7 +467,7 @@ The six journeys:
 |---|---|
 | Every commit | Oxfmt check, Oxlint with type-aware rules, type check and Fallow, on the whole project |
 | `bun run check` | The same, plus all tests, the build and the six journeys |
-| Pull requests, on GitHub | `bun run check`, which must pass before merging |
+| Pull requests, on GitHub | The same as `bun run check`, in parallel jobs, which must pass before merging |
 | `bun run deploy` | `bun run check` first |
 
 - Every enabled Oxlint rule is an error. An exception names its rule and gives a reason.

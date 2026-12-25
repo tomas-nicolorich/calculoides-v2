@@ -1,0 +1,14 @@
+#!/bin/sh
+# Refuses a commit whose first line isn't a conventional commit, merges included.
+set -eu
+
+# Git drops comment lines only after this hook.
+subject=$(grep -v '^#' "$1" | grep -m 1 . || true)
+types='feat|fix|docs|test|refactor|chore|ci|build|perf|style|revert'
+
+if ! printf '%s\n' "$subject" | grep -Eq "^($types)(\([a-z0-9-]+\))?!?: [^ ]"; then
+  echo "Not a conventional commit: $subject" >&2
+  echo "Write \"<type>: <what it does>\", with one of these types: $types" >&2
+  echo "For a merge: git merge -m \"chore: merge <branch> into <branch>\" <branch>" >&2
+  exit 1
+fi

@@ -43,8 +43,8 @@ export async function createThrowawayDatabase(run: string): Promise<string> {
 }
 
 export async function dropThrowawayDatabases(run: string): Promise<void> {
-  const server = new Client({ connectionString: localDatabaseUrl });
-  await server.connect();
+  // A pool, because one connection can't take the drops below at the same time.
+  const server = new Pool({ connectionString: localDatabaseUrl });
   const { rows } = await server.query<{ datname: string }>(
     'select datname from pg_database where starts_with(datname, $1)',
     [run],

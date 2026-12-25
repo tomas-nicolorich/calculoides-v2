@@ -11,6 +11,7 @@
     "vitest",
     "node"
   ],
+  "jsPlugins": ["./scripts/lint-rules.ts"],
   "categories": {
     "correctness": "error",
     "suspicious": "error",
@@ -47,6 +48,12 @@
       "error",
       { "max": 150, "skipBlankLines": true, "skipComments": true }
     ],
+
+    // The default, 10, made agents split files only to pass it.
+    "import/max-dependencies": ["error", { "max": 15 }],
+
+    // This project's own rules, in scripts/lint-rules.ts.
+    "calculoides/disable-reason": "error",
 
     // Safety rules from `restriction` and `style`.
     "typescript/no-explicit-any": "error",
@@ -110,6 +117,20 @@
     "import/no-default-export": "error"
   },
   "overrides": [
+    {
+      // What Users read.
+      "files": ["src/screens/**", "src/routes/**", "src/email/**"],
+      "rules": { "calculoides/glossary-words": "error" }
+    },
+    {
+      "files": ["src/**", "scripts/**"],
+      "rules": { "calculoides/one-clock": "error" }
+    },
+    {
+      // The one file that knows the time zone, and tests that set a date.
+      "files": ["src/calendar/today.ts", "**/*.test.ts", "**/*.test.tsx", "scripts/lint-rules.ts"],
+      "rules": { "calculoides/one-clock": "off", "calculoides/glossary-words": "off" }
+    },
     {
       // The first three mostly flag mocks. Test files may run long.
       "files": ["**/*.test.ts", "**/*.test.tsx"],
