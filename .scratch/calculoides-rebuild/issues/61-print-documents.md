@@ -24,9 +24,15 @@ Any Member prints a month's plan before spending, or its full report once it is 
 
 ## Comments
 
+### The Print buttons
+
+- A button loads the month again, reads "Loading…" and then prints what came back.
+- If the Archive was undone meanwhile, "Print Monthly Report" prints nothing and the page says the month is open again.
+- If the load fails, the document prints what the page holds, with "Couldn't refresh. These figures may be out of date." at its top.
+
 ### Printing from the browser's own menu
 
-- **A month's page** gives the document alone: the Monthly Report if the month is archived, and the Monthly Plan if not. After a Print button on that page, the menu repeats that button's document. The date is the day of printing.
+- **A month's page** gives the document alone: the Monthly Report if the month is archived, and the Monthly Plan if not. After a Print button on that page, the menu repeats that button's document. The date is the day of printing. The menu loads nothing: it prints what the page holds, with the "Couldn't refresh" line after a failed load.
 - **Every other screen** prints as it looks, in light colours, without the sidebar, the phone's bars or an open dialog. Buttons stay, portrait paper gets the phone layout, and a paged list prints the page shown.
 
 ### For Tomas to review
@@ -42,4 +48,5 @@ Any Member prints a month's plan before spending, or its full report once it is 
 ### For later tickets
 
 - The documents are in `src/screens/history/documents/`, their figures in `src/calculations/documents.ts`.
-- `dark:` classes and the `.dark` colours apply to screens only. Browser tests print with `print()` in `e2e/printing.ts`.
+- `dark:` classes and the `.dark` colours apply to screens only. Browser tests print with `print()` in `e2e/printing.ts`, and fail or hold loads with `e2e/loads.ts`.
+- The month's read (`fullMonth`) gives the Group's name, so a month's page needs no load of the Group.

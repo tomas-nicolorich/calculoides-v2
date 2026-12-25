@@ -28,7 +28,8 @@ The Owner closes a month that has ended, everyone sees its final Settlements, an
 
 ### For Tomas to review
 
-- "Undo" in the message after archiving opens the same dialog as "Undo Archive". The message stays until you press "Dismiss" or leave the page. Nothing announces an undo.
+- "Undo" in the message after archiving opens the same dialog as "Undo Archive". The message stays until you press "Dismiss" or leave the page. Only the Owner gets "Undo" in it. Nothing announces an undo.
+- If the reload after an Archive or an undo fails, the badge, the buttons and the message still say what was done. The figures stay as before, under "Couldn't refresh", and no Monthly Report is offered until a load succeeds.
 - The Owner can also archive an ended month without records, from its page. The notice never lists it.
 - The notice lists the oldest month first, and "Review" adds the year when it isn't this one.
 - The Archive dialog loads the month's figures again as it opens. "Archive" stays disabled if that load fails.
