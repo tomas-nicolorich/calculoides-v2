@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { readDirectDatabaseUrl, readSettings } from './settings.ts';
+import { readDirectDatabaseUrl, readMoveAddresses, readSettings } from './settings.ts';
 
 const complete = {
   DATABASE_URL: 'postgres://app@db/calculoides',
@@ -53,5 +53,81 @@ describe('settings', () => {
     expect(readDirectDatabaseUrl({ DATABASE_URL_UNPOOLED: 'postgres://app@db/calculoides' })).toBe(
       'postgres://app@db/calculoides',
     );
+  });
+});
+
+function read(from: string | undefined, to: string | undefined, more = {}) {
+  return readMoveAddresses({ OLD_DATABASE_URL: from, NEW_DATABASE_URL: to, ...more });
+}
+
+describe('the addresses the import reads and writes', () => {
+  const old = 'postgres://reader:hunter2@db.made-up.supabase.co:5432/postgres';
+  const oldAddress = `${old}?sslmode=verify-full&sslrootcert=supabase.crt`;
+  const newAddress =
+    'postgresql://app:hunter2@ep-made-up.aws.neon.tech/neondb?sslmode=verify-full&channel_binding=require';
+  const local = 'postgres://postgres@localhost:54329/old';
+
+  it('reads both, without any of the app settings', () => {
+    expect(read(oldAddress, newAddress)).toStrictEqual({
+      oldDatabaseUrl: oldAddress,
+      newDatabaseUrl: newAddress,
+    });
+  });
+
+  it('needs both, naming the one that is missing', () => {
+    expect(() => read(undefined, newAddress)).toThrow('OLD_DATABASE_URL');
+    expect(() => read(oldAddress, '')).toThrow('NEW_DATABASE_URL');
+  });
+
+  it('allows a local database without TLS', () => {
+    expect(() => read(local, 'postgres://postgres@127.0.0.1:54329/new')).not.toThrow();
+  });
+
+  it.each([
+    '',
+    '?sslmode=require',
+    '?sslmode=verify-ca',
+    '?sslmode=disable',
+    '?sslmode=no-verify',
+    '?ssl=true',
+    '?sslmode=verify-full&sslmode=disable',
+    '?sslmode=verify-full&uselibpqcompat=true',
+    '?sslmode=verify-full&host=elsewhere.example.com',
+  ])('refuses a remote address that ends in "%s"', (ending) => {
+    expect(() => read(`${old}${ending}`, newAddress)).toThrow('OLD_DATABASE_URL');
+    expect(() => read(oldAddress, `${old}${ending}`)).toThrow('NEW_DATABASE_URL');
+  });
+
+  it('refuses to turn certificate checks off, also for a local database', () => {
+    expect(() => read(`${local}?sslmode=no-verify`, newAddress)).toThrow('certificate');
+    expect(() => read(oldAddress, newAddress, { NODE_TLS_REJECT_UNAUTHORIZED: '0' })).toThrow(
+      'NODE_TLS_REJECT_UNAUTHORIZED',
+    );
+  });
+
+  it('refuses the same database twice, however it is written', () => {
+    expect(() => read(local, 'postgresql://other@127.0.0.1:54329/old?sslmode=disable')).toThrow(
+      'same database',
+    );
+    const again = 'postgres://app@DB.made-up.supabase.co/postgres?sslmode=verify-full';
+    expect(() => read(oldAddress, again)).toThrow('same database');
+  });
+
+  it.each([
+    'db.made-up.supabase.co',
+    'postgres://reader:hunter2#@db.made-up.supabase.co/postgres',
+    'postgres:///postgres',
+    'https://reader:hunter2@db.made-up.supabase.co/postgres',
+  ])('never puts an address it refuses into the message: %s', (address) => {
+    let message = '';
+    try {
+      read(address, newAddress);
+    } catch (error) {
+      message = String(error);
+    }
+
+    expect(message).toContain('OLD_DATABASE_URL');
+    expect(message).not.toContain('hunter2');
+    expect(message).not.toContain('supabase');
   });
 });
