@@ -3,10 +3,11 @@ import type { ReactElement } from 'react';
 import { Plus } from 'lucide-react';
 import { byAmount } from '../../calculations/category.ts';
 import { Button } from '../ui/button.tsx';
+import { cn } from '../ui/cn.ts';
 import type { Budget, Category, Member } from '../month/queries.ts';
 import { Skeleton } from '../ui/skeleton.tsx';
 import type { CategoryDeletion } from './category-draft.ts';
-import { CategoryRow } from './category-row.tsx';
+import { categoryListClass, CategoryRow, categoryRowClass } from './category-row.tsx';
 
 function NewCategory({ onClick }: { onClick: () => void }): ReactElement {
   return (
@@ -69,7 +70,7 @@ export function CategoryList({
         </p>
         {add}
       </div>
-      <ul aria-label="Categories" className="flex flex-col gap-2">
+      <ul aria-label="Categories" className={categoryListClass}>
         {budget.categories.toSorted(byAmount).map((category) => (
           <CategoryRow
             key={category.id}
@@ -107,18 +108,20 @@ export function CategoriesSkeleton(): ReactElement {
         <Skeleton className="h-4 w-56" />
         <Skeleton className="h-8 w-28 rounded-xl" />
       </div>
-      {['first', 'second', 'third'].map((row) => (
-        <div
-          key={row}
-          className="flex items-center gap-3 rounded-2xl border border-slate-100 p-4 dark:border-slate-800"
-        >
-          <Skeleton className="h-10 w-10 flex-none rounded-xl" />
-          <div className="flex-1 space-y-2">
-            <Skeleton className="h-4 w-32" />
-            <Skeleton className="h-2 w-full rounded-full" />
+      <div className={categoryListClass}>
+        {['first', 'second', 'third'].map((row) => (
+          <div
+            key={row}
+            className={cn(categoryRowClass, 'flex items-center gap-3 px-6 py-4 md:px-4')}
+          >
+            <Skeleton className="h-10 w-10 flex-none rounded-xl" />
+            <div className="flex-1 space-y-2">
+              <Skeleton className="h-4 w-32" />
+              <Skeleton className="h-2 w-full rounded-full" />
+            </div>
           </div>
-        </div>
-      ))}
+        ))}
+      </div>
     </div>
   );
 }

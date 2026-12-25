@@ -36,7 +36,7 @@ export function CategoryHeader({
       aria-expanded={open}
       aria-controls={open ? detailsId : undefined}
       onClick={onToggle}
-      className="flex w-full cursor-pointer items-center gap-3 p-4 text-left transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-balance dark:hover:bg-slate-800/40"
+      className="flex w-full cursor-pointer items-center gap-3 px-6 py-4 text-left md:px-4 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-balance dark:hover:bg-slate-800/40"
     >
       <CategoryIcon icon={category.icon} />
       <span className="min-w-0 flex-1">

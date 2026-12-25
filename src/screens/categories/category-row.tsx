@@ -3,10 +3,21 @@
 import { useId, useState } from 'react';
 import type { ReactElement } from 'react';
 import type { Budget, Category, Member } from '../month/queries.ts';
+import { cn } from '../ui/cn.ts';
 import { CategoryActions } from './category-actions.tsx';
 import type { CategoryDeletion } from './category-draft.ts';
 import { CategoryHeader } from './category-header.tsx';
 import { CategoryQuotas } from './category-quotas.tsx';
+
+/**
+ * The list on phones runs from edge to edge of its card (`p-6`), with a line
+ * between the rows, like the Expenses. From `md` up each row is a box.
+ */
+export const categoryListClass =
+  'flex flex-col border-slate-100 max-md:-mx-6 max-md:border-t md:gap-2 dark:border-slate-800';
+
+export const categoryRowClass =
+  'border-slate-100 max-md:border-b max-md:last:border-b-0 md:rounded-2xl md:border dark:border-slate-800';
 
 export function CategoryRow({
   groupId,
@@ -34,7 +45,7 @@ export function CategoryRow({
   const detailsId = useId();
 
   return (
-    <li className="overflow-hidden rounded-2xl border border-slate-100 dark:border-slate-800">
+    <li className={cn(categoryRowClass, 'overflow-hidden')}>
       <CategoryHeader
         category={category}
         budget={budget}
@@ -46,7 +57,7 @@ export function CategoryRow({
         }}
       />
       {open && (
-        <div id={detailsId} className="space-y-3 px-4 pb-4">
+        <div id={detailsId} className="space-y-3 px-6 pb-4 md:px-4">
           <CategoryQuotas category={category} budget={budget} onTransfer={onTransfer} />
           <CategoryActions
             groupId={groupId}
