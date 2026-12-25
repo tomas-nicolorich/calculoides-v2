@@ -1,7 +1,8 @@
 // The fields of an Expense's form.
 import type { ReactElement } from 'react';
 import { choiceName } from '../member-names.ts';
-import { MonthFieldsSkeleton, Problem, RecordAmountField } from '../records/record-fields.tsx';
+import { MonthFieldsSkeleton, Problem } from '../records/record-fields.tsx';
+import { AmountField } from '../ui/amount-field.tsx';
 import { DateField } from '../ui/date-field.tsx';
 import { Field } from '../ui/form.tsx';
 import { Input } from '../ui/input.tsx';
@@ -111,8 +112,10 @@ export function ExpenseFields({
         />
       </Field>
       <div className="grid grid-cols-2 items-start gap-4">
-        <RecordAmountField
+        <AmountField
           id="expense-amount"
+          label="Amount (€)"
+          isAboveZero
           value={draft.amount}
           pending={pending}
           onChange={(amount) => {

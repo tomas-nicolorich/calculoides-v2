@@ -8,6 +8,7 @@ import { auth } from '../src/server/auth.ts';
 import { changeIncomes } from '../src/server/incomes.ts';
 import { acceptInvitation } from '../src/server/invitation-answers.ts';
 import { invite, listInvitations } from '../src/server/invitations.ts';
+import { check } from './seed-check.ts';
 
 export async function loggedInHeaders(email: string, password: string): Promise<Headers> {
   const { headers } = await auth.api.signInEmail({
@@ -59,8 +60,6 @@ export async function setOwnIncome(
     throw new Error('The User is not a Member.');
   }
   const incomes = [{ memberId: member.id, incomeCents }];
-  const { outcome } = await changeIncomes(headers, { groupId, month: currentMonth(), incomes });
-  if (outcome !== 'done') {
-    throw new Error(`The income can't be seeded: ${outcome}.`);
-  }
+  const month = currentMonth();
+  check('The income', await changeIncomes(headers, { groupId, month, incomes }));
 }

@@ -1,15 +1,10 @@
 // One Member's line in the income form.
 import type { ReactElement } from 'react';
-import {
-  amountText,
-  centsOf,
-  formatMoney,
-  formatPercentage,
-  largestAmount,
-} from '../../money/money.ts';
+import { amountText, centsOf, formatMoney, formatPercentage } from '../../money/money.ts';
+import { isRowField } from '../member-rows.ts';
 import type { Member } from '../month/queries.ts';
+import { RowAmountInput } from '../ui/amount-field.tsx';
 import { Avatar } from '../ui/avatar.tsx';
-import { Input } from '../ui/input.tsx';
 
 /** A Member's row as the form has it now. */
 interface Row {
@@ -29,8 +24,7 @@ export function rowsOf(members: Member[], drafts: Record<string, string>, isOwne
       member,
       text: draft ?? amountText(member.income),
       typed: draft === undefined ? member.income : centsOf(draft.trim()),
-      // A row that was typed in stays a field, so that it can still be copied.
-      editable: isOwner || member.isSelf || draft !== undefined,
+      editable: isRowField(member, { isOwner, isTyped: draft !== undefined }),
     };
   });
 }
@@ -60,21 +54,13 @@ export function IncomeRow({
       </span>
       {editable ? (
         <span className="w-32 flex-none">
-          <Input
-            type="number"
-            inputMode="decimal"
-            min="0"
-            max={largestAmount}
-            step="0.01"
+          <RowAmountInput
+            label={`Income for ${member.name}`}
             prefix="€"
-            aria-label={`Income for ${member.name}`}
-            aria-invalid={typed === null}
             value={text}
-            readOnly={readOnly}
-            onChange={(event) => {
-              onType(event.target.value);
-            }}
-            className="h-8 font-mono text-xs tabular-nums [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+            isWrong={typed === null}
+            pending={readOnly}
+            onChange={onType}
           />
         </span>
       ) : (

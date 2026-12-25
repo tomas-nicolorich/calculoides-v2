@@ -25,7 +25,7 @@ const rules = {
   'see-members': anyMember,
   // Every Period, open or archived.
   'see-months': anyMember,
-  // From the Current Period on. See server/incomes.ts for which of the two it is.
+  // From the Current Period on. `mayChangeRows` says which of the two it is.
   'change-own-income': anyMember,
   'change-others-income': ownerOnly,
   // Both from the Current Period on. A new name shows in every Open Period.
@@ -48,6 +48,13 @@ const rules = {
   'delete-all-records': ownerOnly,
   // Needed as well to record a Transfer with someone who has left the Group.
   'record-for-former-member': ownerOnly,
+  // Savings Goals belong to no month.
+  'create-goal': anyMember,
+  'edit-goal': anyMember,
+  'delete-goal': ownerOnly,
+  // Customising and resetting alike. `mayChangeRows` says which of the two it is.
+  'change-own-contribution': anyMember,
+  'change-others-contribution': ownerOnly,
   'leave-group': anyMember,
   'rename-group': ownerOnly,
   'change-owner': ownerOnly,
@@ -64,4 +71,16 @@ export function may(
   inNameOf: readonly string[] = [],
 ): boolean {
   return actor !== null && rules[action](actor, inNameOf);
+}
+
+/**
+ * For a save of several Members' rows at once, which is one action when they are
+ * all the actor's own and another when any is someone else's.
+ */
+export function mayChangeRows(
+  actor: Actor,
+  memberIds: readonly string[],
+  { own, others }: { own: Action; others: Action },
+): boolean {
+  return may(actor, memberIds.every((id) => id === actor.memberId) ? own : others);
 }

@@ -3,7 +3,8 @@ import type { ReactElement } from 'react';
 import { monthAndYear } from '../../calendar/months.ts';
 import { formatMoney } from '../../money/money.ts';
 import { firstName } from '../member-names.ts';
-import { MonthFieldsSkeleton, Problem, RecordAmountField } from '../records/record-fields.tsx';
+import { MonthFieldsSkeleton, Problem } from '../records/record-fields.tsx';
+import { AmountField } from '../ui/amount-field.tsx';
 import { DateField } from '../ui/date-field.tsx';
 import type { TransferChoices, TransferDraft } from './transfer-draft.ts';
 import { TransferSide } from './transfer-side.tsx';
@@ -103,8 +104,10 @@ export function TransferFields({
         <Parties choices={choices} onChange={onChange} />
       )}
       <div className="grid grid-cols-2 items-start gap-4">
-        <RecordAmountField
+        <AmountField
           id="transfer-amount"
+          label="Amount (€)"
+          isAboveZero
           value={draft.amount}
           pending={pending}
           onChange={(amount) => {

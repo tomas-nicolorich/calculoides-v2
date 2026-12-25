@@ -37,10 +37,15 @@ async function leftIn(groupId: string): Promise<string[]> {
   return rows.map(({ name, isOwner }) => (isOwner ? `${name} *` : name));
 }
 
-/** A Group, and what Olga and Mel can send about it. */
+/**
+ * A Group, and what Olga and Mel can send about it. It has its months already:
+ * otherwise `inTurn` finds the first request creating them, a transaction of its
+ * own, and the second one can then overtake it.
+ */
 async function sent(options?: { withOtto: boolean }) {
   const group = await rentFlat(options);
   const { groupId, people, mel } = group;
+  await createMissingPeriods([groupId]);
   return {
     ...group,
     olgaLeaves: () => confirmLeaving(people.Owner.headers, { groupId, nextOwnerId: mel }),
@@ -212,7 +217,6 @@ describe('a departure asked for as the month turns', () => {
     vi.setSystemTime(new Date('2026-04-30T21:59:00Z'));
     const group = await sent();
     const { groupId, olga, mel } = group;
-    await createMissingPeriods([groupId]);
     const { release } = await holdingTheGroup(groupId);
     const departing = group[depart]();
     await untilWaiting(1);

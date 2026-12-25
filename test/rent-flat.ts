@@ -38,15 +38,18 @@ export async function rentFlat({ withOtto = false } = {}) {
   };
 }
 
-/** A Savings Goal in which each of these Members saves an amount of their own. */
-export async function goalWith(groupId: string, memberIds: string[]): Promise<void> {
+/** A Savings Goal in which each of these Members saves an amount of their own. Returns its ID. */
+export async function goalWith(groupId: string, memberIds: string[]): Promise<string> {
   const goalId = randomUUID();
   await database
     .insert(savingsGoals)
     .values({ id: goalId, groupId, name: 'Sofa', targetCents: 100, targetMonth: '2026-09-01' });
-  await database
-    .insert(customContributions)
-    .values(memberIds.map((memberId) => ({ groupId, goalId, memberId, amountCents: 5 })));
+  if (memberIds.length > 0) {
+    await database
+      .insert(customContributions)
+      .values(memberIds.map((memberId) => ({ groupId, goalId, memberId, amountCents: 5 })));
+  }
+  return goalId;
 }
 
 /** Who has a customised Contribution in the Group, once for each. */
