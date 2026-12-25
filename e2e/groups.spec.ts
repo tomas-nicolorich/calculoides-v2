@@ -312,11 +312,19 @@ test("nobody but its Members can read a Group, on screen or from the server's fu
   const list = await listed;
   const groupPath = await card(page, 'Secret hideout').getAttribute('href');
   const groupId = groupPath?.split('/').at(-1) ?? '';
-  const opened = page.waitForRequest(
-    (request) => request.url().includes('_serverFn') && request.url().includes(groupId),
-  );
+  // The Group's page reads the Group, and then its month, which has its Members.
+  const answerWith = (word: string) =>
+    page.waitForResponse(
+      async (response) =>
+        response.url().includes(groupId) && (await response.text()).includes(word),
+    );
+  const opened = answerWith('Secret hideout');
+  const counted = answerWith('isSelf');
   await openGroup(page, 'Secret hideout');
-  const open = await opened;
+  const answer = await opened;
+  const open = answer.request();
+  const monthAnswer = await counted;
+  const month = monthAnswer.request();
 
   const outsider = await browser.newContext({ baseURL: app.url });
   const outsiderPage = await outsider.newPage();
@@ -336,6 +344,9 @@ test("nobody but its Members can read a Group, on screen or from the server's fu
     expect(anonymous).toContain('Something went wrong on the server.');
     expect(app.errors()).toContain('Not logged in.');
   }
+  expect(await replay(page.context().request, month)).toContain('isSelf');
+  expect(await replay(outsider.request, month)).not.toContain('isSelf');
+  expect(await replay(stranger.request, month)).not.toContain('isSelf');
 
   for (const address of [String(groupPath), `/dashboard/${randomUUID()}`, '/dashboard/nonsense']) {
     // oxlint-disable-next-line eslint/no-await-in-loop -- one tab, three visits

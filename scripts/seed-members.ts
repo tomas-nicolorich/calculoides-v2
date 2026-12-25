@@ -1,10 +1,10 @@
 // How a seeded Group gets its Members and their incomes.
 import { and, eq } from 'drizzle-orm';
-import { currentMonth } from '../src/calendar/today.ts';
-import { members, periodMembers } from '../src/database/schema.ts';
-import { writeToPeriods } from '../src/periods/write.ts';
+import { database } from '../src/database/database.ts';
+import { members } from '../src/database/schema.ts';
 import { logOut } from '../src/server/accounts.ts';
 import { auth } from '../src/server/auth.ts';
+import { changeIncomes } from '../src/server/incomes.ts';
 import { acceptInvitation } from '../src/server/invitation-answers.ts';
 import { invite, listInvitations } from '../src/server/invitations.ts';
 
@@ -44,33 +44,22 @@ export async function join(
   await logOut(headers);
 }
 
-/** Sets a Member's income in the Current Period. No screen changes one yet. */
-export async function setIncome(
+/** The User sets their own income in the Current Period. */
+export async function setOwnIncome(
+  headers: Headers,
   groupId: string,
-  userId: string,
-  incomeCents: number,
+  { userId, incomeCents }: { userId: string; incomeCents: number },
 ): Promise<void> {
-  const month = currentMonth();
-  const written = await writeToPeriods(groupId, [month], async (transaction) => {
-    const [member] = await transaction
-      .select({ id: members.id })
-      .from(members)
-      .where(and(eq(members.groupId, groupId), eq(members.userId, userId)));
-    if (member === undefined) {
-      throw new Error('The User is not a Member.');
-    }
-    await transaction
-      .update(periodMembers)
-      .set({ incomeCents })
-      .where(
-        and(
-          eq(periodMembers.groupId, groupId),
-          eq(periodMembers.month, month),
-          eq(periodMembers.memberId, member.id),
-        ),
-      );
-  });
-  if (written.outcome !== 'written') {
-    throw new Error(`${written.month} can't be seeded: it is ${written.outcome}.`);
+  const [member] = await database
+    .select({ id: members.id })
+    .from(members)
+    .where(and(eq(members.groupId, groupId), eq(members.userId, userId)));
+  if (member === undefined) {
+    throw new Error('The User is not a Member.');
+  }
+  const incomes = [{ memberId: member.id, incomeCents }];
+  const { outcome } = await changeIncomes(headers, { groupId, incomes });
+  if (outcome !== 'done') {
+    throw new Error(`The income can't be seeded: ${outcome}.`);
   }
 }

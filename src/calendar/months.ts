@@ -8,6 +8,22 @@ export function isDay(text: string): boolean {
   return /^\d{4}-\d{2}-\d{2}$/u.test(text);
 }
 
+/** Whether the text is a month, written as its first day. */
+export function isMonth(text: string): boolean {
+  return /^\d{4}-(?:0[1-9]|1[0-2])-01$/u.test(text);
+}
+
+/** `2026-03`: how a month is written in a page's address. */
+export function monthInAddress(month: string): string {
+  return month.slice(0, -3);
+}
+
+/** The month that an address names, or nothing if it doesn't name one. */
+export function monthOfAddress(text: string): string | null {
+  const month = `${text}-01`;
+  return isMonth(month) ? month : null;
+}
+
 /** The month a day is in. */
 export function monthOf(day: string): string {
   return `${day.slice(0, 7)}-01`;
@@ -44,6 +60,11 @@ export function monthName(month: string): string {
 /** The year a month is in, for example "2026". */
 export function yearOf(month: string): string {
   return month.slice(0, -6);
+}
+
+/** The month with its year, for example "March 2026". */
+export function monthAndYear(month: string): string {
+  return `${monthName(month)} ${yearOf(month)}`;
 }
 
 /** The month that many months later. */

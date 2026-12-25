@@ -5,11 +5,13 @@ import type { Period } from '../calculations/period.ts';
 import type { Transaction } from '../database/database.ts';
 import {
   expenses,
+  members,
   periodCategories,
   periodCategoryMembers,
   periodMembers,
   periods,
   transfers,
+  users,
 } from '../database/schema.ts';
 
 function byMonth<Row extends { month: string }>(rows: Row[]): (month: string) => Row[] {
@@ -59,6 +61,64 @@ function periodFrom(rows: Awaited<ReturnType<typeof rowsOf>>, month: string): Pe
       amount: amountCents,
     })),
   };
+}
+
+/** A Member as one month counts them. */
+export interface MonthMember {
+  id: string;
+  name: string;
+  income: number;
+  /** They have left the Group, in that month or since. */
+  isFormer: boolean;
+}
+
+/** One month of a Group, with its Members named, in the order they joined. */
+export interface Month extends Period {
+  members: MonthMember[];
+}
+
+/** The Members a month counts. Their order gives each their colour on screen. */
+async function membersIn(
+  transaction: Transaction,
+  groupId: string,
+  month: string,
+): Promise<MonthMember[]> {
+  const counted = await transaction
+    .select({
+      id: members.id,
+      name: users.name,
+      income: periodMembers.incomeCents,
+      leftAt: members.leftAt,
+    })
+    .from(periodMembers)
+    .innerJoin(members, eq(members.id, periodMembers.memberId))
+    .innerJoin(users, eq(users.id, members.userId))
+    .where(and(eq(periodMembers.groupId, groupId), eq(periodMembers.month, month)))
+    .orderBy(asc(members.joinedAt), asc(members.id));
+  return counted.map(({ id, name, income, leftAt }) => ({
+    id,
+    name,
+    income,
+    isFormer: leftAt !== null,
+  }));
+}
+
+/**
+ * One month of a Group, open or archived, or nothing if the Group has no Period
+ * for it. Like `openPeriods`, it needs a "repeatable read" transaction, with the
+ * missing months created before it.
+ */
+export async function readMonth(
+  transaction: Transaction,
+  groupId: string,
+  month: string,
+): Promise<Month | null> {
+  const wanted = and(eq(periods.groupId, groupId), eq(periods.month, month));
+  if ((await transaction.$count(periods, wanted)) === 0) {
+    return null;
+  }
+  const rows = await rowsOf(transaction, groupId, [month]);
+  return { ...periodFrom(rows, month), members: await membersIn(transaction, groupId, month) };
 }
 
 /**

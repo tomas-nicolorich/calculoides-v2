@@ -1,0 +1,28 @@
+// What screens load about one month of a Group. The keys hold the Group and the
+// month, so that one's figures never show under another's, and they are under the
+// Group's key, so that a save and the Reload button load them again. A section of
+// its own gets a query of its own here, under `monthKey`.
+import { queryOptions } from '@tanstack/react-query';
+import { fetchMonthBudget, fetchMonthMembers } from '../../server/months.functions.ts';
+import { groupsKey } from '../groups/queries.ts';
+
+/** Everything about one month, like `2026-03-01`, is under this key. */
+function monthKey(groupId: string, month: string) {
+  return [...groupsKey, groupId, 'months', month] as const;
+}
+
+/** Who the month counts, with their incomes. */
+export function monthMembersQuery(groupId: string, month: string) {
+  return queryOptions({
+    queryKey: [...monthKey(groupId, month), 'members'],
+    queryFn: () => fetchMonthMembers({ data: { groupId, month } }),
+  });
+}
+
+/** Everything the month holds, as the calculations take it. */
+export function monthBudgetQuery(groupId: string, month: string) {
+  return queryOptions({
+    queryKey: [...monthKey(groupId, month), 'budget'],
+    queryFn: () => fetchMonthBudget({ data: { groupId, month } }),
+  });
+}

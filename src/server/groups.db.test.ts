@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { eq, sql } from 'drizzle-orm';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { signedIn } from '../../test/users.ts';
-import { secondsFromNow } from '../calendar/today.ts';
+import { currentMonth, secondsFromNow } from '../calendar/today.ts';
 import { database } from '../database/database.ts';
 import { groups, members, periodMembers, periods, users } from '../database/schema.ts';
 import { currentUser } from './accounts.ts';
@@ -195,11 +195,17 @@ describe('creating again with the same ID', () => {
 });
 
 describe('reading a Group', () => {
-  it('gives a Member its name', async () => {
+  it('gives a Member its name and its months', async () => {
     const ada = await newUser('Ada');
     const id = await created(ada, 'Flat');
+    const month = currentMonth();
 
-    await expect(openGroup(ada, id)).resolves.toStrictEqual({ id, name: 'Flat' });
+    await expect(openGroup(ada, id)).resolves.toStrictEqual({
+      id,
+      name: 'Flat',
+      currentMonth: month,
+      months: [{ month, isArchived: false }],
+    });
   });
 
   it('gives an outsider nothing, like a Group that does not exist', async () => {

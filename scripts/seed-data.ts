@@ -9,7 +9,7 @@ import { logOut, signUp } from '../src/server/accounts.ts';
 import { createGroup } from '../src/server/groups.ts';
 import { readSettings } from '../src/settings/settings.ts';
 import { localDatabaseUrl } from './postgres.ts';
-import { join, loggedInHeaders, setIncome } from './seed-members.ts';
+import { join, loggedInHeaders, setOwnIncome } from './seed-members.ts';
 
 /** Who to log in as. README.md says the same. */
 export const seedLogin = { name: 'Ada', email: 'ada@example.com', password: 'local-password' };
@@ -85,7 +85,7 @@ async function seedGroup(
   if ((await createGroup(headers, { id, name })) === 'refused') {
     throw new Error(`Another User has the Group ${id}.`);
   }
-  await setIncome(id, ownerId, group.ownerIncomeCents);
+  await setOwnIncome(headers, id, { userId: ownerId, incomeCents: group.ownerIncomeCents });
   for (const { person, incomeCents } of group.others) {
     // oxlint-disable-next-line eslint/no-await-in-loop -- they join one after another, in this order
     await confirmedUser(person);

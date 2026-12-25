@@ -14,6 +14,11 @@ const ownerOnly = (actor: Actor): boolean => actor.role === 'owner';
 
 const rules = {
   'see-members': anyMember,
+  // Every Period, open or archived.
+  'see-months': anyMember,
+  // From the Current Period on. See server/incomes.ts for which of the two it is.
+  'change-own-income': anyMember,
+  'change-others-income': ownerOnly,
   'leave-group': anyMember,
   'rename-group': ownerOnly,
   'change-owner': ownerOnly,

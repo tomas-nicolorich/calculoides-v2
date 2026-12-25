@@ -4,9 +4,10 @@
 import { randomUUID } from 'node:crypto';
 import { eq } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { everyone, flat, type Who } from '../../test/flat.ts';
+import { everyone, flat } from '../../test/flat.ts';
+import { monthRows, type Row } from '../../test/month-rows.ts';
 import { database } from '../database/database.ts';
-import { attempts, groups, invitations, members } from '../database/schema.ts';
+import { attempts, groups, invitations, members, periodMembers } from '../database/schema.ts';
 import { deleteGroup, myGroups, openGroup } from './groups.ts';
 import { invite, listInvitations, removeInvitation, resendInvitation } from './invitations.ts';
 import {
@@ -29,14 +30,8 @@ async function invitedFlat() {
 
 type Flat = Awaited<ReturnType<typeof invitedFlat>>;
 
-interface Row {
-  action: string;
-  allowed: Who[];
-  /** Tries it, and says whether the server did it. */
-  attempt: (group: Flat, who: Who) => Promise<boolean>;
-}
-
-const rows: Row[] = [
+const rows: Row<Flat>[] = [
+  ...monthRows,
   {
     action: 'see the Members page',
     allowed: ['Owner', 'Member'],
@@ -160,6 +155,11 @@ async function stored(groupId: string) {
       .from(invitations)
       .where(eq(invitations.groupId, groupId))
       .orderBy(invitations.id),
+    incomes: await database
+      .select()
+      .from(periodMembers)
+      .where(eq(periodMembers.groupId, groupId))
+      .orderBy(periodMembers.month, periodMembers.memberId),
   };
 }
 

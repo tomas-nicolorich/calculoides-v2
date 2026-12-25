@@ -1,4 +1,4 @@
-// The only file that rounds and formats money. Amounts are whole cents.
+// The only file that rounds and formats money and percentages. Amounts are whole cents.
 
 const euros = { style: 'currency', currency: 'EUR' } as const;
 const full = new Intl.NumberFormat('en-IE', euros);
@@ -53,6 +53,22 @@ export function centsOf(typed: string): number | null {
   }
   const cents = Number(parts.euros) * 100 + Number((parts.cents ?? '').padEnd(2, '0'));
   return isStorableCents(cents) ? cents : null;
+}
+
+/** `1234.56`: an amount of 0 or more as a number field takes it, and as `centsOf` reads it. */
+export function amountText(cents: number): string {
+  const decimals = cents % 100;
+  return `${(cents - decimals) / 100}.${String(decimals).padStart(2, '0')}`;
+}
+
+const oneDecimal = new Intl.NumberFormat('en-IE', {
+  minimumFractionDigits: 1,
+  maximumFractionDigits: 1,
+});
+
+/** `33.4%`: a percentage that already has one decimal. */
+export function formatPercentage(percentage: number): string {
+  return `${oneDecimal.format(percentage)}%`;
 }
 
 /** `€1,234.56` */

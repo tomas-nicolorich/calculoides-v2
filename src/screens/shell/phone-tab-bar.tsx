@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { ReactElement } from 'react';
 import { Link, useMatchRoute } from '@tanstack/react-router';
 import { Ellipsis, LayoutDashboard, LogOut, User, Users, UsersRound } from 'lucide-react';
+import { keepMonth } from '../month/month-search.ts';
 import { ThemeToggle } from '../theme/theme-toggle.tsx';
 import { ResponsiveDialog } from '../ui/responsive-dialog.tsx';
 import type { ShownUser } from './logged-in-user.ts';
@@ -87,6 +88,7 @@ export function PhoneTabBar({ user }: { user: ShownUser }): ReactElement {
           <Link
             to="/dashboard/$groupId"
             params={{ groupId }}
+            search={keepMonth}
             className={tabClass}
             activeProps={activeTab}
             inactiveProps={inactiveTab}

@@ -39,6 +39,15 @@ export function numberField(input: unknown, name: string): number {
   return value;
 }
 
+/** A list. Whoever takes it reads each of its entries. */
+export function listField(input: unknown, name: string): unknown[] {
+  const value = valueOf(input, name);
+  if (!Array.isArray(value)) {
+    throw missing(name);
+  }
+  return value;
+}
+
 /** A password, as typed: spaces count. Better Auth checks how long a new one is. */
 export function passwordField(input: unknown, name = 'password'): string {
   const value = textOf(input, name);
