@@ -18,11 +18,23 @@ type DocumentMonth<Category> = Period & {
 const total = <Row>(rows: readonly Row[], cents: (row: Row) => number) =>
   rows.reduce((sum, row) => sum + cents(row), 0);
 
+/** A category's quota for one of the month's Members. Each has one, if only €0. */
+function quotaIn(quotas: ReadonlyMap<string, number>, memberId: string): number {
+  const quota = quotas.get(memberId);
+  if (quota === undefined) {
+    throw new Error('The month has no quota for one of its Members.');
+  }
+  return quota;
+}
+
 /** The month's categories, the largest first, with their quotas before Transfers. */
 function listed<Category extends ListedCategory>(month: DocumentMonth<Category>) {
   return month.categories.toSorted(byAmount).map((category) => {
     const rows = month.results.quotas.filter((row) => row.categoryId === category.id);
-    return { category, before: new Map(rows.map((row) => [row.memberId, row.quota])) };
+    const saved = new Map(rows.map((row) => [row.memberId, row.quota]));
+    // Looked up at once, so that a Transfer can't stand in for a missing one.
+    const before = new Map(month.members.map(({ id }) => [id, quotaIn(saved, id)]));
+    return { category, before };
   });
 }
 
@@ -40,7 +52,7 @@ function tables<Row extends ListedCategory>(
   });
   const rows = categories.map(({ category, quotas }) => ({
     ...category,
-    quotas: month.members.map(({ id }) => quotas.get(id) ?? 0),
+    quotas: month.members.map(({ id }) => quotaIn(quotas, id)),
   }));
   return {
     members,
@@ -53,9 +65,7 @@ function tables<Row extends ListedCategory>(
     categories: rows,
     categoryTotals: {
       amount: total(rows, (category) => category.amount),
-      quotas: month.members.map((_member, index) =>
-        total(rows, (category) => category.quotas[index] ?? 0),
-      ),
+      quotas: month.members.map(({ id }) => total(categories, ({ quotas }) => quotaIn(quotas, id))),
     },
   };
 }
@@ -64,7 +74,7 @@ function tables<Row extends ListedCategory>(
 export function monthlyPlan<Category extends ListedCategory>(month: DocumentMonth<Category>) {
   const categories = listed(month).map(({ category, before }) => ({ category, quotas: before }));
   const quotaOf = (memberId: string) =>
-    total(categories, ({ quotas }) => quotas.get(memberId) ?? 0);
+    total(categories, ({ quotas }) => quotaIn(quotas, memberId));
   return tables(month, quotaOf, categories);
 }
 

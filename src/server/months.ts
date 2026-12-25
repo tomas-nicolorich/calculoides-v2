@@ -13,7 +13,7 @@ interface ListedMember extends MonthMember {
 }
 
 /** A month as a screen gets it. `calculations/period.ts` takes it as a Period. */
-export interface MonthBudget extends Month {
+export interface MonthBudget extends Omit<Month, 'isArchived'> {
   /** Of the User who is asking. */
   role: Role;
   members: ListedMember[];
@@ -25,28 +25,33 @@ interface MonthRequest {
   month: string;
 }
 
-/** The month as `actor` sees it, or nothing if the Group has no Period for it. */
+/**
+ * The month as `actor` sees it, and whether it is archived, or nothing if the
+ * Group has no Period for it.
+ */
 export async function budgetFor(
   transaction: Transaction,
   actor: Actor,
   { groupId, month }: MonthRequest,
-): Promise<MonthBudget | null> {
+): Promise<{ isArchived: boolean; budget: MonthBudget } | null> {
   const read = isMonth(month) ? await readMonth(transaction, groupId, month) : null;
   if (read === null) {
     return null;
   }
-  const members = read.members.map((member) => ({
+  const { isArchived, ...held } = read;
+  const members = held.members.map((member) => ({
     ...member,
     isSelf: member.id === actor.memberId,
   }));
-  return { ...read, role: actor.role, members };
+  return { isArchived, budget: { ...held, role: actor.role, members } };
 }
 
 /** Everything the month holds. */
 export function monthBudget(headers: Headers, request: MonthRequest): Promise<MonthBudget | null> {
-  return readAsMember(headers, request.groupId, (transaction, actor) =>
-    budgetFor(transaction, actor, request),
-  );
+  return readAsMember(headers, request.groupId, async (transaction, actor) => {
+    const found = await budgetFor(transaction, actor, request);
+    return found?.budget ?? null;
+  });
 }
 
 /** Who the month counts, with their incomes and Income Percentages. */

@@ -58,9 +58,12 @@ export function MembersTable({
   const own = new Map(members.map((member) => [member.id, member]));
   const rows = figures.members.map((member) => {
     const named = own.get(member.id);
+    if (named === undefined) {
+      throw new Error('The month has figures for someone it doesn’t count.');
+    }
     return {
       key: member.id,
-      cells: [named && printedName(named), ...figureCells(member)],
+      cells: [printedName(named), ...figureCells(member)],
     };
   });
 
@@ -104,14 +107,19 @@ export function CategoriesTable({
       <div className="space-y-4">
         {starts.map((start) => {
           const shown = members.slice(start, start + membersPerTable);
+          // One for each Member, in their order.
           const quotaCells = (quotas: number[]) =>
-            shown.map((_member, index) => formatMoney(quotas[start + index] ?? 0));
+            quotas.slice(start, start + membersPerTable).map((quota) => formatMoney(quota));
           return (
             <DocumentTable
               key={start}
               columns={[
                 ...amounts,
-                ...shown.map((member) => ({ name: `${member.name}'s quota`, isNumber: true })),
+                ...shown.map((member) => ({
+                  key: member.id,
+                  name: `${member.name}'s quota`,
+                  isNumber: true,
+                })),
               ]}
               rows={categories.map((category) => ({
                 key: category.id,

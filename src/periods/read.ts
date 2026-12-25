@@ -97,6 +97,8 @@ export interface MonthMember {
 export interface Month extends Period {
   members: MonthMember[];
   categories: MonthCategory[];
+  /** An Archive closed it. */
+  isArchived: boolean;
   /** What screens show of its figures: saved ones for an archived month. */
   results: MonthResults;
 }
@@ -150,9 +152,9 @@ export async function readMonth(
     members: await membersIn(transaction, groupId, month),
     categories: categoriesFrom(rows, month),
   };
-  const results =
-    kept.archivedAt === null ? resultsOf(period) : await savedResults(transaction, groupId, month);
-  return { ...period, results };
+  const isArchived = kept.archivedAt !== null;
+  const results = isArchived ? await savedResults(transaction, groupId, month) : resultsOf(period);
+  return { ...period, isArchived, results };
 }
 
 /**

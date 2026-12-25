@@ -7,6 +7,7 @@ import { today } from '../src/calendar/today.ts';
 import { test } from './app.ts';
 import { archiveBeside, undoArchiveHere } from './archiving.ts';
 import { flatWithHistory } from './flat-with-history.ts';
+import { failLoads, serverFunctions } from './loads.ts';
 import { makeOwner } from './members-page.ts';
 import { print, printedRows } from './printing.ts';
 import { expensesInDatabase } from './records-in-database.ts';
@@ -110,6 +111,67 @@ test('the Owner reviews a month, archives it, and undoes it', async ({ page, app
   await expect(page.getByRole('button', { name: /^Archive /u })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Print Monthly Report' })).toHaveCount(0);
   await expect(page.getByRole('alert')).toHaveCount(0);
+});
+
+/** Archives the month whose page is open, from its button and dialog. */
+async function archiveHere(page: Page, month: string, whileAsked?: () => Promise<void>) {
+  await page.getByRole('button', { name: `Archive ${monthName(`${month}-01`)}` }).click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toContainText('1 expense');
+  await whileAsked?.();
+  await dialog.getByRole('button', { name: 'Archive', exact: true }).click();
+  await expect(dialog).toBeHidden();
+}
+
+const archivedMessage = (page: Page, month: string) =>
+  page.getByRole('alert').filter({ hasText: `${named(month)} is archived.` });
+
+test('an Archive or an undo shows although the page can’t load it', async ({ page, app }) => {
+  const { groupId, last } = await flatWithHistory(page, app);
+  await page.goto(`/history/${groupId}/${last}`);
+  const archive = page.getByRole('button', { name: `Archive ${monthName(`${last}-01`)}` });
+  const report = page.getByRole('button', { name: 'Print Monthly Report' });
+  const stale = page.getByText("Couldn't refresh. These figures may be out of date.").first();
+
+  await archiveHere(page, last, () => failLoads(page));
+
+  await expect(stale).toBeVisible();
+  await expect(archivedMessage(page, last).getByRole('button', { name: 'Undo' })).toBeVisible();
+  await expect(page.getByRole('main')).toContainText('Archived');
+  await expect(archive).toHaveCount(0);
+  // The figures are still those from before, so no Report is offered on them.
+  await expect(report).toHaveCount(0);
+
+  // The same after an undo, from a page that had loaded the Archive.
+  await page.unroute(serverFunctions);
+  await page.getByRole('button', { name: 'Reload data' }).click();
+  await expect(report).toBeVisible();
+  await failLoads(page);
+  await undoArchiveHere(page);
+
+  await expect(stale).toBeVisible();
+  await expect(archive).toBeVisible();
+  await expect(page.getByRole('main')).toContainText('To archive');
+  await expect(page.getByRole('button', { name: 'Undo Archive' })).toHaveCount(0);
+  await expect(archivedMessage(page, last)).toHaveCount(0);
+  await expect(report).toHaveCount(0);
+  await page.emulateMedia({ media: 'print' });
+  await expect(page.getByRole('article', { name: 'Monthly Plan' })).toBeVisible();
+});
+
+test('someone who is no longer the Owner is offered no Undo', async ({ page, app }) => {
+  const { groupId, mel, last } = await flatWithHistory(page, app);
+  await page.goto(`/history/${groupId}/${last}`);
+  await archiveHere(page, last);
+  const message = archivedMessage(page, last);
+  await expect(message.getByRole('button', { name: 'Undo' })).toBeVisible();
+
+  await makeOwner(app.databaseUrl, groupId, mel);
+  await page.getByRole('button', { name: 'Reload data' }).click();
+
+  await expect(page.getByRole('button', { name: 'Undo Archive' })).toHaveCount(0);
+  await expect(message.getByRole('button', { name: 'Undo' })).toHaveCount(0);
+  await expect(message.getByRole('button', { name: 'Dismiss' })).toBeVisible();
 });
 
 test('an archived month says so on the other screens, which offer no Add', async ({

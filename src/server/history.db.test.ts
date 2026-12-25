@@ -9,7 +9,7 @@ import { bill, openFlat } from '../../test/expenses.ts';
 import { makeGroup } from '../../test/groups.ts';
 import { rentFlat } from '../../test/rent-flat.ts';
 import { database } from '../database/database.ts';
-import { periodMembers, transfers } from '../database/schema.ts';
+import { periodMembers, settlements, transfers } from '../database/schema.ts';
 import { createExpense } from './expenses.ts';
 import { openGroup } from './groups.ts';
 import { fullMonth, listHistory } from './history.ts';
@@ -116,6 +116,16 @@ describe('the History list', () => {
     ]);
   });
 
+  it('fails on an archived month that has no saved Settlements', async () => {
+    const { groupId, people } = await openFlat();
+    await archive(groupId, '2026-02-01');
+    await database.delete(settlements).where(eq(settlements.groupId, groupId));
+
+    await expect(listHistory(people.Member.headers, groupId)).rejects.toThrow(
+      'no saved Settlements',
+    );
+  });
+
   it('shows a Member the months before they joined', async () => {
     const { groupId, people, mel } = await openFlat();
     await database
@@ -153,6 +163,8 @@ describe('the page of a month', () => {
 
     const page = await fullMonth(people.Member.headers, { groupId, month: '2026-02-01' });
 
+    // For the printed documents, which need no other load.
+    expect(page?.groupName).toBe('Flat');
     expect(page?.budget.results.members).toStrictEqual([
       { id: olga, incomePercentage: 75, paid: 0, quota: 74_500 },
       { id: mel, incomePercentage: 25, paid: 400, quota: 25_500 },
