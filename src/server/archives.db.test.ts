@@ -345,6 +345,14 @@ describe('archiving a month', () => {
     await expect(pageOf(group, '2026-04-01')).resolves.toMatchObject({ isArchived: false });
   });
 
+  it('counts a month as ended from midnight in Madrid', async () => {
+    const group = await openFlat();
+    // Madrid is in May already, and UTC is still in April.
+    vi.setSystemTime(new Date('2026-04-30T22:01:00Z'));
+
+    await expect(archive(group, '2026-04-01')).resolves.toStrictEqual(done);
+  });
+
   it('closes months in any order, one with no records too', async () => {
     const group = await openFlat();
 
