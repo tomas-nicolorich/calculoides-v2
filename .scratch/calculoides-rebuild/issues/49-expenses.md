@@ -44,7 +44,7 @@ A Member records what they paid from the dashboard or the Expenses page, finds i
 - The date picker has no arrow-key movement between days, like the old one. Tab and Enter work.
 - On phones, the dashboard and the Expenses page have extra room at the bottom, so the round add button doesn't cover the last row.
 
-To try it, run `bun run db:seed`, log in as Ada, open a Group, add a category and then an Expense.
+To try it, run `bun run db:seed`, log in as Ada and open the Expenses page of "Example flat". Last month has more than one page of them.
 
 ### For later tickets (2026-12-25)
 

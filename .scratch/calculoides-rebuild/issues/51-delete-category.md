@@ -34,7 +34,7 @@ The Owner deletes a category without losing the records in it.
 - An Ending Category whose records are all deleted still stays until the month ends.
 - Deleting a category someone else already deleted counts as done.
 
-To try it, run `bun run db:seed`, log in as Ada, open a Group, add a category, open it and press Delete. Add an Expense in it first to see the other case.
+To try it, run `bun run db:seed`, log in as Ada, open "Example flat", open a category and press Delete. A new category without an Expense shows the other case.
 
 ### For later tickets (2026-12-25)
 

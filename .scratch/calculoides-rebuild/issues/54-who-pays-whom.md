@@ -31,7 +31,7 @@ Members see on the dashboard who should send how much to whom for the categories
 - A marked category in which nobody has a quota ("No Members selected", or €0) still shows the card, with "Nobody owes anything".
 - Two Members with the same first name are told apart only by their circles, as in the lists of records.
 
-To try it, run `bun run db:seed`, log in as Ada, open a Group, add a category with "Show who owes whom", then an Expense in it.
+To try it, run `bun run db:seed`, log in as Ada and open "Example flat". "Rent" shows who owes whom.
 
 ### For later tickets (2026-12-25)
 

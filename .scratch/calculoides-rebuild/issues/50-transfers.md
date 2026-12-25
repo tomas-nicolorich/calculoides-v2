@@ -44,7 +44,7 @@ A Member moves part of a quota to another Member within a category, to match mon
 - On phones, the rows of an open category show first names, because the Transfer button left no room for the whole name.
 - The button reads "Saving…" while it works, not the old "Processing...".
 
-To try it, run `bun run db:seed`, log in as Ada, open a Group, add a category, open it and use the arrows button on a Member's row.
+To try it, run `bun run db:seed`, log in as Ada, open "Example flat", open a category and use the arrows button on a Member's row. Its Transfers page has one already.
 
 ### For later tickets (2026-12-25)
 

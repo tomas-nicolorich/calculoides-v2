@@ -41,7 +41,7 @@ Any Member plans the budget: they create and edit categories, choose who each on
 - The bar colours are as in the old app: green under 80%, amber up to 100%, red over.
 - The Edit dialog says "Changes apply from this month on."
 
-To try it, run `bun run db:seed`, log in as Ada, open a Group and add a category.
+To try it, run `bun run db:seed`, log in as Ada and open "Example flat", which has four categories. "Car" is for a Member Subset and "Rent" shows who owes whom.
 
 ### For later tickets (2026-12-25)
 

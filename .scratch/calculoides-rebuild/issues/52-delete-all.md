@@ -31,7 +31,7 @@ The Owner empties one Open Period of its Expenses, or of its Transfers.
 - The count is read when the dialog opens. The delete takes whatever the month holds when it is confirmed, including a record someone added meanwhile.
 - It deletes records only. A category that is ending stays until the month ends, even with its records gone.
 
-To try it, run `bun run db:seed`, log in as Ada, open a Group, add a category and an Expense, and open the Expenses page.
+To try it, run `bun run db:seed`, log in as Ada and open the Expenses page of "Example flat". The seed won't put back what you delete.
 
 ### For later tickets (2026-12-25)
 

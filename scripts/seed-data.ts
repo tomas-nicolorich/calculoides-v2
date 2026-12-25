@@ -10,6 +10,7 @@ import { createGroup } from '../src/server/groups.ts';
 import { readSettings } from '../src/settings/settings.ts';
 import { localDatabaseUrl } from './postgres.ts';
 import { join, loggedInHeaders, setOwnIncome } from './seed-members.ts';
+import { seedRecords } from './seed-records.ts';
 
 /** Who to log in as. README.md says the same. */
 export const seedLogin = { name: 'Ada', email: 'ada@example.com', password: 'local-password' };
@@ -104,5 +105,7 @@ export async function seed(): Promise<void> {
     // oxlint-disable-next-line eslint/no-await-in-loop -- the Groups are listed in this order
     await seedGroup(headers, ownerId, group);
   }
+  // The first Group has something to review. The other stays empty.
+  await seedRecords(headers, seededGroups[0]?.id ?? '');
   await logOut(headers);
 }

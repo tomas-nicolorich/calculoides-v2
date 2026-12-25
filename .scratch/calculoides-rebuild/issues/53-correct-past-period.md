@@ -29,7 +29,7 @@ The Owner fixes an income or a category's amount in a past month that isn't arch
 - Both dialogs say that only that month changes. Saving with nothing changed just closes them.
 - Delete doesn't exist yet, so "in place of Delete" is for 51 to keep.
 
-To try it, run `bun run db:seed`, log in as Ada, open a Group, add an income or category, and pick an earlier month. A new seed has only the current month, so an earlier one has to be added in the database, or wait for the month to end.
+To try it, run `bun run db:seed`, log in as Ada, open "Example flat" and pick last month.
 
 ### For later tickets (2026-12-25)
 

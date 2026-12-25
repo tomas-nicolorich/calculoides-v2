@@ -44,7 +44,7 @@ A Member opens a Group's dashboard for any month, sees incomes and Remaining Bal
 - An archived month already shows "This month is archived, so nothing in it can change."
 - The right column of the dashboard stays empty until 48.
 
-To try it, run `bun run db:seed`, log in as Ada and open a Group.
+To try it, run `bun run db:seed`, log in as Ada and open "Example flat".
 
 ### For later tickets (2026-12-25)
 
