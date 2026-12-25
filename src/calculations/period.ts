@@ -65,9 +65,16 @@ export function budgetQuotas(
   return new Map(members.map(({ id }) => [id, quotas.get(id) ?? 0]));
 }
 
-/** What one category's Records make of its quotas. */
-export function categoryFigures(category: PeriodCategory, period: Period): CategoryFigures {
-  const quotas = budgetQuotas(category, period.members);
+/**
+ * What one category's Records make of its quotas. `before` gives the quotas
+ * before Transfers, and is calculated when left out.
+ */
+export function categoryFigures(
+  category: PeriodCategory,
+  period: Period,
+  before: MemberCents = budgetQuotas(category, period.members),
+): CategoryFigures {
+  const quotas = new Map(before);
   for (const { categoryId, giverId, receiverId, amount } of period.transfers) {
     if (categoryId === category.id) {
       add(quotas, giverId, -amount);
@@ -126,8 +133,15 @@ export function memberFigures(period: Period): Map<string, MemberFigures> {
  */
 export function groupFigures(period: Period): { income: number; remainingBalance: number } {
   const income = period.members.reduce((sum, member) => sum + member.income, 0);
-  const budget = period.categories.reduce((sum, category) => sum + category.amount, 0);
-  return { income, remainingBalance: income - budget };
+  return { income, remainingBalance: income - periodTotals(period).budget };
+}
+
+/** Every category's amount, and every Expense. */
+export function periodTotals({ categories, expenses }: Period): { budget: number; spent: number } {
+  return {
+    budget: categories.reduce((sum, category) => sum + category.amount, 0),
+    spent: expenses.reduce((sum, expense) => sum + expense.amount, 0),
+  };
 }
 
 /**

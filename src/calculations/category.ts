@@ -1,6 +1,7 @@
 // What the dashboard shows of one Budget Category.
 
-import { categoryFigures, incomePercentages, type Period, type PeriodCategory } from './period.ts';
+import { categoryFigures, type Period, type PeriodCategory } from './period.ts';
+import type { QuotaResult } from './results.ts';
 
 interface Listed {
   id: string;
@@ -34,8 +35,8 @@ export interface CategoryLine {
   id: string;
   /** The category applies to them. */
   isIncluded: boolean;
-  /** Their Income Percentage among those it applies to. */
-  percentage: number;
+  /** Their Income Percentage among those it applies to. See `QuotaResult`. */
+  percentage: number | null;
   /** After Transfers, so it can be below nothing. */
   quota: number;
   /** What they paid. */
@@ -44,21 +45,28 @@ export interface CategoryLine {
   left: number;
 }
 
-/** One line for each Member of the month, in the month's order. */
-export function categoryLines(category: PeriodCategory, period: Period): CategoryLine[] {
+/**
+ * One line for each Member of the month, in the month's order. `results` are the
+ * quotas of the month's results, before Transfers.
+ */
+export function categoryLines(
+  category: PeriodCategory,
+  period: Period,
+  results: readonly QuotaResult[],
+): CategoryLine[] {
   const { appliesTo } = category;
-  const included = period.members.filter(
-    (member) => appliesTo === 'everyone' || appliesTo.includes(member.id),
+  const own = new Map(
+    results.filter((row) => row.categoryId === category.id).map((row) => [row.memberId, row]),
   );
-  const percentages = incomePercentages(included);
-  const { quotas, paid } = categoryFigures(category, period);
+  const before = new Map([...own].map(([id, row]) => [id, row.quota]));
+  const { quotas, paid } = categoryFigures(category, period, before);
   return period.members.map(({ id }) => {
     const quota = quotas.get(id) ?? 0;
     const spent = paid.get(id) ?? 0;
     return {
       id,
-      isIncluded: percentages.has(id),
-      percentage: percentages.get(id) ?? 0,
+      isIncluded: appliesTo === 'everyone' || appliesTo.includes(id),
+      percentage: own.get(id)?.percentage ?? null,
       quota,
       spent,
       left: quota - spent,

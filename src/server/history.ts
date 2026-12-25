@@ -1,0 +1,111 @@
+// What the History screens read: the list of a Group's months, and everything of
+// one of them. Each function checks the login itself, and answers a current
+// Member of the Group only, whichever months count them.
+import { and, asc, count, desc, eq, lte, sum } from 'drizzle-orm';
+import { currentMonth } from '../calendar/today.ts';
+import type { Transaction } from '../database/database.ts';
+import { expenses, periodCategories, periods, transfers } from '../database/schema.ts';
+import { monthExpenses } from './expense-list.ts';
+import { readAsMember } from './month-access.ts';
+import { budgetFor, type MonthBudget } from './months.ts';
+import { monthTransfers } from './transfer-list.ts';
+
+interface HistoryMonth {
+  /** Its first day, like `2026-03-01`. */
+  month: string;
+  /** Every category's amount. */
+  budgetCents: number;
+  spentCents: number;
+  /** It has an Expense or a Transfer. */
+  hasRecords: boolean;
+  isCurrent: boolean;
+  isArchived: boolean;
+}
+
+/** Each month's sum of one column, by month. */
+function byMonth(rows: { month: string; cents: string | null }[]): Map<string, number> {
+  // A sum of whole numbers comes as text, because it can outgrow a column.
+  return new Map(rows.map(({ month, cents }) => [month, Number(cents)]));
+}
+
+async function months(transaction: Transaction, groupId: string): Promise<HistoryMonth[]> {
+  const current = currentMonth();
+  const kept = await transaction
+    .select({ month: periods.month, archivedAt: periods.archivedAt })
+    .from(periods)
+    .where(and(eq(periods.groupId, groupId), lte(periods.month, current)))
+    .orderBy(desc(periods.month));
+  const budgets = byMonth(
+    await transaction
+      .select({ month: periodCategories.month, cents: sum(periodCategories.amountCents) })
+      .from(periodCategories)
+      .where(eq(periodCategories.groupId, groupId))
+      .groupBy(periodCategories.month),
+  );
+  // A month with an Expense has a sum here, so this also says which have one.
+  const spent = byMonth(
+    await transaction
+      .select({ month: expenses.month, cents: sum(expenses.amountCents) })
+      .from(expenses)
+      .where(eq(expenses.groupId, groupId))
+      .groupBy(expenses.month),
+  );
+  const moved = await transaction
+    .select({ month: transfers.month, count: count() })
+    .from(transfers)
+    .where(eq(transfers.groupId, groupId))
+    .groupBy(transfers.month)
+    .orderBy(asc(transfers.month));
+  const hasTransfers = new Set(moved.map((row) => row.month));
+
+  return kept.map(({ month, archivedAt }) => ({
+    month,
+    budgetCents: budgets.get(month) ?? 0,
+    spentCents: spent.get(month) ?? 0,
+    hasRecords: spent.has(month) || hasTransfers.has(month),
+    isCurrent: month === current,
+    isArchived: archivedAt !== null,
+  }));
+}
+
+/** Every month of the Group up to the current one, which comes first. */
+export function listHistory(headers: Headers, groupId: string): Promise<HistoryMonth[] | null> {
+  return readAsMember(headers, groupId, (transaction) => months(transaction, groupId));
+}
+
+interface FullMonth {
+  isCurrent: boolean;
+  isArchived: boolean;
+  budget: MonthBudget;
+  /** All of them, newest first. */
+  expenses: Awaited<ReturnType<typeof monthExpenses>>;
+  /** All of them, newest first. */
+  transfers: Awaited<ReturnType<typeof monthTransfers>>;
+}
+
+/**
+ * Everything of one month, from one state of the Group, or nothing if the Group
+ * has no Period for it.
+ */
+export function fullMonth(
+  headers: Headers,
+  request: { groupId: string; month: string },
+): Promise<FullMonth | null> {
+  return readAsMember(headers, request.groupId, async (transaction, actor) => {
+    const budget = await budgetFor(transaction, actor, request);
+    if (budget === null) {
+      return null;
+    }
+    const [period] = await transaction
+      .select({ archivedAt: periods.archivedAt })
+      .from(periods)
+      .where(and(eq(periods.groupId, request.groupId), eq(periods.month, request.month)));
+    return {
+      isCurrent: request.month === currentMonth(),
+      isArchived: period?.archivedAt != null,
+      budget,
+      expenses: await monthExpenses(transaction, actor, request),
+      transfers: await monthTransfers(transaction, actor, request),
+    };
+  });
+}

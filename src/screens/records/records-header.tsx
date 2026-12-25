@@ -109,6 +109,7 @@ export function RecordsHeader({
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <MonthSelector
+            groupId={groupId}
             months={months}
             selected={month}
             onSelect={onSelectMonth}

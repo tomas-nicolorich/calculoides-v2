@@ -23,9 +23,12 @@ function IncomePercentage({
 }: {
   line: CategoryLine;
   colorIndex: number;
-}): ReactElement {
+}): ReactElement | null {
   if (!line.isIncluded) {
     return <span className="text-xs text-slate-400 dark:text-slate-500">Not included</span>;
+  }
+  if (line.percentage === null) {
+    return null;
   }
   const colour = memberColour(colorIndex);
   return (
@@ -125,7 +128,7 @@ export function CategoryQuotas({
         }
       : null;
   // In the month's order of Members, which gives each their colour.
-  const lines = categoryLines(category, budget);
+  const lines = categoryLines(category, budget, budget.results.quotas);
   return (
     <ul aria-label={`${category.name} per Member`} className="space-y-2">
       {budget.members.map((member, index) => {

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { byAmount, categoryLines, spendState } from './category.ts';
-import type { Period } from './period.ts';
+import { byAmount, categoryLines as linesOf, spendState } from './category.ts';
+import type { Period, PeriodCategory } from './period.ts';
+import { resultsOf } from './results.ts';
 
 /** Ana earns €3,000, Bea €1,000 and Carl nothing. */
 const members = [
@@ -47,7 +48,32 @@ describe('how spending compares with what there is to spend', () => {
   });
 });
 
+/** A category's lines, from the results of the month it is in. */
+function categoryLines(category: PeriodCategory, period: Period) {
+  const categories = period.categories.map((one) => ({ ...one, showsAmountsOwed: false }));
+  return linesOf(category, period, resultsOf({ ...period, categories }).quotas);
+}
+
 describe('a category’s Members', () => {
+  it('have the quotas and percentages of the month’s results, whatever incomes it holds', () => {
+    const rent = { id: 'rent', amount: 100_000, appliesTo: 'everyone' as const };
+    const transfers = [{ categoryId: 'rent', giverId: 'ana', receiverId: 'bea', amount: 100 }];
+    // As an Archive has them: the percentage inside a category isn't saved.
+    const quotas = [
+      { categoryId: 'rent', memberId: 'ana', percentage: null, quota: 10_000 },
+      { categoryId: 'rent', memberId: 'bea', percentage: null, quota: 90_000 },
+      { categoryId: 'food', memberId: 'ana', percentage: null, quota: 5 },
+    ];
+
+    const lines = linesOf(rent, month({ categories: [rent], transfers }), quotas);
+
+    expect(lines.map((line) => [line.percentage, line.quota])).toStrictEqual([
+      [null, 9900],
+      [null, 90_100],
+      [null, 0],
+    ]);
+  });
+
   it('have their percentage among those it applies to, quota, spending and what is left', () => {
     const rent = { id: 'rent', amount: 100_000, appliesTo: 'everyone' as const };
     const expenses = [{ categoryId: 'rent', payerId: 'ana', amount: 80_000 }];

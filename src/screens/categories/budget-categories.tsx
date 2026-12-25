@@ -93,11 +93,13 @@ export function BudgetCategories({
             groupId={groupId}
             budget={data}
             isCurrent={isCurrent}
-            onOpen={openDialog}
-            onCorrect={isPastOpen && data.role === 'owner' ? correction.show : null}
-            // Both kinds of Open Period take Transfers.
-            onTransfer={isCurrent || isPastOpen ? transfer.record : null}
-            deletion={isCurrent && data.role === 'owner' ? deletion : null}
+            changes={{
+              onOpen: openDialog,
+              onCorrect: isPastOpen && data.role === 'owner' ? correction.show : null,
+              // Both kinds of Open Period take Transfers.
+              onTransfer: isCurrent || isPastOpen ? transfer.record : null,
+              deletion: isCurrent && data.role === 'owner' ? deletion : null,
+            }}
           />
         )}
       </DataCard>

@@ -2,8 +2,9 @@ import type { ReactElement } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { DeleteAll } from '../records/delete-all.tsx';
 import { RecordRowsSkeleton } from '../records/record-list.tsx';
-import { RecordsLoad, RecordsScreen, useRecordsView } from '../records/records-screen.tsx';
+import { RecordsScreen, useRecordsView } from '../records/records-screen.tsx';
 import { AddButton } from '../ui/add-button.tsx';
+import { QueryLoad } from '../ui/query-load.tsx';
 import { ExpenseResults } from './expense-results.tsx';
 import { expensesQuery, monthExpensesQuery } from './queries.ts';
 import { useExpenseDialog } from './use-expense-dialog.tsx';
@@ -38,7 +39,7 @@ function Expenses({
         </>
       }
     >
-      <RecordsLoad
+      <QueryLoad
         query={query}
         message="Couldn't load the Expenses."
         skeleton={<RecordRowsSkeleton testId="expenses-skeleton" />}
@@ -55,7 +56,7 @@ function Expenses({
             onAdd={add}
           />
         )}
-      </RecordsLoad>
+      </QueryLoad>
       {dialogs.dialog}
     </RecordsScreen>
   );

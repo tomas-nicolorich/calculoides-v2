@@ -115,26 +115,3 @@ export function RecordsScreen({
     </div>
   );
 }
-
-/** A list's load: its skeleton, then what it holds. A failed load has its Retry. */
-export function RecordsLoad<Data>({
-  query: { data, isError, refetch },
-  message,
-  skeleton,
-  children,
-}: {
-  query: { data: Data | null | undefined; isError: boolean; refetch: () => unknown };
-  /** What to say when the first load fails. */
-  message: string;
-  skeleton: ReactNode;
-  children: (data: Data) => ReactNode;
-}): ReactElement {
-  const loaded = data !== null && data !== undefined;
-  return (
-    <>
-      {isError && <LoadError message={message} stale={loaded} onRetry={() => void refetch()} />}
-      {!loaded && !isError && skeleton}
-      {loaded && children(data)}
-    </>
-  );
-}

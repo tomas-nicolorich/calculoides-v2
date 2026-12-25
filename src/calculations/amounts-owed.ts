@@ -4,11 +4,11 @@ import { budgetQuotas, categoryFigures, type Period, type PeriodCategory } from 
 import { splitByWeight } from './split.ts';
 
 /** A Period whose categories say whether they count: "Show who owes whom". */
-interface MarkedPeriod extends Period {
+export interface MarkedPeriod extends Period {
   categories: readonly (PeriodCategory & { showsAmountsOwed: boolean })[];
 }
 
-interface AmountOwed {
+export interface AmountOwed {
   senderId: string;
   receiverId: string;
   amount: number;

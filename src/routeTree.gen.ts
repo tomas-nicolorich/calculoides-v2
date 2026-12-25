@@ -29,6 +29,8 @@ import { Route as AppTransfersGroupIdRouteImport } from './routes/_app/transfers
 import { Route as OpenInvitationsTokenRouteImport } from './routes/_open/invitations.$token'
 import { Route as OpenJoinInvitationIdRouteImport } from './routes/_open/join.$invitationId'
 import { Route as ApiAuthVerifyEmailRouteImport } from './routes/api/auth/verify-email'
+import { Route as AppHistoryGroupIdIndexRouteImport } from './routes/_app/history.$groupId.index'
+import { Route as AppHistoryGroupIdMonthRouteImport } from './routes/_app/history.$groupId.$month'
 import { Route as ApiAuthResetPasswordTokenRouteImport } from './routes/api/auth/reset-password.$token'
 
 const IndexRoute = IndexRouteImport.update({
@@ -128,6 +130,16 @@ const ApiAuthVerifyEmailRoute = ApiAuthVerifyEmailRouteImport.update({
   path: '/api/auth/verify-email',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AppHistoryGroupIdIndexRoute = AppHistoryGroupIdIndexRouteImport.update({
+  id: '/history/$groupId/',
+  path: '/history/$groupId/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppHistoryGroupIdMonthRoute = AppHistoryGroupIdMonthRouteImport.update({
+  id: '/history/$groupId/$month',
+  path: '/history/$groupId/$month',
+  getParentRoute: () => AppRoute,
+} as any)
 const ApiAuthResetPasswordTokenRoute =
   ApiAuthResetPasswordTokenRouteImport.update({
     id: '/api/auth/reset-password/$token',
@@ -153,7 +165,9 @@ export interface FileRoutesByFullPath {
   '/invitations/$token': typeof OpenInvitationsTokenRoute
   '/join/$invitationId': typeof OpenJoinInvitationIdRoute
   '/api/auth/verify-email': typeof ApiAuthVerifyEmailRoute
+  '/history/$groupId/$month': typeof AppHistoryGroupIdMonthRoute
   '/api/auth/reset-password/$token': typeof ApiAuthResetPasswordTokenRoute
+  '/history/$groupId/': typeof AppHistoryGroupIdIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -173,7 +187,9 @@ export interface FileRoutesByTo {
   '/invitations/$token': typeof OpenInvitationsTokenRoute
   '/join/$invitationId': typeof OpenJoinInvitationIdRoute
   '/api/auth/verify-email': typeof ApiAuthVerifyEmailRoute
+  '/history/$groupId/$month': typeof AppHistoryGroupIdMonthRoute
   '/api/auth/reset-password/$token': typeof ApiAuthResetPasswordTokenRoute
+  '/history/$groupId': typeof AppHistoryGroupIdIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -197,7 +213,9 @@ export interface FileRoutesById {
   '/_open/invitations/$token': typeof OpenInvitationsTokenRoute
   '/_open/join/$invitationId': typeof OpenJoinInvitationIdRoute
   '/api/auth/verify-email': typeof ApiAuthVerifyEmailRoute
+  '/_app/history/$groupId/$month': typeof AppHistoryGroupIdMonthRoute
   '/api/auth/reset-password/$token': typeof ApiAuthResetPasswordTokenRoute
+  '/_app/history/$groupId/': typeof AppHistoryGroupIdIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -219,7 +237,9 @@ export interface FileRouteTypes {
     | '/invitations/$token'
     | '/join/$invitationId'
     | '/api/auth/verify-email'
+    | '/history/$groupId/$month'
     | '/api/auth/reset-password/$token'
+    | '/history/$groupId/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -239,7 +259,9 @@ export interface FileRouteTypes {
     | '/invitations/$token'
     | '/join/$invitationId'
     | '/api/auth/verify-email'
+    | '/history/$groupId/$month'
     | '/api/auth/reset-password/$token'
+    | '/history/$groupId'
   id:
     | '__root__'
     | '/'
@@ -262,7 +284,9 @@ export interface FileRouteTypes {
     | '/_open/invitations/$token'
     | '/_open/join/$invitationId'
     | '/api/auth/verify-email'
+    | '/_app/history/$groupId/$month'
     | '/api/auth/reset-password/$token'
+    | '/_app/history/$groupId/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -417,6 +441,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAuthVerifyEmailRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_app/history/$groupId/': {
+      id: '/_app/history/$groupId/'
+      path: '/history/$groupId'
+      fullPath: '/history/$groupId/'
+      preLoaderRoute: typeof AppHistoryGroupIdIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/history/$groupId/$month': {
+      id: '/_app/history/$groupId/$month'
+      path: '/history/$groupId/$month'
+      fullPath: '/history/$groupId/$month'
+      preLoaderRoute: typeof AppHistoryGroupIdMonthRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/api/auth/reset-password/$token': {
       id: '/api/auth/reset-password/$token'
       path: '/api/auth/reset-password/$token'
@@ -435,6 +473,8 @@ interface AppRouteChildren {
   AppMembersGroupIdRoute: typeof AppMembersGroupIdRoute
   AppSavingsGroupIdRoute: typeof AppSavingsGroupIdRoute
   AppTransfersGroupIdRoute: typeof AppTransfersGroupIdRoute
+  AppHistoryGroupIdMonthRoute: typeof AppHistoryGroupIdMonthRoute
+  AppHistoryGroupIdIndexRoute: typeof AppHistoryGroupIdIndexRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
@@ -445,6 +485,8 @@ const AppRouteChildren: AppRouteChildren = {
   AppMembersGroupIdRoute: AppMembersGroupIdRoute,
   AppSavingsGroupIdRoute: AppSavingsGroupIdRoute,
   AppTransfersGroupIdRoute: AppTransfersGroupIdRoute,
+  AppHistoryGroupIdMonthRoute: AppHistoryGroupIdMonthRoute,
+  AppHistoryGroupIdIndexRoute: AppHistoryGroupIdIndexRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)

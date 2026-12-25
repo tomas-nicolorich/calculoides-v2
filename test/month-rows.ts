@@ -4,6 +4,7 @@
 import { randomUUID } from 'node:crypto';
 import { currentMonth } from '../src/calendar/today.ts';
 import { createCategory, editCategory } from '../src/server/categories.ts';
+import { fullMonth, listHistory } from '../src/server/history.ts';
 import { changeIncomes } from '../src/server/incomes.ts';
 import { monthBudget, monthMembers } from '../src/server/months.ts';
 import { categoryDeletionRows } from './category-deletion-rows.ts';
@@ -64,6 +65,18 @@ export const monthRows: Row<MonthFlat>[] = [
     allowed: ['Owner', 'Member'],
     attempt: async ({ groupId, people }, who) =>
       (await monthBudget(people[who].headers, { groupId, month: currentMonth() })) !== null,
+  },
+  {
+    action: 'see the History list',
+    allowed: ['Owner', 'Member'],
+    attempt: async ({ groupId, people }, who) =>
+      (await listHistory(people[who].headers, groupId)) !== null,
+  },
+  {
+    action: 'see the History page of a past month',
+    allowed: ['Owner', 'Member'],
+    attempt: async ({ groupId, pastMonth, people }, who) =>
+      (await fullMonth(people[who].headers, { groupId, month: pastMonth })) !== null,
   },
   {
     action: 'change their own income',

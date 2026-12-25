@@ -3,6 +3,7 @@ import type { ReactElement } from 'react';
 import { Link, useMatchRoute } from '@tanstack/react-router';
 import {
   Ellipsis,
+  History,
   LayoutDashboard,
   LogOut,
   PiggyBank,
@@ -135,6 +136,19 @@ export function PhoneTabBar({ user }: { user: ShownUser }): ReactElement {
           >
             <PiggyBank size={20} aria-hidden="true" />
             Savings
+          </Link>
+        )}
+        {groupId !== null && (
+          <Link
+            to="/history/$groupId"
+            params={{ groupId }}
+            search={keepMonth}
+            className={tabClass}
+            activeProps={activeTab}
+            inactiveProps={inactiveTab}
+          >
+            <History size={20} aria-hidden="true" />
+            History
           </Link>
         )}
         <button

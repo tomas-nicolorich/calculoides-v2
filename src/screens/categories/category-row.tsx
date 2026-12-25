@@ -19,27 +19,30 @@ export const categoryListClass =
 export const categoryRowClass =
   'border-slate-100 max-md:border-b max-md:last:border-b-0 md:rounded-2xl md:border dark:border-slate-800';
 
-export function CategoryRow({
-  groupId,
-  category,
-  budget,
-  isCurrent,
-  onEdit,
-  onCorrect,
-  onTransfer,
-  deletion,
-}: {
-  groupId: string;
-  category: Category;
-  /** The month the category is in. */
-  budget: Budget;
-  isCurrent: boolean;
+/** What can be done with one category from where it is listed. */
+export interface RowChanges {
   onEdit: () => void;
   onCorrect: (() => void) | null;
   /** Records a Transfer from a Member, or `null` in a month that takes none. */
   onTransfer: ((giver: Member) => void) | null;
   /** `null` where nothing can be deleted or kept. */
   deletion: CategoryDeletion | null;
+}
+
+export function CategoryRow({
+  groupId,
+  category,
+  budget,
+  isCurrent,
+  changes,
+}: {
+  groupId: string;
+  category: Category;
+  /** The month the category is in. */
+  budget: Budget;
+  isCurrent: boolean;
+  /** `null` on a History page, which only shows the month. */
+  changes: RowChanges | null;
 }): ReactElement {
   const [open, setOpen] = useState(false);
   const detailsId = useId();
@@ -50,6 +53,7 @@ export function CategoryRow({
         category={category}
         budget={budget}
         isCurrent={isCurrent}
+        showsSpent={changes === null}
         open={open}
         detailsId={detailsId}
         onToggle={() => {
@@ -58,15 +62,21 @@ export function CategoryRow({
       />
       {open && (
         <div id={detailsId} className="space-y-3 px-6 pb-4 md:px-4">
-          <CategoryQuotas category={category} budget={budget} onTransfer={onTransfer} />
-          <CategoryActions
-            groupId={groupId}
+          <CategoryQuotas
             category={category}
-            isCurrent={isCurrent}
-            onEdit={onEdit}
-            onCorrect={onCorrect}
-            deletion={deletion}
+            budget={budget}
+            onTransfer={changes?.onTransfer ?? null}
           />
+          {changes !== null && (
+            <CategoryActions
+              groupId={groupId}
+              category={category}
+              isCurrent={isCurrent}
+              onEdit={changes.onEdit}
+              onCorrect={changes.onCorrect}
+              deletion={changes.deletion}
+            />
+          )}
         </div>
       )}
     </li>

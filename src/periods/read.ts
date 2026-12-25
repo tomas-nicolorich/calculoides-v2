@@ -2,6 +2,7 @@
 import { and, asc, eq, inArray, isNull } from 'drizzle-orm';
 import type { AnyPgColumn } from 'drizzle-orm/pg-core';
 import type { Period, PeriodCategory } from '../calculations/period.ts';
+import { resultsOf, type MonthResults } from '../calculations/results.ts';
 import type { Transaction } from '../database/database.ts';
 import {
   expenses,
@@ -95,6 +96,8 @@ export interface MonthMember {
 export interface Month extends Period {
   members: MonthMember[];
   categories: MonthCategory[];
+  /** What screens show of its figures. */
+  results: MonthResults;
 }
 
 /** The Members a month counts. Their order gives each their colour on screen. */
@@ -138,11 +141,12 @@ export async function readMonth(
     return null;
   }
   const rows = await rowsOf(transaction, groupId, [month]);
-  return {
+  const period = {
     ...periodFrom(rows, month),
     members: await membersIn(transaction, groupId, month),
     categories: categoriesFrom(rows, month),
   };
+  return { ...period, results: resultsOf(period) };
 }
 
 /**

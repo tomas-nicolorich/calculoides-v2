@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { resultsOf } from '../../calculations/results.ts';
 import type { Budget, Member } from '../month/queries.ts';
 import {
   partiesOf,
@@ -22,8 +23,7 @@ const sam = member('sam', 'Sam Saver');
 const fred = member('fred', 'Fred Former', { isFormer: true });
 
 /** Rent is €9 for everyone, so each of the four has €2.25 of it. */
-const budget: Budget = {
-  role: 'member',
+const april = {
   members: [olga, mel, sam, fred],
   categories: [
     {
@@ -31,7 +31,7 @@ const budget: Budget = {
       name: 'Rent',
       icon: null,
       amount: 900,
-      appliesTo: 'everyone',
+      appliesTo: 'everyone' as const,
       showsAmountsOwed: false,
       isEnding: false,
     },
@@ -39,6 +39,7 @@ const budget: Budget = {
   transfers: [{ categoryId: 'rent', giverId: 'sam', receiverId: 'olga', amount: 25 }],
   expenses: [],
 };
+const budget: Budget = { role: 'member', ...april, results: resultsOf(april) };
 
 const rent = { id: 'rent', name: 'Rent' };
 
