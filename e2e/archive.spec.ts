@@ -2,11 +2,13 @@
 // What an Archive saves and refuses is tested on the server.
 import { expect } from '@playwright/test';
 import type { Page } from '@playwright/test';
-import { monthAndYear, monthName } from '../src/calendar/months.ts';
+import { monthAndYear, monthName, shortDate } from '../src/calendar/months.ts';
+import { today } from '../src/calendar/today.ts';
 import { test } from './app.ts';
 import { archiveBeside, undoArchiveHere } from './archiving.ts';
 import { flatWithHistory } from './flat-with-history.ts';
 import { makeOwner } from './members-page.ts';
+import { print, printedRows } from './printing.ts';
 import { expensesInDatabase } from './records-in-database.ts';
 
 /** `2026-03` as screens name it, "March 2026". */
@@ -68,9 +70,45 @@ test('the Owner reviews a month, archives it, and undoes it', async ({ page, app
   await expect(row).toContainText('Mel Member: €200.00 under quota');
   await row.getByRole('link').click();
 
+  await print(page, 'Monthly Report');
+  await page.emulateMedia({ media: 'print' });
+  const report = page.getByRole('article', { name: 'Monthly Report' });
+  await expect(report).toContainText('Flat');
+  await expect(report.getByRole('heading', { level: 1 })).toHaveText(named(last));
+  await expect(report).toContainText(`Printed on ${shortDate(today())}`);
+  await expect(printedRows(report, 'Members')).toHaveText([
+    'MemberIncomeIncome PercentageQuotaLeft after quotaPaidSettlement',
+    'Ada€1,000.0050.0%€400.00€600.00€1.00€399.00 under quota',
+    'Mel Member€1,000.0050.0%€200.00€800.00€0.00€200.00 under quota',
+    'Total€2,000.00100.0%€600.00€1,400.00€1.00€599.00 under quota',
+  ]);
+  await expect(printedRows(report, 'Budget Categories')).toHaveText([
+    "CategoryAmountSpentAda's quotaMel Member's quota",
+    'Rent€600.00€1.00€400.00€200.00',
+    'Total€600.00€1.00€400.00€200.00',
+  ]);
+  await expect(printedRows(report, 'Amounts Owed')).toHaveText([
+    'FromToAmount',
+    'Mel MemberAda€0.33',
+  ]);
+  await expect(printedRows(report, 'Expenses')).toHaveText([
+    'ExpenseDateCategoryPaid byAmount',
+    `Deposit${shortDate(`${last}-03`)}RentAda€1.00`,
+    'Total€1.00',
+  ]);
+  await expect(printedRows(report, 'Transfers')).toHaveText([
+    'CategoryDateFromToAmount',
+    `Rent${shortDate(`${last}-04`)}Mel MemberAda€100.00`,
+  ]);
+  // Only the document is on paper: no navigation, and nothing to press.
+  await expect(page.getByRole('link')).toHaveCount(0);
+  await expect(page.getByRole('button')).toHaveCount(0);
+  await page.emulateMedia({ media: 'screen' });
+
   await undoArchiveHere(page);
   await expect(region(page, 'Balances so far')).toBeVisible();
   await expect(page.getByRole('button', { name: /^Archive /u })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Print Monthly Report' })).toHaveCount(0);
   await expect(page.getByRole('alert')).toHaveCount(0);
 });
 
