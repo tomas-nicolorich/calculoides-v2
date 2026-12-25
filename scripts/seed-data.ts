@@ -54,7 +54,13 @@ function refuseUnlessLocal(): void {
 }
 
 /** The ID of a confirmed User, who is signed up unless they already are. No screen is involved. */
-async function confirmedUser({ name, email }: { name: string; email: string }): Promise<string> {
+export async function confirmedUser({
+  name,
+  email,
+}: {
+  name: string;
+  email: string;
+}): Promise<string> {
   const [known] = await database
     .select({ id: users.id })
     .from(users)

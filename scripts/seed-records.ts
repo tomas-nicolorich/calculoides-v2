@@ -46,30 +46,32 @@ async function addCategories(headers: Headers, groupId: string, ids: Ids): Promi
   }
 }
 
-/** Gives the new month the Members of the current one, with their incomes. */
-async function copyMembers(groupId: string, month: string): Promise<void> {
+/**
+ * Counts the seeded Members in the month, with the incomes they have now. A
+ * month that was there before keeps the ones it has.
+ */
+async function copyMembers(groupId: string, month: string, ids: Ids): Promise<void> {
   const table = schema.periodMembers;
-  const counted = await database
-    .select()
-    .from(table)
-    .where(and(eq(table.groupId, groupId), eq(table.month, currentMonth())));
-  await database.insert(table).values(counted.map((row) => Object.assign(row, { month })));
+  const now = and(
+    eq(table.groupId, groupId),
+    eq(table.month, currentMonth()),
+    inArray(table.memberId, Object.values(ids)),
+  );
+  const counted = await database.select().from(table).where(now);
+  await database
+    .insert(table)
+    .values(counted.map((row) => Object.assign(row, { month })))
+    .onConflictDoNothing();
 }
 
 /**
  * No screen can make a past month, so this copies the seeded categories of the
  * current one into the month before it, which it makes if the Group is new.
  */
-async function copyToLastMonth(groupId: string): Promise<void> {
+async function copyToLastMonth(groupId: string, members: Ids): Promise<void> {
   const month = monthAfter(currentMonth(), -1);
-  const made = await database
-    .insert(schema.periods)
-    .values({ groupId, month })
-    .onConflictDoNothing()
-    .returning({ month: schema.periods.month });
-  if (made.length > 0) {
-    await copyMembers(groupId, month);
-  }
+  await database.insert(schema.periods).values({ groupId, month }).onConflictDoNothing();
+  await copyMembers(groupId, month, members);
   const ids = Object.values(data.seededCategories).map((category) => category.id);
   for (const table of [schema.periodCategories, schema.periodCategoryMembers]) {
     const seeded = and(
@@ -151,6 +153,6 @@ export async function seedRecords(headers: Headers, groupId: string): Promise<vo
   }
   const ids = await memberIds(groupId);
   await addCategories(headers, groupId, ids);
-  await copyToLastMonth(groupId);
+  await copyToLastMonth(groupId, ids);
   await addRecords(headers, groupId, ids);
 }
