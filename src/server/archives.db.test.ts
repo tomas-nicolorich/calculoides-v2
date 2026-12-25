@@ -150,23 +150,26 @@ describe('undoing an Archive', () => {
     const before = await figuresOf(group, february);
     await archive(group, february);
     const april = '2026-04-01';
-    await changeIncomes(people.Owner.headers, {
-      groupId,
-      month: april,
-      incomes: [{ memberId: mel, incomeCents: 500_000 }],
-    });
-    // A new name shows in every Open Period, and February isn't one.
-    await editCategory(people.Owner.headers, {
-      ...food(group),
-      categoryId: rent,
-      name: 'Flat rent',
-      amountCents: 1,
-    });
-    await createCategory(people.Owner.headers, food(group));
-    await confirmRemoval(people.Owner.headers, { groupId, memberId: mel });
+    const changed = [
+      await changeIncomes(people.Owner.headers, {
+        groupId,
+        month: april,
+        incomes: [{ memberId: mel, incomeCents: 500_000 }],
+      }),
+      // A new name shows in every Open Period, and February isn't one.
+      await editCategory(people.Owner.headers, {
+        ...food(group),
+        categoryId: rent,
+        name: 'Flat rent',
+        amountCents: 1,
+      }),
+      await createCategory(people.Owner.headers, food(group)),
+      await confirmRemoval(people.Owner.headers, { groupId, memberId: mel }),
+    ];
 
-    await undo(group, february);
+    await expect(undo(group, february)).resolves.toStrictEqual(done);
 
+    expect(changed.map(({ outcome }) => outcome)).toStrictEqual(['done', 'done', 'done', 'done']);
     const after = await figuresOf(group, february);
     const names = (from: typeof after) => from.members.map((member) => member.name);
     expect(names(after)).toStrictEqual(names(before));
