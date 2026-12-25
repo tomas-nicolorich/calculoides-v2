@@ -98,7 +98,7 @@ export function GoalCard({
             value={currentCents}
             max={targetCents}
             state={look.meter}
-            label={`Saved for ${name}`}
+            label={`Current Amount of ${name}`}
             text={`${formatMoney(currentCents)} / ${formatMoney(targetCents)}`}
             textSide="left"
           />
