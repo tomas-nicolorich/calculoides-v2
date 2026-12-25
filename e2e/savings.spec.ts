@@ -8,6 +8,7 @@ import { test } from './app.ts';
 import { heading } from './journey.ts';
 import { inDatabase, makeOwner } from './members-page.ts';
 import { categoryInDatabase, monthBefore } from './months.ts';
+import { transfersInDatabase } from './records-in-database.ts';
 import {
   adjust,
   card,
@@ -198,6 +199,28 @@ test('Over Balance warns about all Savings Goals together, and lets them be save
 
   await expect(sofa.getByLabel('Contribution for Ada')).toHaveCount(0);
   await expect(warning(sofa)).toHaveCount(1);
+  await expect(warning(car)).toHaveCount(1);
+});
+
+test('a Transfer moves the ceiling on screen', async ({ page, app }) => {
+  const { groupId } = await savings(page, app);
+  // Ada's quota is €2,610 of it, which leaves her €390 for the €375 she saves.
+  await categoryInDatabase(app.databaseUrl, groupId, { name: 'Rent', amountCents: 348_000 });
+  await goalInDatabase(app.databaseUrl, groupId, inFive);
+  await goalInDatabase(app.databaseUrl, groupId, inFive, 'Car');
+  await page.reload();
+  const car = card(page, 'Car');
+  await expect(contributions(page)).toHaveText([/€187\.50$/u, /€62\.50$/u]);
+  await expect(warning(card(page))).toHaveCount(0);
+
+  // Ada takes €20 of Mel's quota, which leaves her €370.
+  await transfersInDatabase(
+    { url: app.databaseUrl, groupId },
+    { from: 'Mel Member', to: 'Ada', cents: 2000 },
+  );
+  await page.getByRole('button', { name: 'Reload data' }).click();
+
+  await expect(warning(card(page))).toHaveCount(1);
   await expect(warning(car)).toHaveCount(1);
 });
 
