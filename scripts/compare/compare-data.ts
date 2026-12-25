@@ -6,11 +6,10 @@ import { answerProblems } from '../import/answers.ts';
 import type { Answers } from '../import/answers.ts';
 import { readOldDatabase } from '../import/old-database.ts';
 import type { OldData } from '../import/old-database.ts';
-import { whoMoves } from '../import/who-moves.ts';
-import type { Moving } from '../import/who-moves.ts';
 import { actualRows } from './actual.ts';
 import { expectedRows } from './expected.ts';
 import { leftBehind } from './left-behind.ts';
+import { mustMove } from './must-move.ts';
 import { readNewDatabase } from './new-database.ts';
 import type { NewData } from './new-database.ts';
 import { comparePasswords } from './passwords.ts';
@@ -28,7 +27,7 @@ export interface Comparison {
 }
 
 /** The month of each Group's only Period, and what is wrong with the Periods. */
-function onlyPeriods(moving: Moving, data: NewData, names: RowNames) {
+function onlyPeriods(moving: OldData, data: NewData, names: RowNames) {
   const months = new Map<string, string>();
   const problems: string[] = [];
   const periods: string[] = [];
@@ -57,11 +56,7 @@ function records({ expenses, transfers }: NewData): string[] {
     .map(([what, count]) => `The new database has ${what}: ${count}. It should have none of them.`);
 }
 
-async function compareRows(
-  to: Pool,
-  old: { data: OldData; moving: Moving; answers: Answers; names: RowNames },
-) {
-  const next = await readNewDatabase(to);
+function compareRows(next: NewData, old: { moving: OldData; answers: Answers; names: RowNames }) {
   const { months, problems, periods } = onlyPeriods(old.moving, next, old.names);
   const expected = expectedRows({ ...old, months });
   const actual = actualRows({ data: next, names: old.names, months });
@@ -93,13 +88,14 @@ export async function compareData({
   answers: Answers;
 }): Promise<Comparison> {
   const data = await readOldDatabase(from);
-  const moving = whoMoves(data, answers.demoGroup);
+  const next = await readNewDatabase(to);
+  const moving = mustMove(data, answers.demoGroup);
   const names = rowNames(data);
-  const skipped = await leftBehind(from, { data, moving, names });
-  const unanswered = answerProblems(data, moving, answers);
+  const skipped = await leftBehind(from, { data, moving, next, names });
+  const unanswered = answerProblems(data, answers);
   if (unanswered.length > 0) {
     return { differences: unanswered, changed: [], periods: [], leftBehind: skipped };
   }
-  const compared = await compareRows(to, { data, moving, answers, names });
+  const compared = compareRows(next, { moving, answers, names });
   return { ...compared, leftBehind: skipped };
 }

@@ -109,7 +109,7 @@ export async function importData({
   const moving = whoMoves(data, answers.demoGroup);
   const month = currentMonth();
   const { rows, problems } = newRows(data, moving, { answers, month });
-  const stopping = await write(to, rows, [...answerProblems(data, moving, answers), ...problems]);
+  const stopping = await write(to, rows, [...answerProblems(data, answers), ...problems]);
   const shown = survey(data, moving);
   if (stopping.length > 0) {
     return { outcome: 'stopped', survey: shown, problems: stopping };
