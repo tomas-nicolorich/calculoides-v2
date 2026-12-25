@@ -363,6 +363,19 @@ describe('the passwords', () => {
     ]);
   });
 
+  it('stops on a hash that is not bcrypt, also where both databases hold it', async () => {
+    const { changeOld, changeNew, compare } = await imported();
+    const hash = '$2a$10$tooshort';
+    await changeOld(set('auth.users', `encrypted_password = '${hash}'`, `id = '${users.ada}'`));
+    await changeNew(set('accounts', `password = '${hash}'`, `user_id = '${users.ada}'`));
+
+    const { differences } = await compare();
+
+    expect(differences).toStrictEqual([
+      `The password of the User ${user.ada} isn't a bcrypt hash in the old database.`,
+    ]);
+  });
+
   it.each([
     ['the same password', 'abc123'],
     ['another password', 'not abc123'],

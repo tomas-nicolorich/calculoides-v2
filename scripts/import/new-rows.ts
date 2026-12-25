@@ -10,8 +10,9 @@ import type { Moving } from './who-moves.ts';
 /** An instant of the old tables, which is in UTC without saying so. */
 const utc = (stored: string) => sql`${stored}::timestamp at time zone 'UTC'`;
 
-// What `bcryptjs` can check. Supabase writes `$2a$`.
-const bcryptHash = /^\$2[aby]\$/u;
+// What `bcryptjs` can check, whole: the version, a cost from 4 to 31, then 53
+// characters of salt and hash. Supabase writes `$2a$`.
+const bcryptHash = /^\$2[aby]\$(?:0[4-9]|[12]\d|3[01])\$[./\dA-Za-z]{53}$/u;
 
 /** The email a User logs in with: the login's, or without one the User's own. */
 export function emailOf(user: OldUser, login: OldLogin | undefined): string | null {

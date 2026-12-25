@@ -115,13 +115,22 @@ describe('the logins', () => {
     await expect(stops(login(change, ben))).resolves.toContain(`${ben} is ${state}.`);
   });
 
-  it('stops on a hash that is not bcrypt, without printing it', async () => {
-    const hash = '$argon2id$v=19$m=65536,t=2,p=1$c29tZXNhbHQ$aGFzaGhhc2g';
+  // 22 characters of salt and 31 of hash, in bcrypt's alphabet.
+  const rest = 'ViPAmIotktbzbx2S7wdxiebjA6c8L1wCGohJ.v3nJHXBhmU6oMrHe';
 
+  it.each([
+    ['of another algorithm', '$argon2id$v=19$m=65536,t=2,p=1$c29tZXNhbHQ$aGFzaGhhc2g'],
+    ['of another version', `$2x$10$${rest}`],
+    ['with a cost below 4', `$2a$03$${rest}`],
+    ['with a cost above 31', `$2a$32$${rest}`],
+    ['with no cost', `$2a$${rest}`],
+    ['one character short', `$2a$10$${rest.slice(1)}`],
+    ['one character long', `$2a$10$${rest}e`],
+    ["with a character outside bcrypt's alphabet", `$2a$10$${rest.slice(1)}=`],
+  ])('stops on a hash %s, without printing it', async (_, hash) => {
     const why = await stops(login(`encrypted_password = '${hash}'`, ben));
 
-    expect(why).toContain(ben);
-    expect(why).not.toContain('argon2');
+    expect(why).toBe(`The login of the User ${ben} has a password hash that isn't bcrypt.`);
   });
 
   it('imports past a banned or deleted login of someone who stays behind', async () => {
