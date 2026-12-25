@@ -5,7 +5,7 @@ import type { Transaction } from '../database/database.ts';
 import { periodMembers } from '../database/schema.ts';
 import { isStorableCents } from '../money/money.ts';
 import type { Refusal } from '../permissions/change-group.ts';
-import { may } from '../permissions/permissions.ts';
+import { mayChangeRows } from '../permissions/permissions.ts';
 import { ifEnded, writeAsMember, type Ended, type NotWritten } from './month-access.ts';
 
 export interface NewIncome {
@@ -68,8 +68,9 @@ export async function changeIncomes(
   checkIncomes(incomes);
   const write = { groupId, dates: [month] as [string] };
   const saved = await writeAsMember(headers, write, async (transaction, actor) => {
-    const ownOnly = incomes.every(({ memberId }) => memberId === actor.memberId);
-    if (!may(actor, ownOnly ? 'change-own-income' : 'change-others-income')) {
+    const memberIds = incomes.map(({ memberId }) => memberId);
+    const actions = { own: 'change-own-income', others: 'change-others-income' } as const;
+    if (!mayChangeRows(actor, memberIds, actions)) {
       return { outcome: 'refused', role: actor.role } as const;
     }
     const ended = ifEnded(month);

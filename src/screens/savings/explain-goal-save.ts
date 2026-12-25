@@ -4,6 +4,8 @@ import { monthAndYear } from '../../calendar/months.ts';
 import type { submitContributions, submitGoal } from '../../server/savings.functions.ts';
 import { refusedBecause } from '../use-save.ts';
 
+const goalDeleted = "This Savings Goal was deleted, so this wasn't saved.";
+
 export function explainContributionsSave(
   result: Awaited<ReturnType<typeof submitContributions>>,
 ): string | null {
@@ -13,7 +15,7 @@ export function explainContributionsSave(
     }
     // The card goes with the goal, so the page says it too.
     case 'deleted': {
-      return "This Savings Goal was deleted, so this wasn't saved.";
+      return goalDeleted;
     }
     case 'not-a-member': {
       return 'One of these Members has left the Group, so nothing was saved.';
@@ -31,7 +33,7 @@ export function explainGoalSave(result: Awaited<ReturnType<typeof submitGoal>>):
       return null;
     }
     case 'deleted': {
-      return "This Savings Goal was deleted, so this wasn't saved.";
+      return goalDeleted;
     }
     case 'month-too-early': {
       return `The Target Date has to be after ${monthAndYear(result.month)}, so this wasn't saved.`;

@@ -14,21 +14,20 @@ import {
   customiseInDatabase,
   goalInDatabase,
   inFive,
+  inMonth,
   month,
+  openMenu,
   savedContributions,
   savings,
 } from './savings-screen.ts';
-
-/** Only the month's answer has it. */
-const inMonth = 'isSelf';
 
 // The tests of a worker share the app, and so its clock.
 test.afterEach(async ({ app }) => {
   await app.setClock();
 });
 
-/** The same on a screen with one goal, already loaded again after `goalInDatabase`. */
-async function sofa(page: Page, app: { outbox: string; databaseUrl: string }) {
+/** `savings`, with one goal, Sofa, on the screen. */
+async function savingsWithSofa(page: Page, app: { outbox: string; databaseUrl: string }) {
   const group = await savings(page, app);
   await goalInDatabase(app.databaseUrl, group.groupId, inFive);
   await page.reload();
@@ -36,9 +35,6 @@ async function sofa(page: Page, app: { outbox: string; databaseUrl: string }) {
 }
 
 const reload = (page: Page) => page.getByRole('button', { name: 'Reload data' }).click();
-
-const openMenu = (page: Page, name = 'Sofa') =>
-  page.getByRole('button', { name: `Options for ${name}` }).click();
 
 /** Holds every save, and loses its answer when the returned function is called. */
 async function loseSaves(page: Page): Promise<() => void> {
@@ -105,7 +101,7 @@ test('the month turning keeps what is open, and never shows one month as another
 });
 
 test('a save on its way keeps Edit shut, and says that it failed', async ({ page, app }) => {
-  await sofa(page, app);
+  await savingsWithSofa(page, app);
   const goal = card(page);
   await adjust(goal);
   await goal.getByLabel('Contribution for Ada').fill('100');
@@ -142,7 +138,7 @@ const currentAmount = (url: string, groupId: string, cents: number) =>
   );
 
 test('a goal reached during Adjust ends it for good, and says so', async ({ page, app }) => {
-  const { groupId } = await sofa(page, app);
+  const { groupId } = await savingsWithSofa(page, app);
   const goal = card(page);
   await adjust(goal);
   await goal.getByLabel('Contribution for Ada').fill('100');
@@ -168,7 +164,7 @@ test('a goal reached after a lost answer keeps Adjust, which claims nothing', as
   page,
   app,
 }) => {
-  const { groupId } = await sofa(page, app);
+  const { groupId } = await savingsWithSofa(page, app);
   const goal = card(page);
   await adjust(goal);
   await goal.getByLabel('Contribution for Ada').fill('100');
@@ -267,7 +263,7 @@ test('Edit on one goal ends the Adjust of that goal only', async ({ page, app })
 });
 
 test('a save leaves alone what another Member customised after a Reset', async ({ page, app }) => {
-  const { groupId, mel } = await sofa(page, app);
+  const { groupId, mel } = await savingsWithSofa(page, app);
   const goal = card(page);
   await adjust(goal);
   // Neither row has anything to reset.

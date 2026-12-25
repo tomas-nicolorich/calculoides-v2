@@ -47,7 +47,14 @@ export async function seededFlat() {
     /** The Savings Goals of the Group with this name, as Ada reads them. */
     async goals(name: string) {
       const group = groups.find((kept) => kept.name === name);
-      return (await listGoals(headers, group?.id ?? '')) ?? [];
+      if (group === undefined) {
+        throw new Error(`The seed made no Group called ${name}.`);
+      }
+      const goals = await listGoals(headers, group.id);
+      if (goals === null) {
+        throw new Error(`Ada can't see the Savings Goals of ${name}.`);
+      }
+      return goals;
     },
     async transferCount(month: string) {
       const listed = await listTransfers(headers, { ...everything, groupId, month });

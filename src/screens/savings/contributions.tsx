@@ -1,6 +1,8 @@
 // What each Member saves toward one Savings Goal each month.
 import type { ReactElement, ReactNode } from 'react';
+import { membersOverCeiling } from '../../calculations/savings.ts';
 import { formatMoney, formatPercentage } from '../../money/money.ts';
+import type { Budget } from '../month/queries.ts';
 import { Avatar } from '../ui/avatar.tsx';
 import type { ContributionRow } from './goal-view.ts';
 import { OverBalance } from './over-balance.tsx';
@@ -27,19 +29,21 @@ export function Amount({ amount, isCustomised }: ContributionRow): ReactElement 
 
 export function Contributions<Row extends ContributionRow>({
   goalName,
-  rows,
-  total,
-  over,
+  view: { rows, total, contributions },
+  others,
+  budget,
   currentMonth,
   action,
   renderAmount,
   children,
 }: {
   goalName: string;
-  rows: Row[];
-  total: number;
-  /** Who saves more across all goals than their Remaining Balance. */
-  over: ReadonlySet<string>;
+  /** The goal's figures, as saved or as Adjust has them. */
+  view: { rows: Row[]; total: number; contributions: ReadonlyMap<string, number> };
+  /** The Contributions to each other goal, as saved. */
+  others: ReadonlyMap<string, number>[];
+  /** The Current Period, whose Remaining Balances are the ceiling. */
+  budget: Budget;
   currentMonth: string;
   /** Beside the heading. */
   action?: ReactNode;
@@ -47,6 +51,9 @@ export function Contributions<Row extends ContributionRow>({
   /** Under the rows. */
   children?: ReactNode;
 }): ReactElement {
+  // Who saves more across all goals than their Remaining Balance.
+  const over = membersOverCeiling([...others, contributions], budget);
+
   return (
     <section aria-label={`Contributions to ${goalName}`} className="space-y-2">
       <div className="flex min-h-8 items-center justify-between gap-2 border-b border-slate-100 pb-2 dark:border-slate-800">

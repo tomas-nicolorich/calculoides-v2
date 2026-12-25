@@ -6,6 +6,9 @@ import { currentMonth } from '../src/calendar/today.ts';
 import { signUpAndConfirm } from './journey.ts';
 import { addMember, createGroup, inDatabase } from './members-page.ts';
 
+/** Only the month's answer has it. */
+export const inMonth = 'isSelf';
+
 export const month = currentMonth();
 /** Four months to save in, after this one and before the target month. */
 export const inFive = monthAfter(month, 5);
@@ -86,7 +89,10 @@ export const adjust = (goal: Locator) => goal.getByRole('button', { name: 'Adjus
 
 export const warning = (goal: Locator) => goal.getByRole('button', { name: /^Over Balance/u });
 
+export const openMenu = (page: Page, name = 'Sofa') =>
+  page.getByRole('button', { name: `Options for ${name}` }).click();
+
 export async function chooseMenu(page: Page, item: 'Edit' | 'Delete', name = 'Sofa') {
-  await page.getByRole('button', { name: `Options for ${name}` }).click();
+  await openMenu(page, name);
   await page.getByRole('menuitem', { name: item }).click();
 }

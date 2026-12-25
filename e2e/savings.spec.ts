@@ -16,15 +16,15 @@ import {
   contributions,
   goalInDatabase,
   inFive,
+  inMonth,
   month,
+  openMenu,
   savings,
   warning,
 } from './savings-screen.ts';
 
 /** Only the goals' answer has it, once there is one. */
 const inGoals = 'targetCents';
-/** Only the month's answer has it. */
-const inMonth = 'isSelf';
 
 /** What the card shows under a label. */
 const under = (goal: Locator, label: string) =>
@@ -101,7 +101,7 @@ test('the first Savings Goal is added, changed and deleted', async ({ page, app 
   await expect(page.getByText('No Savings Goals found.')).toBeVisible();
 });
 
-test('a Savings Goal is created, and a Contribution customised', async ({ page, app }) => {
+test('journey 4: create a Savings Goal and customise a Contribution', async ({ page, app }) => {
   await savings(page, app);
   await page.getByRole('button', { name: 'Add your first Savings Goal' }).click();
   const dialog = page.getByRole('dialog', { name: 'New Savings Goal' });
@@ -355,7 +355,7 @@ test('a Member who isn’t the Owner can change a Savings Goal, not delete it', 
   await makeOwner(app.databaseUrl, groupId, mel);
   await page.reload();
 
-  await page.getByRole('button', { name: 'Options for Sofa' }).click();
+  await openMenu(page);
 
   await expect(page.getByRole('menuitem', { name: 'Edit' })).toBeVisible();
   await expect(page.getByRole('menuitem', { name: 'Delete' })).toHaveCount(0);

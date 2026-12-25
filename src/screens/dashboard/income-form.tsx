@@ -4,6 +4,7 @@ import { useState } from 'react';
 import type { ReactElement } from 'react';
 import { incomePercentages } from '../../calculations/period.ts';
 import { formatMoney } from '../../money/money.ts';
+import { wrongRows } from '../member-rows.ts';
 import type { Member } from '../month/queries.ts';
 import { StatFigure } from '../ui/stat-figure.tsx';
 import { IncomeRow, rowsOf } from './income-row.tsx';
@@ -17,7 +18,7 @@ export function useIncomeForm(members: Member[], isOwner: boolean) {
   return {
     rows,
     /** What is wrong with what was typed, or `null` when it can be saved. */
-    wrong: wrong.length > 0 ? `Enter a valid non-negative income for ${wrong.join(', ')}.` : null,
+    wrong: wrongRows('income', wrong),
     /** The rows that differ from what is saved, which are the ones to send. */
     changed: rows.flatMap(({ member, typed }) =>
       typed === null || typed === member.income

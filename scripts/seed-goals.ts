@@ -7,6 +7,7 @@ import { database } from '../src/database/database.ts';
 import * as schema from '../src/database/schema.ts';
 import { membersPage } from '../src/server/members.ts';
 import { createGoal, listGoals, saveContributions } from '../src/server/savings.ts';
+import { check } from './seed-check.ts';
 
 const goals = {
   vacation: {
@@ -47,10 +48,7 @@ async function customiseSofa(headers: Headers, groupId: string): Promise<void> {
   }
   const contributions = [{ memberId, amountCents: customisedCents }];
   const sent = { groupId, goalId: goals.sofa.goalId, contributions };
-  const { outcome } = await saveContributions(headers, sent);
-  if (outcome !== 'done') {
-    throw new Error(`The sofa's Contribution can't be seeded: ${outcome}.`);
-  }
+  check("The sofa's Contribution", await saveContributions(headers, sent));
 }
 
 /** A goal's month can't be picked once it has arrived, so this moves it there. */
@@ -68,16 +66,16 @@ async function arrive(groupId: string): Promise<void> {
  */
 export async function seedGoals(headers: Headers, groupId: string): Promise<void> {
   const kept = await listGoals(headers, groupId);
-  if (kept === null || kept.length > 0) {
+  if (kept === null) {
+    throw new Error(`The Owner can't see the Group ${groupId}, so it gets no Savings Goals.`);
+  }
+  if (kept.length > 0) {
     return;
   }
   for (const { monthsAway, ...fields } of Object.values(goals)) {
     const targetMonth = monthAfter(currentMonth(), monthsAway);
     // oxlint-disable-next-line eslint/no-await-in-loop -- listed in the order they were added
-    const { outcome } = await createGoal(headers, { ...fields, groupId, targetMonth });
-    if (outcome !== 'done') {
-      throw new Error(`${fields.name} can't be seeded: ${outcome}.`);
-    }
+    check(fields.name, await createGoal(headers, { ...fields, groupId, targetMonth }));
   }
   await customiseSofa(headers, groupId);
   await arrive(groupId);

@@ -11,8 +11,8 @@ export function RowAmountInput({
   label,
   value,
   isWrong,
-  readOnly,
-  onType,
+  pending,
+  onChange,
   prefix,
   className,
 }: {
@@ -21,8 +21,9 @@ export function RowAmountInput({
   /** As typed. */
   value: string;
   isWrong: boolean;
-  readOnly: boolean;
-  onType: (typed: string) => void;
+  /** A save is on its way. */
+  pending: boolean;
+  onChange: (typed: string) => void;
   prefix?: string;
   className?: string;
 }): ReactElement {
@@ -37,9 +38,9 @@ export function RowAmountInput({
       aria-label={label}
       aria-invalid={isWrong}
       value={value}
-      readOnly={readOnly}
+      readOnly={pending}
       onChange={(event) => {
-        onType(event.target.value);
+        onChange(event.target.value);
       }}
       className={cn(
         'h-8 font-mono text-xs tabular-nums [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none',

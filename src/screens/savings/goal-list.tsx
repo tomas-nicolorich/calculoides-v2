@@ -6,6 +6,7 @@ import { Card } from '../ui/card.tsx';
 import { cn } from '../ui/cn.ts';
 import { Skeleton } from '../ui/skeleton.tsx';
 import { GoalCard } from './goal-card.tsx';
+import { GoalContributions } from './goal-contributions.tsx';
 import { viewOf } from './goal-view.ts';
 import type { Goal } from './queries.ts';
 import type { Adjusting } from './adjusting.tsx';
@@ -55,7 +56,7 @@ export function GoalList({
   onDelete: (goal: Goal) => void;
   adjusting: Adjusting;
 }): ReactElement {
-  const saved = goals.map((goal) => viewOf(goal, budget.members, currentMonth).contributions);
+  const cards = goals.map((goal) => ({ goal, view: viewOf(goal, budget.members, currentMonth) }));
 
   return (
     <section aria-labelledby="current-goals" className="space-y-4">
@@ -69,21 +70,11 @@ export function GoalList({
       <div
         className={cn('grid grid-cols-1 items-start gap-6', goals.length > 1 && 'md:grid-cols-2')}
       >
-        {goals.map((goal, position) => (
+        {cards.map(({ goal, view }) => (
           <GoalCard
             key={goal.id}
-            groupId={groupId}
             goal={goal}
-            budget={budget}
-            currentMonth={currentMonth}
-            others={saved.filter((_, index) => index !== position)}
-            saveKey={adjusting.saveKeyOf(goal.id)}
-            onAdjust={() => {
-              adjusting.start(goal);
-            }}
-            onAdjusted={() => {
-              adjusting.end(goal.id);
-            }}
+            forecast={view.forecast}
             onEdit={() => {
               // A goal's form and its Adjust are never both at work.
               adjusting.end(goal.id);
@@ -96,7 +87,25 @@ export function GoalList({
                   }
                 : undefined
             }
-          />
+          >
+            <GoalContributions
+              groupId={groupId}
+              goal={goal}
+              view={view}
+              budget={budget}
+              currentMonth={currentMonth}
+              others={cards
+                .filter((card) => card.goal !== goal)
+                .map((card) => card.view.contributions)}
+              saveKey={adjusting.saveKeyOf(goal.id)}
+              onAdjust={() => {
+                adjusting.start(goal);
+              }}
+              onAdjustEnd={() => {
+                adjusting.end(goal.id);
+              }}
+            />
+          </GoalCard>
         ))}
       </div>
     </section>

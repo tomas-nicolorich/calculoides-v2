@@ -9,6 +9,7 @@ import * as schema from '../src/database/schema.ts';
 import { createCategory } from '../src/server/categories.ts';
 import { createExpense } from '../src/server/expenses.ts';
 import { createTransfer } from '../src/server/transfers.ts';
+import { check } from './seed-check.ts';
 import * as data from './seed-spending.ts';
 
 type Ids = Record<data.Spending['payer'], string>;
@@ -28,12 +29,6 @@ async function memberIds(groupId: string): Promise<Ids> {
     return id;
   };
   return { ada: idOf('ada'), grace: idOf('grace'), alan: idOf('alan') };
-}
-
-function check(what: string, { outcome }: { outcome: string }): void {
-  if (outcome !== 'done') {
-    throw new Error(`${what} can't be seeded: ${outcome}.`);
-  }
 }
 
 async function addCategories(headers: Headers, groupId: string, ids: Ids): Promise<void> {

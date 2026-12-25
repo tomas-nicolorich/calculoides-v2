@@ -1,26 +1,11 @@
 // What a card shows while its Contributions are being adjusted, and what a save
 // of them sends.
 import { describe, expect, it } from 'vitest';
+import { april, flat, mel, olga, sofa } from '../../../test/sofa-goal.ts';
 import { adjustedView, resetRows, typeIn, undoReset, untouched } from './adjustment.ts';
 
-const april = '2026-04-01';
-
-const olga = { id: 'olga', name: 'Olga', income: 300_000, isFormer: false, isSelf: true };
-const mel = { id: 'mel', name: 'Mel', income: 100_000, isFormer: false, isSelf: false };
-const flat = [olga, mel];
 /** Mel earns as much as Olga, so Income Split gives each €125. */
 const afterRaise = [olga, { ...mel, income: 300_000 }];
-
-/** €1,000 more by September is €250 a month: €187.50 for Olga and €62.50 for Mel. */
-const sofa = {
-  id: 'sofa',
-  name: 'Sofa',
-  icon: 'sofa',
-  targetCents: 125_000,
-  currentCents: 25_000,
-  targetMonth: '2026-09-01',
-  customised: [] as { memberId: string; amountCents: number }[],
-};
 
 /** Mel saves their own amount, €10 unless a test says otherwise. */
 const melSaves = (amountCents = 1000) => ({

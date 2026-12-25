@@ -82,10 +82,10 @@ export function SavingsPage({ groupId }: { groupId: string }): ReactElement {
   const { month, shown, goals, noAccess, hasFailed, retry } = useSavings(groupId);
   const form = useOpening<{ goalId: string; goal: Goal | null }>();
   const deletion = useOpening<Goal>();
-  const adjusting = useAdjusting(
-    shown !== null && goals !== undefined && goals !== null ? { ...shown, goals } : null,
-    deletion.open ? deletion.shown?.id : undefined,
-  );
+  /** The goals with the month their figures come from, once both are there. */
+  const loaded =
+    shown !== null && goals !== undefined && goals !== null ? { ...shown, goals } : null;
+  const adjusting = useAdjusting(loaded, deletion.open ? deletion.shown?.id : undefined);
 
   function add(): void {
     form.show({ goalId: crypto.randomUUID(), goal: null });
@@ -99,24 +99,26 @@ export function SavingsPage({ groupId }: { groupId: string }): ReactElement {
     );
   }
 
-  const loaded = shown !== null && goals !== undefined && goals !== null;
-
   return (
     <div className={pageClass}>
       <Header groupId={groupId} onAdd={add} />
       {hasFailed && (
-        <LoadError message="Couldn't load the Savings Goals." stale={loaded} onRetry={retry} />
+        <LoadError
+          message="Couldn't load the Savings Goals."
+          stale={loaded !== null}
+          onRetry={retry}
+        />
       )}
       <Notices notices={adjusting.notices} onDismiss={adjusting.dismiss} />
-      {!loaded && !hasFailed && <GoalListSkeleton />}
+      {loaded === null && !hasFailed && <GoalListSkeleton />}
       {/* Never beside a failed load, which can't say that there are none. */}
-      {loaded && goals.length === 0 && !hasFailed && <NoGoals onAdd={add} />}
-      {loaded && goals.length > 0 && (
+      {loaded?.goals.length === 0 && !hasFailed && <NoGoals onAdd={add} />}
+      {loaded !== null && loaded.goals.length > 0 && (
         <GoalList
           groupId={groupId}
-          goals={goals}
-          budget={shown.budget}
-          currentMonth={shown.month}
+          goals={loaded.goals}
+          budget={loaded.budget}
+          currentMonth={loaded.month}
           onEdit={(goal) => {
             form.show({ goalId: goal.id, goal });
           }}
