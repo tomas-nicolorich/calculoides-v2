@@ -41,7 +41,7 @@ function Document(): ReactElement {
         <ScriptOnce>{SIDEBAR_SCRIPT}</ScriptOnce>
         <HeadContent />
       </head>
-      <body className="font-sans bg-background text-foreground antialiased">
+      <body className="font-sans bg-background text-foreground antialiased print:bg-white">
         <Outlet />
         <Scripts />
       </body>

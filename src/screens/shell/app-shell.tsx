@@ -18,11 +18,12 @@ export function AppShell({
 }): ReactElement {
   useLeaveAfterSignOut();
   return (
-    <div className="flex min-h-dvh bg-slate-50 dark:bg-slate-950">
+    // On paper it is plain blocks, which break across pages, with no menus.
+    <div className="flex min-h-dvh bg-slate-50 dark:bg-slate-950 print:block print:min-h-0 print:bg-white">
       <Sidebar />
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="flex min-w-0 flex-1 flex-col print:block">
         <PhoneTopBar />
-        <main className="min-w-0 flex-1 pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0">
+        <main className="min-w-0 flex-1 pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0 print:pb-0">
           {children}
         </main>
         <PhoneTabBar user={user} />
