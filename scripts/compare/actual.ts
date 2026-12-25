@@ -2,7 +2,7 @@
 // Quotas and Contributions are what the app's own calculations make of it.
 import { budgetQuotas } from '../../src/calculations/period.ts';
 import type { NewData } from './new-database.ts';
-import { addContributions } from './rows.ts';
+import { addContributions, utcText } from './rows.ts';
 import type { RowNames, Rows } from './rows.ts';
 
 interface Side {
@@ -21,8 +21,13 @@ function periodMembers({ data, months }: Side, groupId: string) {
 }
 
 function addPeople({ data, names, rows }: Side): void {
-  for (const { id, email, name, confirmed } of data.users) {
-    rows.set(names.user(id), { email, name, 'confirmed email': confirmed });
+  for (const { id, email, name, confirmed, createdAt } of data.users) {
+    rows.set(names.user(id), {
+      email,
+      name,
+      'confirmed email': confirmed,
+      'created (UTC)': utcText(createdAt),
+    });
   }
   for (const { providerId, accountId, userId } of data.accounts) {
     rows.set(names.account(providerId, accountId, userId), {});
@@ -32,7 +37,10 @@ function addPeople({ data, names, rows }: Side): void {
 function addGroups(side: Side): void {
   const { data, names, months, rows } = side;
   for (const group of data.groups) {
-    rows.set(names.group(group.id), { name: group.name });
+    rows.set(names.group(group.id), {
+      name: group.name,
+      'created (UTC)': utcText(group.createdAt),
+    });
   }
   for (const member of data.members) {
     rows.set(names.member(member.id), {
@@ -98,6 +106,7 @@ function addGoals(side: Side): void {
       target: targetCents,
       'Current Amount': currentCents,
       'Target Date': targetMonth,
+      'created (UTC)': utcText(goal.createdAt),
     });
     const month = months.get(groupId);
     if (month !== undefined) {

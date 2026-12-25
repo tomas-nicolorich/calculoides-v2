@@ -76,6 +76,10 @@ const setIncome = (cents: number, id: string) =>
   set('period_members', `income_cents = ${cents}`, `member_id = '${id}'`);
 const ofBen = `goal_id = '${goals.holiday}' and member_id = '${members.ben}'`;
 
+const later = "created_at = created_at + interval '1 hour'";
+const created = (what: string, now: string, before: string) =>
+  differs(what, 'created (UTC)', `"${now}:00.000"`, `"${before}:00.000"`);
+
 // The amounts below are worked out by hand from the made-up data.
 const changes: [string, string, string[]][] = [
   [
@@ -183,6 +187,26 @@ const changes: [string, string, string[]][] = [
       missing(contribution(member.cleo, goal.holiday)),
       missing(contribution(member.cleo, goal.sofa)),
     ],
+  ],
+  [
+    'when a Group was created',
+    set('groups', later, `id = '${groups.flat}'`),
+    [created(`The Group ${group.flat}`, '2025-04-01 00:30', '2025-03-31 23:30')],
+  ],
+  [
+    'when a Savings Goal was created',
+    setGoal(later, goals.holiday),
+    [created(savingsGoal(goal.holiday), '2025-05-01 11:00', '2025-05-01 10:00')],
+  ],
+  [
+    'when a User signed up, as their login says',
+    setUser(later, users.ada),
+    [created(`The User ${user.ada}`, '2025-01-02 04:00', '2025-01-02 03:00')],
+  ],
+  [
+    'when a User without a login signed up',
+    setUser(later, users.finn),
+    [created(`The User ${user.finn}`, '2025-04-03 10:00', '2025-04-03 09:00')],
   ],
   [
     'an email',
@@ -554,6 +578,14 @@ describe('the month', () => {
 });
 
 describe('right after an import', () => {
+  it('finds nothing where Supabase keeps a time to the microsecond', async () => {
+    const { compare } = await imported({
+      changeOld: "update auth.users set created_at = '2025-01-02 03:00:00.123987+00'",
+    });
+
+    await expect(compare()).resolves.toMatchObject({ differences: [] });
+  });
+
   it('finds nothing, also where old and new default Contributions differ', async () => {
     const { compare } = await imported();
 
