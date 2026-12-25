@@ -11,11 +11,42 @@ concurrency:
   group: check-${{ github.ref }}
   cancel-in-progress: true
 
+# Together, `tests` and `browser` run everything in `bun run check`.
 jobs:
-  # The rules for `main` require this job by its name.
-  check:
+  tests:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: 1.5.0
+      - run: bun install --frozen-lockfile
+      - run: bun run check:quick
+      # The tests start Postgres 19 in Docker themselves.
+      - run: bun run test
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: test-failures
+          path: .check
+          include-hidden-files: true
+          if-no-files-found: ignore
+          retention-days: 7
+
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      # One part's failure doesn't hide the others'.
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -28,13 +59,30 @@ jobs:
           bun-version: 1.5.0
       - run: bun install --frozen-lockfile
       - run: bunx playwright install --with-deps chromium
-      # The tests start Postgres 19 in Docker themselves.
-      - run: bun run check
+      - run: bun run build
+      - run: bun run test:browser --shard=${{ matrix.part }}/3
       # Traces of the failed browser tests, and what the app logged.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with:
-          name: test-results
-          path: test-results
+          name: browser-failures-${{ matrix.part }}
+          path: |
+            test-results
+            .check
+          include-hidden-files: true
           if-no-files-found: ignore
           retention-days: 7
+
+  # The rules for `main` require this job by its name. It has to run even when
+  # another job fails, because GitHub counts a skipped job as passed.
+  check:
+    if: always()
+    needs: [tests, browser]
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "tests and browser: $RESULTS"
+          test "$RESULTS" = "success success"
