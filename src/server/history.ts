@@ -4,7 +4,7 @@
 import { and, asc, count, desc, eq, lte, sum } from 'drizzle-orm';
 import { currentMonth } from '../calendar/today.ts';
 import type { Transaction } from '../database/database.ts';
-import { expenses, periodCategories, periods, transfers } from '../database/schema.ts';
+import { expenses, groups, periodCategories, periods, transfers } from '../database/schema.ts';
 import { savedSettlements, type SavedSettlement } from '../periods/saved-results.ts';
 import { monthExpenses } from './expense-list.ts';
 import { readAsMember } from './month-access.ts';
@@ -87,7 +87,20 @@ export function listHistory(headers: Headers, groupId: string): Promise<HistoryM
   return readAsMember(headers, groupId, (transaction) => months(transaction, groupId));
 }
 
+/** The name of a Group that the User is in, which is there to be read. */
+async function nameOf(transaction: Transaction, groupId: string): Promise<string> {
+  const [group] = await transaction
+    .select({ name: groups.name })
+    .from(groups)
+    .where(eq(groups.id, groupId));
+  if (group === undefined) {
+    throw new Error('A Group with a Member has no row.');
+  }
+  return group.name;
+}
+
 interface FullMonth {
+  groupName: string;
   isCurrent: boolean;
   isArchived: boolean;
   budget: MonthBudget;
@@ -106,18 +119,14 @@ export function fullMonth(
   request: { groupId: string; month: string },
 ): Promise<FullMonth | null> {
   return readAsMember(headers, request.groupId, async (transaction, actor) => {
-    const budget = await budgetFor(transaction, actor, request);
-    if (budget === null) {
+    const found = await budgetFor(transaction, actor, request);
+    if (found === null) {
       return null;
     }
-    const [period] = await transaction
-      .select({ archivedAt: periods.archivedAt })
-      .from(periods)
-      .where(and(eq(periods.groupId, request.groupId), eq(periods.month, request.month)));
     return {
+      groupName: await nameOf(transaction, request.groupId),
       isCurrent: request.month === currentMonth(),
-      isArchived: period?.archivedAt != null,
-      budget,
+      ...found,
       expenses: await monthExpenses(transaction, actor, request),
       transfers: await monthTransfers(transaction, actor, request),
     };

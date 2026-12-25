@@ -4,7 +4,6 @@ import type { ReactElement } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Navigate } from '@tanstack/react-router';
 import { monthOfAddress } from '../../calendar/months.ts';
-import { groupQuery } from '../groups/queries.ts';
 import { keepMonth } from '../month/month-search.ts';
 import { fullMonthQuery } from '../month/queries.ts';
 import { cn } from '../ui/cn.ts';
@@ -24,9 +23,8 @@ function ToHistory({ groupId }: { groupId: string }): ReactElement {
 
 function Month({ groupId, month }: { groupId: string; month: string }): ReactElement {
   const page = useQuery(fullMonthQuery(groupId, month));
-  const group = useQuery(groupQuery(groupId));
   const archiving = useArchiving(groupId, month, page.data);
-  const printing = usePrinting(month, page.data, group.data?.name);
+  const printing = usePrinting(month, page.data);
 
   // A month the Group doesn't have. The list says so when it is the Group that
   // the User doesn't have.

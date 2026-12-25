@@ -163,6 +163,8 @@ describe('the page of a month', () => {
 
     const page = await fullMonth(people.Member.headers, { groupId, month: '2026-02-01' });
 
+    // For the printed documents, which need no other load.
+    expect(page?.groupName).toBe('Flat');
     expect(page?.budget.results.members).toStrictEqual([
       { id: olga, incomePercentage: 75, paid: 0, quota: 74_500 },
       { id: mel, incomePercentage: 25, paid: 400, quota: 25_500 },

@@ -38,7 +38,6 @@ function usePrintDay(): [string, () => void] {
 export function usePrinting(
   month: string,
   page: FullMonth | null | undefined,
-  groupName: string | undefined,
 ): {
   /** For the page's header. */
   buttons: ReactElement | null;
@@ -47,7 +46,7 @@ export function usePrinting(
 } {
   const [chosen, setChosen] = useState<DocumentKind | null>(null);
   const [printedOn, renewDay] = usePrintDay();
-  if (page === null || page === undefined || groupName === undefined) {
+  if (page === null || page === undefined) {
     return { buttons: null, document: null };
   }
 
@@ -83,7 +82,7 @@ export function usePrinting(
     document: (
       <MonthlyDocument
         kind={kind}
-        groupName={groupName}
+        groupName={page.groupName}
         month={month}
         printedOn={printedOn}
         data={page}
