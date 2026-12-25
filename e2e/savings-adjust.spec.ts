@@ -5,6 +5,7 @@ import type { Page } from '@playwright/test';
 import { lastDayOf, monthAfter, monthAndYear } from '../src/calendar/months.ts';
 import { holdAnswersWith, serverFunctions } from './answers.ts';
 import { test } from './app.ts';
+import { inDatabase } from './members-page.ts';
 import { categoryInDatabase } from './months.ts';
 import {
   adjust,
@@ -129,6 +130,119 @@ test('a save on its way keeps Edit shut, and says that it failed', async ({ page
   await expect(goal.getByLabel('Contribution for Ada')).toHaveValue('100');
   await openMenu(page);
   await expect(page.getByRole('menuitem', { name: 'Edit' })).not.toHaveAttribute('aria-disabled');
+});
+
+/** What someone else saves toward the goal, or takes from it. */
+const currentAmount = (url: string, groupId: string, cents: number) =>
+  inDatabase(url, (client) =>
+    client.query('update savings_goals set current_cents = $2 where group_id = $1', [
+      groupId,
+      cents,
+    ]),
+  );
+
+test('a goal reached during Adjust ends it for good, and says so', async ({ page, app }) => {
+  const { groupId } = await sofa(page, app);
+  const goal = card(page);
+  await adjust(goal);
+  await goal.getByLabel('Contribution for Ada').fill('100');
+
+  await currentAmount(app.databaseUrl, groupId, 125_000);
+  await reload(page);
+
+  await expect(page.getByRole('alert')).toContainText(
+    '"Sofa" has been reached, so its Contributions weren\'t saved.',
+  );
+  await expect(goal.getByRole('spinbutton')).toHaveCount(0);
+
+  await currentAmount(app.databaseUrl, groupId, 25_000);
+  await reload(page);
+
+  await expect(goal.getByRole('button', { name: 'Adjust' })).toBeVisible();
+  await expect(goal.getByRole('spinbutton')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Dismiss' }).click();
+  await expect(page.getByRole('alert')).toHaveCount(0);
+});
+
+test('a goal reached after a lost answer keeps Adjust, which claims nothing', async ({
+  page,
+  app,
+}) => {
+  const { groupId } = await sofa(page, app);
+  const goal = card(page);
+  await adjust(goal);
+  await goal.getByLabel('Contribution for Ada').fill('100');
+  const lose = await loseSaves(page);
+  lose();
+  await goal.getByRole('button', { name: 'Save Changes' }).click();
+  const unconfirmed = "We couldn't confirm that this was saved";
+  await expect(goal.getByRole('alert')).toContainText(unconfirmed);
+
+  await currentAmount(app.databaseUrl, groupId, 125_000);
+  await reload(page);
+
+  await expect(goal).toContainText('Reached');
+  await expect(page.getByRole('alert')).toHaveCount(1);
+  await expect(goal.getByRole('alert')).toContainText(unconfirmed);
+  await goal.getByRole('button', { name: 'Cancel' }).click();
+  await expect(goal.getByRole('spinbutton')).toHaveCount(0);
+});
+
+test('a reload that finds adjusted goals deleted says so of each', async ({ page, app }) => {
+  const { groupId } = await savings(page, app);
+  await goalInDatabase(app.databaseUrl, groupId, inFive);
+  await goalInDatabase(app.databaseUrl, groupId, inFive, 'Car');
+  await page.reload();
+  await adjust(card(page));
+  await adjust(card(page, 'Car'));
+  await inDatabase(app.databaseUrl, (client) =>
+    client.query('delete from savings_goals where group_id = $1', [groupId]),
+  );
+
+  await reload(page);
+
+  await expect(page.getByRole('alert')).toContainText([
+    '"Sofa" was deleted, so its Contributions weren\'t saved.',
+    '"Car" was deleted, so its Contributions weren\'t saved.',
+  ]);
+});
+
+test('a save that reaches its goal, and a User’s own Delete, say nothing', async ({
+  page,
+  app,
+}) => {
+  const { groupId } = await savings(page, app);
+  await goalInDatabase(app.databaseUrl, groupId, inFive);
+  await goalInDatabase(app.databaseUrl, groupId, inFive, 'Car');
+  await page.reload();
+  const goal = card(page);
+  await adjust(goal);
+  await goal.getByLabel('Contribution for Ada').fill('100');
+  await inDatabase(app.databaseUrl, (client) =>
+    client.query(
+      `update savings_goals set current_cents = target_cents
+       where group_id = $1 and name = 'Sofa'`,
+      [groupId],
+    ),
+  );
+
+  await goal.getByRole('button', { name: 'Save Changes' }).click();
+
+  await expect(goal).toContainText('Reached');
+  await expect(goal.getByRole('spinbutton')).toHaveCount(0);
+  await expect(page.getByRole('alert')).toHaveCount(0);
+
+  await adjust(card(page, 'Car'));
+  await openMenu(page, 'Car');
+  await page.getByRole('menuitem', { name: 'Delete' }).click();
+  await page
+    .getByRole('dialog', { name: 'Delete Savings Goal' })
+    .getByRole('button', { name: 'Delete Savings Goal' })
+    .click();
+
+  await expect(card(page, 'Car')).toHaveCount(0);
+  await expect(page.getByRole('dialog')).toBeHidden();
+  await expect(page.getByRole('alert')).toHaveCount(0);
 });
 
 test('Edit on one goal ends the Adjust of that goal only', async ({ page, app }) => {

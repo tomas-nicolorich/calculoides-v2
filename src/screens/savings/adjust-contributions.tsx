@@ -3,6 +3,7 @@
 // Unmounting it, as Cancel does, drops what wasn't saved.
 import { useState } from 'react';
 import type { ReactElement, SubmitEvent } from 'react';
+import type { MutationKey } from '@tanstack/react-query';
 import { membersOverCeiling } from '../../calculations/savings.ts';
 import { submitContributions } from '../../server/savings.functions.ts';
 import type { Budget, Member } from '../month/queries.ts';
@@ -22,7 +23,7 @@ import {
 import { Amount, blueGhostClass, Contributions } from './contributions.tsx';
 import { explainContributionsSave } from './explain-goal-save.ts';
 import { lookOf } from './goal-view.ts';
-import { contributionsSaveKey, type Goal } from './queries.ts';
+import type { Goal } from './queries.ts';
 
 const answerClass = 'flex-1 font-bold uppercase tracking-widest text-xs';
 
@@ -36,22 +37,15 @@ export interface AdjustProps {
   others: ReadonlyMap<string, number>[];
   /** After Cancel or a save. */
   onClose: () => void;
-  /** The save found the goal deleted. */
-  onGone: (name: string) => void;
+  /** Lets the page follow the save from outside the card. */
+  saveKey: MutationKey;
 }
 
-function useContributionsSave({ groupId, goal, onClose, onGone }: AdjustProps) {
+function useContributionsSave({ groupId, goal, onClose, saveKey }: AdjustProps) {
   return useSave(
-    async (contributions: ContributionChange[]) => {
-      const sent = { groupId, goalId: goal.id, contributions };
-      const result = await submitContributions({ data: sent });
-      // Said before the reload, which takes this card away.
-      if (result.outcome === 'deleted') {
-        onGone(goal.name);
-      }
-      return result;
-    },
-    { onDone: onClose, explain: explainContributionsSave, key: contributionsSaveKey(goal.id) },
+    (contributions: ContributionChange[]) =>
+      submitContributions({ data: { groupId, goalId: goal.id, contributions } }),
+    { onDone: onClose, explain: explainContributionsSave, key: saveKey },
   );
 }
 

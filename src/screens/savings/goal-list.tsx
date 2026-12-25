@@ -1,5 +1,4 @@
 // The Group's Savings Goals as cards, their skeleton, and what shows without any.
-import { useState } from 'react';
 import type { ReactElement } from 'react';
 import type { Budget } from '../month/queries.ts';
 import { Button } from '../ui/button.tsx';
@@ -9,6 +8,7 @@ import { Skeleton } from '../ui/skeleton.tsx';
 import { GoalCard } from './goal-card.tsx';
 import { viewOf } from './goal-view.ts';
 import type { Goal } from './queries.ts';
+import type { Adjusting } from './adjusting.tsx';
 
 export function GoalListSkeleton(): ReactElement {
   return (
@@ -43,7 +43,7 @@ export function GoalList({
   currentMonth,
   onEdit,
   onDelete,
-  onGone,
+  adjusting,
 }: {
   groupId: string;
   goals: Goal[];
@@ -53,16 +53,9 @@ export function GoalList({
   onEdit: (goal: Goal) => void;
   /** Offered to the Owner only. */
   onDelete: (goal: Goal) => void;
-  /** Adjust's save found a goal deleted. */
-  onGone: (name: string) => void;
+  adjusting: Adjusting;
 }): ReactElement {
-  // The IDs of the goals in Adjust, which can be several.
-  const [adjusting, setAdjusting] = useState<ReadonlySet<string>>(() => new Set());
   const saved = goals.map((goal) => viewOf(goal, budget.members, currentMonth).contributions);
-
-  function endAdjust(goalId: string): void {
-    setAdjusting((before) => new Set([...before].filter((id) => id !== goalId)));
-  }
 
   return (
     <section aria-labelledby="current-goals" className="space-y-4">
@@ -84,17 +77,16 @@ export function GoalList({
             budget={budget}
             currentMonth={currentMonth}
             others={saved.filter((_, index) => index !== position)}
-            isAdjusting={adjusting.has(goal.id)}
+            saveKey={adjusting.saveKeyOf(goal.id)}
             onAdjust={() => {
-              setAdjusting((before) => new Set([...before, goal.id]));
+              adjusting.start(goal);
             }}
             onAdjusted={() => {
-              endAdjust(goal.id);
+              adjusting.end(goal.id);
             }}
-            onGone={onGone}
             onEdit={() => {
               // A goal's form and its Adjust are never both at work.
-              endAdjust(goal.id);
+              adjusting.end(goal.id);
               onEdit(goal);
             }}
             onDelete={

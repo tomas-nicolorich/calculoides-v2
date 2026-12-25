@@ -1,7 +1,7 @@
 // One Savings Goal: how far it is, when it is due and when it will be reached,
 // and what each Member saves toward it.
 import type { ReactElement } from 'react';
-import { useIsMutating } from '@tanstack/react-query';
+import { useIsMutating, type MutationKey } from '@tanstack/react-query';
 import { monthAndYear } from '../../calendar/months.ts';
 import { formatMoney } from '../../money/money.ts';
 import type { Budget } from '../month/queries.ts';
@@ -48,10 +48,9 @@ export function GoalCard({
   budget,
   currentMonth,
   others,
-  isAdjusting,
+  saveKey,
   onAdjust,
   onAdjusted,
-  onGone,
   onEdit,
   onDelete,
 }: {
@@ -62,12 +61,11 @@ export function GoalCard({
   currentMonth: string;
   /** The Contributions to each other goal, as saved. */
   others: ReadonlyMap<string, number>[];
-  isAdjusting: boolean;
+  /** There while the goal is in Adjust. */
+  saveKey: MutationKey | undefined;
   onAdjust: () => void;
   /** Adjust ended, saved or not. */
   onAdjusted: () => void;
-  /** Adjust's save found the goal deleted. */
-  onGone: (name: string) => void;
   onEdit: () => void;
   /** Left out for someone who isn't the Owner. */
   onDelete?: (() => void) | undefined;
@@ -131,10 +129,9 @@ export function GoalCard({
             budget={budget}
             currentMonth={currentMonth}
             others={others}
-            isAdjusting={isAdjusting}
+            saveKey={saveKey}
             onAdjust={onAdjust}
             onClose={onAdjusted}
-            onGone={onGone}
           />
         </div>
       </Card>
