@@ -1,7 +1,7 @@
 # Step 6 review: History
 
 Type: review
-Status: ready-for-human
+Status: resolved
 Blocked by: 61
 
 ## What to build
@@ -11,10 +11,10 @@ Every screen is finished. An agent checks that nothing in the spec is missing, a
 ## Acceptance criteria
 
 - [x] The permissions test covers every row of the spec's permissions table, for Owner, Member, Former Member and outsider, including past and archived months.
-- [ ] An agent has gone through user stories 1 to 138 and listed any that the app doesn't meet. Each one is fixed or accepted by Tomas.
+- [x] An agent has gone through user stories 1 to 138 and listed any that the app doesn't meet. Each one is fixed or accepted by Tomas.
 - [x] All six browser journeys pass.
-- [ ] Tomas has run `bun run deploy`, archived and undone a month, and printed both documents.
-- [ ] Tomas approves step 6.
+- [x] Tomas has run `bun run deploy`, archived and undone a month, and printed both documents.
+- [x] Tomas approves step 6.
 
 ## Try it
 
@@ -42,6 +42,8 @@ Tickets [59](59-history-pages.md), [60](60-archive-undo.md) and [61](61-print-do
 5. **"Undo" in the message opens the same confirmation as "Undo Archive".** The prototype undid at once. Recommended: keep the confirmation, because an undo deletes the Settlements.
 6. **A Print button loads the month again before it prints.** If that fails, it prints what is on the page, under "Couldn't refresh. These figures may be out of date." Recommended: keep it.
 7. **"Left after quota" can differ between the two documents.** The Plan counts quotas before Transfers, and the Report after them. Recommended: keep it, because the Plan is for before any spending.
+
+**Decided (2026-12-25):** Tomas agreed with all seven recommendations, so nothing changes.
 
 ## User stories (2026-12-25)
 
