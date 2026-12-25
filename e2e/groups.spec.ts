@@ -294,6 +294,29 @@ test('the Group switcher keeps the section and never mixes up names', async ({ p
   expect(seen).not.toContain('Alpha|Beta');
 });
 
+test('switching Group keeps the section on every other screen about a Group', async ({
+  page,
+  app,
+}) => {
+  await signUpAndConfirm(page, app.outbox, 'sections@example.com');
+  await createGroup(page, 'Alpha');
+  await createGroup(page, 'Beta');
+  const beta = (await openGroup(page, 'Beta')).split('/').at(-1) ?? '';
+  await page.goto('/groups');
+  const alpha = (await openGroup(page, 'Alpha')).split('/').at(-1) ?? '';
+
+  for (const section of ['expenses', 'transfers', 'savings', 'members']) {
+    // oxlint-disable no-await-in-loop -- one section after the other
+    await page.goto(`/${section}/${alpha}`);
+    await page.getByRole('button', { name: 'Switch group' }).click();
+    await page.getByRole('menuitem', { name: 'Beta' }).click();
+
+    await expect(page).toHaveURL(`/${section}/${beta}`);
+    await expect(page.getByRole('button', { name: 'Switch group' })).toHaveText('Beta');
+    // oxlint-enable no-await-in-loop
+  }
+});
+
 /** Sends a request a browser once made again, with the cookies of `browser`. */
 async function replay(browser: APIRequestContext, request: Request): Promise<string> {
   const { cookie: _cookie, ...headers } = await request.allHeaders();

@@ -9,12 +9,10 @@ import { move } from '../../test/transfers.ts';
 import { archiveMonth } from './archives.ts';
 import { createCategory, editCategory } from './categories.ts';
 import { deleteCategory } from './category-deletion.ts';
-import { correctAmount, correctIncomes } from './corrections.ts';
-import { deleteAll } from './delete-all.ts';
-import { createExpense, deleteExpense, editExpense } from './expenses.ts';
+import { createExpense, editExpense } from './expenses.ts';
 import { fullMonth } from './history.ts';
 import { changeIncomes } from './incomes.ts';
-import { createTransfer, deleteTransfer } from './transfers.ts';
+import { createTransfer } from './transfers.ts';
 
 const february = '2026-02-01';
 const april = '2026-04-01';
@@ -48,16 +46,11 @@ function februaryOf({ group, headers }: Archived) {
   return fullMonth(headers, { groupId: group.groupId, month: february });
 }
 
-/** Every way the Owner could change a month. */
+/**
+ * The changes that touch the month by one of their two dates only.
+ * permissions.db.test.ts tries every other change to an archived month.
+ */
 const changes: { change: string; attempt: (archived: Archived) => Promise<unknown> }[] = [
-  {
-    change: 'record an Expense',
-    attempt: ({ group, headers }) => createExpense(headers, { ...bill(group), date: '2026-02-12' }),
-  },
-  {
-    change: 'edit an Expense',
-    attempt: ({ headers, spent }) => editExpense(headers, { ...spent, amountCents: 1 }),
-  },
   {
     change: 'move an Expense out of it',
     attempt: ({ headers, spent }) => editExpense(headers, { ...spent, date: '2026-03-10' }),
@@ -66,46 +59,10 @@ const changes: { change: string; attempt: (archived: Archived) => Promise<unknow
     change: 'move an Expense into it',
     attempt: ({ headers, open }) => editExpense(headers, { ...open, date: '2026-02-10' }),
   },
-  { change: 'delete an Expense', attempt: ({ headers, spent }) => deleteExpense(headers, spent) },
-  {
-    change: 'record a Transfer',
-    attempt: ({ group, headers }) =>
-      createTransfer(headers, { ...move(group), date: '2026-02-12' }),
-  },
-  { change: 'delete a Transfer', attempt: ({ headers, moved }) => deleteTransfer(headers, moved) },
-  {
-    change: 'delete all Expenses',
-    attempt: ({ group, headers }) =>
-      deleteAll(headers, { groupId: group.groupId, month: february, records: 'expenses' }),
-  },
-  {
-    change: 'delete all Transfers',
-    attempt: ({ group, headers }) =>
-      deleteAll(headers, { groupId: group.groupId, month: february, records: 'transfers' }),
-  },
-  {
-    change: 'correct an income',
-    attempt: ({ group, headers }) =>
-      correctIncomes(headers, {
-        groupId: group.groupId,
-        month: february,
-        incomes: [{ memberId: group.mel, incomeCents: 1 }],
-      }),
-  },
-  {
-    change: 'correct a category amount',
-    attempt: ({ group, headers }) =>
-      correctAmount(headers, {
-        groupId: group.groupId,
-        month: february,
-        categoryId: group.rent,
-        amountCents: 1,
-      }),
-  },
 ];
 
 describe('an archived month', () => {
-  it.each(changes)('refuses the Owner to $change, naming the month', async ({ attempt }) => {
+  it.each(changes)('refuses to $change, naming the month', async ({ attempt }) => {
     const archived = await archivedFebruary();
     const before = await februaryOf(archived);
 

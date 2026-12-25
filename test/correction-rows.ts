@@ -8,7 +8,7 @@ import { database } from '../src/database/database.ts';
 import { periodCategories, periodMembers, periods } from '../src/database/schema.ts';
 import { correctAmount, correctIncomes } from '../src/server/corrections.ts';
 import { archive } from './categories.ts';
-import type { MonthFlat, Row, Who } from './flat.ts';
+import { archivedRefusals, type MonthFlat, type Row, type Who } from './flat.ts';
 
 /** A copy of the current month, one month earlier. */
 export async function addPastMonth(groupId: string): Promise<string> {
@@ -30,18 +30,17 @@ export async function addPastMonth(groupId: string): Promise<string> {
 }
 
 /** Corrects one income of the past month, as `who`. */
-async function income(group: MonthFlat, who: Who, memberId: string): Promise<boolean> {
+async function income(group: MonthFlat, who: Who, memberId: string): Promise<string> {
   const { groupId, pastMonth: month, people } = group;
   const incomes = [{ memberId, incomeCents: 100 }];
-  const corrected = await correctIncomes(people[who].headers, { groupId, month, incomes });
-  return corrected.outcome === 'done';
+  return (await correctIncomes(people[who].headers, { groupId, month, incomes })).outcome;
 }
 
 /** Corrects the category's amount in the past month, as `who`. */
-async function amount(group: MonthFlat, who: Who): Promise<boolean> {
+async function amount(group: MonthFlat, who: Who): Promise<string> {
   const { groupId, categoryId, pastMonth: month, people } = group;
   const input = { groupId, month, categoryId, amountCents: 200 };
-  return (await correctAmount(people[who].headers, input)).outcome === 'done';
+  return (await correctAmount(people[who].headers, input)).outcome;
 }
 
 const anotherThan = ({ people }: MonthFlat, who: Who) =>
@@ -72,6 +71,7 @@ export const correctionRows: Row<MonthFlat>[] = [
   ...corrections.map(({ action, attempt }) => ({
     action: `${action} that is archived`,
     allowed: [],
+    refusals: archivedRefusals,
     prepare: (group: MonthFlat) => archive(group.groupId, group.pastMonth),
     attempt,
   })),
