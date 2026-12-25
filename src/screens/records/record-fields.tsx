@@ -1,9 +1,7 @@
 // The fields that the forms and the filters of both records are made of, and what
 // stands in for those that are still loading.
 import type { ReactElement } from 'react';
-import { centsOf, largestAmount } from '../../money/money.ts';
 import { Field } from '../ui/form.tsx';
-import { Input } from '../ui/input.tsx';
 import { Select } from '../ui/select.tsx';
 import { Skeleton } from '../ui/skeleton.tsx';
 
@@ -71,43 +69,5 @@ export function Problem({ message }: { message: string | null }): ReactElement |
     <p role="alert" className="text-sm text-brand-expense">
       {message}
     </p>
-  );
-}
-
-/** The amount of a record, which is above 0. */
-export function RecordAmountField({
-  id,
-  value,
-  pending,
-  onChange,
-}: {
-  id: string;
-  /** As typed. */
-  value: string;
-  pending: boolean;
-  onChange: (typed: string) => void;
-}): ReactElement {
-  const amount = value.trim();
-  const wrong = amount !== '' && (centsOf(amount) ?? 0) === 0;
-  return (
-    <Field id={id} label="Amount (€)">
-      <Input
-        id={id}
-        type="number"
-        inputMode="decimal"
-        min="0.01"
-        max={largestAmount}
-        step="0.01"
-        placeholder="0.00"
-        required
-        aria-invalid={wrong}
-        value={value}
-        onChange={(event) => {
-          onChange(event.target.value);
-        }}
-        readOnly={pending}
-      />
-      {wrong && <p className="text-sm text-brand-expense">Enter an amount above 0, like 25.50.</p>}
-    </Field>
   );
 }

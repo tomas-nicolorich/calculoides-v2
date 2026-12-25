@@ -2,11 +2,11 @@
 import { useState } from 'react';
 import type { ReactElement } from 'react';
 import type { Category, Member } from '../month/queries.ts';
+import { AmountField } from '../ui/amount-field.tsx';
 import { FormDialog } from '../ui/form-dialog.tsx';
 import { Field } from '../ui/form.tsx';
 import { IconPicker } from '../ui/icon-picker.tsx';
 import { Input } from '../ui/input.tsx';
-import { AmountField } from './amount-field.tsx';
 import { draftOf, fieldsOf, newDraft, type Draft } from './category-draft.ts';
 import { MemberPicks } from './member-picks.tsx';
 import {
@@ -91,9 +91,11 @@ function CategoryForm<Untouched extends null>({
         />
       </Field>
       <AmountField
-        typed={draft.amount}
-        readOnly={pending}
-        onType={(amount) => {
+        id="category-amount"
+        label="Monthly Budget (€)"
+        value={draft.amount}
+        pending={pending}
+        onChange={(amount) => {
           change({ amount });
         }}
       />
