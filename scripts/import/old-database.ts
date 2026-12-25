@@ -130,27 +130,36 @@ async function readTables(client: PoolClient): Promise<OldData> {
 }
 
 /**
- * Reads the whole old database in one read-only transaction, so that nothing is
- * written to it and every table is as it was at the same instant.
+ * Runs `work` in one read-only transaction of the old database, so that nothing
+ * is written to it and every table is as it was at the same instant.
  */
-export async function readOldDatabase(pool: Pool): Promise<OldData> {
+export async function inOldDatabase<Result>(
+  pool: Pool,
+  work: (client: PoolClient) => Promise<Result>,
+): Promise<Result> {
   const client = await pool.connect();
   try {
     await client.query('begin isolation level repeatable read read only');
     // Fails a query that row-level security would cut rows from, instead of
     // answering with fewer: a hidden restriction would read as "everyone".
     await client.query('set local row_security = off');
-    const data = await readTables(client);
+    const result = await work(client);
     await client.query('commit');
-    const empty = neverEmpty.filter((table) => data[table].length === 0);
-    if (empty.length > 0) {
-      throw new Error(
-        `The old database gave no ${empty.join(', no ')}. Check the role it is read with.`,
-      );
-    }
-    return data;
+    return result;
   } finally {
     // Closed rather than reused, whatever state the transaction was left in.
     client.release(true);
   }
+}
+
+/** Reads the whole old database. */
+export async function readOldDatabase(pool: Pool): Promise<OldData> {
+  const data = await inOldDatabase(pool, readTables);
+  const empty = neverEmpty.filter((table) => data[table].length === 0);
+  if (empty.length > 0) {
+    throw new Error(
+      `The old database gave no ${empty.join(', no ')}. Check the role it is read with.`,
+    );
+  }
+  return data;
 }

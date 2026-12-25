@@ -51,6 +51,14 @@ It copies Users with their passwords, Groups, Budget Categories and Savings Goal
 
 Without a complete answers file it writes nothing, and prints the Groups, the restricted categories with a suggestion for each, and the file to write.
 
+Right after it, compare the two databases:
+
+```sh
+bun run compare    # [answers file], the same one
+```
+
+It only reads, from the same two addresses. It lists what the import skipped and every difference, and its last line is `PASS` or `STOP`. The switch goes on only after a `PASS`, which also ends it with exit code 0.
+
 ## Deploy
 
 ```sh
