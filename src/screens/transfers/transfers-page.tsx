@@ -3,8 +3,9 @@ import { useQuery } from '@tanstack/react-query';
 import { monthAndYear } from '../../calendar/months.ts';
 import { DeleteAll } from '../records/delete-all.tsx';
 import { EmptyList, ListSummary, PhoneHint, RecordRowsSkeleton } from '../records/record-list.tsx';
-import { RecordsLoad, RecordsScreen, useRecordsView } from '../records/records-screen.tsx';
+import { RecordsScreen, useRecordsView } from '../records/records-screen.tsx';
 import { Pagination } from '../ui/pagination.tsx';
+import { QueryLoad } from '../ui/query-load.tsx';
 import { monthTransfersQuery, transfersQuery, type TransferPage } from './queries.ts';
 import { useTransferDetails } from './transfer-details.tsx';
 import { TransferRows } from './transfer-rows.tsx';
@@ -63,8 +64,7 @@ function Results({
           <PhoneHint>Tap a transfer to see its details.</PhoneHint>
           <TransferRows
             transfers={found.transfers}
-            onOpen={details.show}
-            onDelete={details.remove}
+            actions={{ onOpen: details.show, onDelete: details.remove }}
           />
           <Pagination
             page={found.page}
@@ -103,13 +103,13 @@ function Transfers({
       filtersApart
       actions={<DeleteAll groupId={groupId} view={view} records="transfers" total={total} />}
     >
-      <RecordsLoad
+      <QueryLoad
         query={query}
         message="Couldn't load the Transfers."
         skeleton={<RecordRowsSkeleton testId="transfers-skeleton" />}
       >
         {(found) => <Results groupId={groupId} view={view} found={found} />}
-      </RecordsLoad>
+      </QueryLoad>
     </RecordsScreen>
   );
 }

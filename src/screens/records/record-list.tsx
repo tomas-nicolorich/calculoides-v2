@@ -72,16 +72,18 @@ export const amountClass = 'font-mono text-sm font-semibold text-slate-900 tnum 
 
 /**
  * The table from `md` up. The last column holds the amounts, and one more
- * follows it for each row's options.
+ * follows it for each row's options, unless the list only shows its records.
  */
 export function RecordTable({
   label,
   columns,
+  hasOptions,
   children,
 }: {
   label: string;
   /** The first one takes the width in `className`. */
   columns: { name: string; className?: string }[];
+  hasOptions: boolean;
   /** The rows. */
   children: ReactNode;
 }): ReactElement {
@@ -99,9 +101,11 @@ export function RecordTable({
                 {column.name}
               </th>
             ))}
-            <th scope="col" className="w-20">
-              <span className="sr-only">Options</span>
-            </th>
+            {hasOptions && (
+              <th scope="col" className="w-20">
+                <span className="sr-only">Options</span>
+              </th>
+            )}
           </tr>
         </thead>
         <tbody>{children}</tbody>

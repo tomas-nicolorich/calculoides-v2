@@ -88,7 +88,7 @@ export function ExpenseResults({
         }
       />
       <Hint found={found} />
-      <ExpenseRows expenses={found.expenses} onEdit={onEdit} onDelete={onDelete} />
+      <ExpenseRows expenses={found.expenses} actions={{ onEdit, onDelete }} />
       <Pagination page={found.page} pageSize={found.pageSize} total={found.count} onPage={onPage} />
     </div>
   );

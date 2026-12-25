@@ -4,20 +4,11 @@ import type { UseQueryResult } from '@tanstack/react-query';
 import { monthName, yearOf } from '../../calendar/months.ts';
 import { formatMoney } from '../../money/money.ts';
 import type { fetchDepartureBalances } from '../../server/members.functions.ts';
+import { standing } from '../standing.ts';
 import { LoadError } from '../ui/load-error.tsx';
 import { Skeleton } from '../ui/skeleton.tsx';
 
 type Departure = Awaited<ReturnType<typeof fetchDepartureBalances>>;
-
-function standing(cents: number): { text: string; color: string } {
-  if (cents < 0) {
-    return { text: 'under quota', color: 'text-brand-expense' };
-  }
-  if (cents > 0) {
-    return { text: 'over quota', color: 'text-emerald-600 dark:text-emerald-400' };
-  }
-  return { text: 'even', color: 'text-slate-500 dark:text-slate-400' };
-}
 
 function Row({ month, cents }: { month: string; cents: number }): ReactElement {
   const { text, color } = standing(cents);
