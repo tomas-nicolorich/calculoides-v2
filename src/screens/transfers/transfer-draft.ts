@@ -92,7 +92,7 @@ export function transferChoices(
   const line =
     category === undefined
       ? undefined
-      : categoryLines(category, budget).find(({ id }) => id === giver?.id);
+      : categoryLines(category, budget, budget.results.quotas).find(({ id }) => id === giver?.id);
   return {
     choosesGiver: isOwner,
     choosesReceiver: !fixed,

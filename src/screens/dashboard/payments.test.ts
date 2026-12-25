@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { resultsOf } from '../../calculations/results.ts';
 import type { Budget } from '../month/queries.ts';
 import { paymentsOf } from './payments.ts';
 
@@ -20,8 +21,7 @@ function month({ self, marked = true, paid }: Given): Budget {
     isFormer: false,
     isSelf: name === self,
   }));
-  return {
-    role: 'member',
+  const period = {
     members,
     categories: [
       {
@@ -29,7 +29,7 @@ function month({ self, marked = true, paid }: Given): Budget {
         name: 'Rent',
         icon: null,
         amount: 30_000,
-        appliesTo: 'everyone',
+        appliesTo: 'everyone' as const,
         showsAmountsOwed: marked,
         isEnding: false,
       },
@@ -41,6 +41,7 @@ function month({ self, marked = true, paid }: Given): Budget {
       amount,
     })),
   };
+  return { role: 'member', ...period, results: resultsOf(period) };
 }
 
 /** Each payment as "Bea to Ana 10000". */

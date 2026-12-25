@@ -69,9 +69,9 @@ export function IncomeOverview({
         message="Couldn't load the incomes."
         skeleton={<IncomeSkeleton />}
       >
-        {({ role, members }) =>
+        {({ role, members, results }) =>
           editing === null ? (
-            <IncomeSummary members={members} />
+            <IncomeSummary members={members} results={results} />
           ) : (
             <IncomeEditor
               groupId={groupId}

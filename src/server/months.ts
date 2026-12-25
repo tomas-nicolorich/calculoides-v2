@@ -42,11 +42,15 @@ export function monthBudget(
   });
 }
 
-/** Who the month counts, with their incomes. */
+/** Who the month counts, with their incomes and Income Percentages. */
 export async function monthMembers(
   headers: Headers,
   request: MonthRequest,
-): Promise<Pick<MonthBudget, 'role' | 'members'> | null> {
+): Promise<Pick<MonthBudget, 'role' | 'members' | 'results'> | null> {
   const budget = await monthBudget(headers, request);
-  return budget === null ? null : { role: budget.role, members: budget.members };
+  if (budget === null) {
+    return null;
+  }
+  const { role, members, results } = budget;
+  return { role, members, results };
 }

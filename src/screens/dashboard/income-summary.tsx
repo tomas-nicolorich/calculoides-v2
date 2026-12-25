@@ -1,14 +1,20 @@
 // What the Income Overview shows while nothing is being changed.
 import type { ReactElement } from 'react';
-import { incomePercentages } from '../../calculations/period.ts';
+import { memberResults, type MonthResults } from '../../calculations/results.ts';
 import { formatMoney } from '../../money/money.ts';
 import type { Member } from '../month/queries.ts';
 import { MemberBar } from '../ui/member-bar.tsx';
 import { Skeleton } from '../ui/skeleton.tsx';
 import { StatFigure } from '../ui/stat-figure.tsx';
 
-export function IncomeSummary({ members }: { members: Member[] }): ReactElement {
-  const percentages = incomePercentages(members);
+export function IncomeSummary({
+  members,
+  results,
+}: {
+  members: Member[];
+  results: MonthResults;
+}): ReactElement {
+  const resultOf = memberResults(results);
   const total = members.reduce((sum, member) => sum + member.income, 0);
   return (
     <div className="space-y-6">
@@ -17,7 +23,7 @@ export function IncomeSummary({ members }: { members: Member[] }): ReactElement 
         members={members.map((member) => ({
           id: member.id,
           name: member.name,
-          percentage: percentages.get(member.id) ?? 0,
+          percentage: resultOf(member.id).incomePercentage,
           amount: formatMoney(member.income),
         }))}
       />

@@ -67,7 +67,7 @@ describe('the months of a Group', () => {
 
 describe('the Members of a month', () => {
   it('are its own, with its own incomes, in the order they joined', async () => {
-    const { groupId, people, olga, mel } = await rentFlat();
+    const { groupId, people, olga, mel, rent } = await rentFlat();
     // Creates March and April, and then only April gets the raise.
     await openGroup(people.Member.headers, groupId);
     await incomeIn(groupId, '2026-04-01', mel, 200_000);
@@ -80,6 +80,17 @@ describe('the Members of a month', () => {
         { id: olga, name: 'Olga Owner', income: 300_000, isSelf: false, isFormer: false },
         { id: mel, name: 'Mel Member', income: 100_000, isSelf: true, isFormer: false },
       ],
+      results: {
+        members: [
+          { id: olga, incomePercentage: 75, paid: 0, quota: 75_000 },
+          { id: mel, incomePercentage: 25, paid: 0, quota: 25_000 },
+        ],
+        quotas: [
+          { categoryId: rent, memberId: olga, percentage: 75, quota: 75_000 },
+          { categoryId: rent, memberId: mel, percentage: 25, quota: 25_000 },
+        ],
+        amountsOwed: [],
+      },
     });
     const april = await monthMembers(people.Owner.headers, { groupId, month: '2026-04-01' });
     expect(april?.role).toBe('owner');
@@ -166,6 +177,17 @@ describe('the budget of a month', () => {
       ],
       transfers: [{ categoryId: rent, giverId: olga, receiverId: mel, amount: 500 }],
       expenses: [{ categoryId: rent, payerId: mel, amount: 500 }],
+      results: {
+        members: [
+          { id: olga, incomePercentage: 75, paid: 0, quota: 74_500 },
+          { id: mel, incomePercentage: 25, paid: 500, quota: 25_500 },
+        ],
+        quotas: [
+          { categoryId: rent, memberId: olga, percentage: 75, quota: 75_000 },
+          { categoryId: rent, memberId: mel, percentage: 25, quota: 25_000 },
+        ],
+        amountsOwed: [],
+      },
     });
     expect([march?.categories.length, march?.transfers, march?.expenses]).toStrictEqual([
       1,
