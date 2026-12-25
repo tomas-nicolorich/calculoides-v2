@@ -103,7 +103,7 @@ function Parties({
         label="To"
         chosen={choices.receiver}
         options={choices.receivers}
-        placeholder="Select recipient"
+        placeholder="Select receiver"
         isFixed={!choices.choosesReceiver}
         members={choices.members}
         problem={choices.receiverProblem}

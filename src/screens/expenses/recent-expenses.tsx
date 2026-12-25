@@ -14,7 +14,7 @@ export function useQuickExpense(groupId: string, month: string) {
   return useExpenseDialog({
     groupId,
     month,
-    addDescription: 'Log a spend against a category and the member who paid.',
+    addDescription: 'Log an Expense against a category and the member who paid.',
   });
 }
 
@@ -66,7 +66,7 @@ export function RecentExpenses({
     >
       {({ expenses }) => (
         <RecentList
-          subtitle="Latest 5 spends"
+          subtitle="Latest 5 Expenses"
           page="/expenses/$groupId"
           groupId={groupId}
           items={expenses.slice(0, recentCount).map((expense) => item(expense))}

@@ -16,7 +16,13 @@ const leftColours = {
 };
 
 /** The Member's Income Percentage in the category, in their colour. */
-function Share({ line, colorIndex }: { line: CategoryLine; colorIndex: number }): ReactElement {
+function IncomePercentage({
+  line,
+  colorIndex,
+}: {
+  line: CategoryLine;
+  colorIndex: number;
+}): ReactElement {
   if (!line.isIncluded) {
     return <span className="text-xs text-slate-400 dark:text-slate-500">Not included</span>;
   }
@@ -78,7 +84,7 @@ function MemberQuota({
         </span>
         <span className="flex flex-none items-center gap-2">
           {onTransfer !== null && <TransferButton name={member.name} onClick={onTransfer} />}
-          <Share line={line} colorIndex={colorIndex} />
+          <IncomePercentage line={line} colorIndex={colorIndex} />
           <span className="font-mono text-sm font-medium tnum">{formatMoney(line.quota)}</span>
         </span>
       </div>

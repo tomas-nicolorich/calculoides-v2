@@ -78,7 +78,7 @@ test('a Transfer from a category moves quota, and can be found and deleted', asy
 
   await transferFrom(parts, 'Mel Member').click();
   const dialog = transferDialog(page);
-  await expect(dialog).toContainText("Move budget from Mel's share of Rent to another member.");
+  await expect(dialog).toContainText("Move budget from Mel's quota in Rent to another member.");
   await expect(dialog).toContainText('Mel can give up to €300.00');
   await choose(page, dialog.getByLabel('To'), 'Ada');
   // More than Mel has: refused, and the dialog keeps what was typed.

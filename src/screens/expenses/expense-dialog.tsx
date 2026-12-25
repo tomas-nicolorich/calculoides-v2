@@ -83,7 +83,7 @@ export function ExpenseDialog({
       open={open}
       onClose={onClose}
       title={isNew ? 'Add Expense' : 'Edit Expense'}
-      description={isNew ? addDescription : 'Update the details of this spend.'}
+      description={isNew ? addDescription : 'Update the details of this Expense.'}
       pending={saving.pending}
       onSubmit={() => {
         if (fields !== null) {

@@ -48,7 +48,7 @@ describe('how spending compares with what there is to spend', () => {
 });
 
 describe('a category’s Members', () => {
-  it('have their share among those it applies to, quota, spending and what is left', () => {
+  it('have their percentage among those it applies to, quota, spending and what is left', () => {
     const rent = { id: 'rent', amount: 100_000, appliesTo: 'everyone' as const };
     const expenses = [{ categoryId: 'rent', payerId: 'ana', amount: 80_000 }];
 
@@ -71,7 +71,7 @@ describe('a category’s Members', () => {
     expect(bea).toMatchObject({ isIncluded: true, percentage: 100, quota: 30_000 });
   });
 
-  it('have equal shares when none of those it applies to has an income', () => {
+  it('have equal quotas when none of those it applies to has an income', () => {
     const food = { id: 'food', amount: 1000, appliesTo: ['carl', 'dan'] };
     const both = [...members, { id: 'dan', income: 0 }];
 

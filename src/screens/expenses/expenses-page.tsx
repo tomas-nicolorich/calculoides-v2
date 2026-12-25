@@ -20,7 +20,7 @@ function Expenses({
   const dialogs = useExpenseDialog({
     groupId,
     month,
-    addDescription: 'Record a spend and assign it to the member who paid.',
+    addDescription: 'Record an Expense and assign it to the member who paid.',
   });
   const add = isArchived ? undefined : dialogs.add;
   const total = useQuery(monthExpensesQuery(groupId, month));
@@ -30,7 +30,7 @@ function Expenses({
       groupId={groupId}
       view={view}
       title="All Expenses"
-      subtitle="Every recorded spend for this group"
+      subtitle="Every recorded Expense for this group"
       actions={
         <>
           <DeleteAll groupId={groupId} view={view} records="expenses" total={total} />

@@ -55,7 +55,7 @@ function TransferDialog({
       open={open}
       onClose={onClose}
       title="Transfer Budget"
-      description={`Move budget from ${first}'s share of ${category.name} to another member.`}
+      description={`Move budget from ${first}'s quota in ${category.name} to another member.`}
       pending={saving.pending}
       onSubmit={() => {
         if (fields !== null) {

@@ -26,7 +26,7 @@ function Empty({
   onAdd,
 }: Pick<Actions, 'onClear' | 'onAdd'> & { month: string; isFiltered: boolean }): ReactElement {
   if (isFiltered) {
-    return <EmptyList message="No expenses match these filters." onClear={onClear} />;
+    return <EmptyList message="Nothing matches these filters" onClear={onClear} />;
   }
   return (
     <EmptyList message={`No expenses in ${monthAndYear(month)}.`}>

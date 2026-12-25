@@ -6,14 +6,14 @@ import { cn } from './cn.ts';
 interface BarMember {
   id: string;
   name: string;
-  /** Their share of the whole, in percent. */
-  share: number;
+  /** Of the whole. */
+  percentage: number;
   /** Formatted. */
   amount: string;
 }
 
 /**
- * One bar split between the Members, and under it each one's amount and share.
+ * One bar split between the Members, and under it each one's amount and percentage.
  * Their order gives each their colour.
  */
 export function MemberBar({ members }: { members: BarMember[] }): ReactElement {
@@ -26,9 +26,12 @@ export function MemberBar({ members }: { members: BarMember[] }): ReactElement {
         {members.map((member, index) => (
           <div
             key={member.id}
-            // A Member with no share has no part of the bar, and so no divider either.
-            className={cn('h-full border-card last:border-r-0', member.share > 0 && 'border-r-2')}
-            style={{ width: `${member.share}%`, background: memberColour(index) }}
+            // A Member at 0% has no part of the bar, and so no divider either.
+            className={cn(
+              'h-full border-card last:border-r-0',
+              member.percentage > 0 && 'border-r-2',
+            )}
+            style={{ width: `${member.percentage}%`, background: memberColour(index) }}
           />
         ))}
       </div>
@@ -48,7 +51,7 @@ export function MemberBar({ members }: { members: BarMember[] }): ReactElement {
                 {member.amount}
               </span>
               <span className="ml-2 font-mono text-slate-400 dark:text-slate-500">
-                ({formatPercentage(member.share)})
+                ({formatPercentage(member.percentage)})
               </span>
             </span>
           </li>

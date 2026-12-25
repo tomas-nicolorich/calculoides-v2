@@ -19,7 +19,7 @@ export function IncomeSummary({ members }: { members: Member[] }): ReactElement 
         members={members.map((member) => ({
           id: member.id,
           name: member.name,
-          share: percentages.get(member.id) ?? 0,
+          percentage: percentages.get(member.id) ?? 0,
           amount: formatMoney(member.income),
         }))}
       />

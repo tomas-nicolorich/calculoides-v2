@@ -120,7 +120,7 @@ test('the Expenses page edits, filters and deletes', async ({ page, app }) => {
 
   await page.getByRole('button', { name: 'Filters' }).click();
   await choose(page, page.getByLabel('Member'), 'Ada');
-  await expect(page.getByText('No expenses match these filters.')).toBeVisible();
+  await expect(page.getByText('Nothing matches these filters')).toBeVisible();
   await page.getByRole('button', { name: 'Clear filters' }).first().click();
   await expect(row(page, 'Spare keys')).toBeVisible();
 

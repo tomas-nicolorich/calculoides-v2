@@ -46,7 +46,7 @@ test('the Owner empties a month of one kind of record, whatever the filters show
   await page.getByRole('button', { name: 'Filters' }).click();
   await page.getByLabel('Member').click();
   await page.getByRole('option', { name: 'Mel Member' }).click();
-  await expect(page.getByText('No expenses match these filters.')).toBeVisible();
+  await expect(page.getByText('Nothing matches these filters')).toBeVisible();
 
   await deleteButton(page).click();
   const dialog = page.getByRole('dialog', { name: 'Delete All Expenses' });

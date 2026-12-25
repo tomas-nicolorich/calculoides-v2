@@ -62,7 +62,7 @@ export function CategoryList({
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-2">
         <p className="min-w-0 text-sm text-slate-400">
-          Each Member&apos;s share is set by income. Expand to see quotas.
+          Each Member&apos;s quota is set by income. Expand to see quotas.
         </p>
         {add}
       </div>
