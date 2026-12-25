@@ -309,17 +309,18 @@ test('data is loaded again after 30 seconds, on focus and on reconnecting', asyn
   await page.waitForTimeout(500);
   expect(loads).toBe(0);
 
-  // The Group, its Members and incomes, the month's budget and Expenses, and the Groups.
+  // The Group, its Members and incomes, the month's budget, Expenses and
+  // Transfers, and the Groups.
   await page.clock.fastForward(11_000);
   await focus();
-  await expect.poll(() => loads).toBe(5);
+  await expect.poll(() => loads).toBe(6);
   await expect(page.getByRole('button', { name: 'Reload data' }).locator('svg')).not.toHaveClass(
     /animate-spin/u,
   );
 
   await page.clock.fastForward(31_000);
   await reconnect();
-  await expect.poll(() => loads).toBe(10);
+  await expect.poll(() => loads).toBe(12);
 
   // Back to the dashboard from another screen. The copy shows while it reloads.
   await page.getByRole('link', { name: 'Members' }).click();

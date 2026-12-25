@@ -100,6 +100,7 @@ test('journey 1: sign up, create a Group, invite someone and have them join', as
   await expect(menu(page, 'Primary')).toHaveText([
     'Dashboard',
     'Expenses',
+    'Transfers',
     'Members',
     'Groups',
     'Profile',
@@ -400,7 +401,7 @@ test('the sidebar collapses, and stays that way', async ({ page, app }) => {
   await page.getByRole('link', { name: 'Groups', exact: true }).hover();
   await expect(page.locator('div[data-rail]').getByText('Groups', { exact: true })).toBeVisible();
   await openGroup(page, 'Rail');
-  await expect(menu(page, 'Primary')).toHaveCount(5);
+  await expect(menu(page, 'Primary')).toHaveCount(6);
 
   await page.getByRole('button', { name: 'Expand sidebar' }).click();
   await expect(sidebar).toHaveCSS('width', '232px');

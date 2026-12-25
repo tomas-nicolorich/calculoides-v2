@@ -64,12 +64,17 @@ function MemberQuota({
   onTransfer: (() => void) | null;
 }): ReactElement {
   const state = spendState(line.spent, line.quota);
+  const [first, ...rest] = member.name.trim().split(/\s+/u);
   return (
     <li className="space-y-2 rounded-lg bg-slate-50 px-3 py-2 dark:bg-slate-800/40">
       <div className="flex items-center justify-between gap-2">
         <span className="flex min-w-0 items-center gap-2 text-sm font-medium text-slate-700 dark:text-slate-200">
           <Avatar size="xs" name={member.name} colorIndex={colorIndex} />
-          <span className="truncate">{member.name}</span>
+          {/* Phones have room for the first name only, beside the Transfer button. */}
+          <span className="truncate">
+            {first}
+            {rest.length > 0 && <span className="max-sm:hidden"> {rest.join(' ')}</span>}
+          </span>
         </span>
         <span className="flex flex-none items-center gap-2">
           {onTransfer !== null && <TransferButton name={member.name} onClick={onTransfer} />}
