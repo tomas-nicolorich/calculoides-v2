@@ -30,7 +30,7 @@ The Owner invites someone by email and keeps track of every Invitation on the Me
 
 ### For Tomas to review in 46 (2026-12-24)
 
-**Proposed limits**, not agreed yet (in `limits` in `src/server/attempts.ts`):
+**Limits**, accepted by Tomas on 2026-12-25 (in `limits` in `src/server/attempts.ts`):
 
 | What | Limit |
 |---|---|

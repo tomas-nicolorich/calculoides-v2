@@ -1,14 +1,11 @@
 import { APIError } from 'better-auth';
-import { and, eq } from 'drizzle-orm';
-import { currentInstant } from '../calendar/today.ts';
-import { database } from '../database/database.ts';
-import { users } from '../database/schema.ts';
 import { emailLeft, sendAccountExistsEmail } from '../email/send.tsx';
 import { readSettings } from '../settings/settings.ts';
 import { clearAttempts, countAttempt, visitorAddress } from './attempts.ts';
 import type { Count, TooMany } from './attempts.ts';
 import { auth } from './auth.ts';
 import { heldAnswer, inBackground } from './background.ts';
+import { confirmSignup, isConfirmed, removeUnconfirmedSignup } from './confirmed.ts';
 
 /** Where the confirmation link lands: on to Groups, or a link that no longer works. */
 const afterConfirming = '/confirmation';
@@ -67,19 +64,6 @@ async function sendConfirmationAfterLogin(email: string): Promise<void> {
 }
 
 /**
- * Removes the User of a signup that was never confirmed, so that a new signup
- * takes its place. The User goes rather than changes: a confirmation link names
- * its User, so the earlier links stop working. True when there was one.
- */
-async function removeUnconfirmedSignup(email: string): Promise<boolean> {
-  const removed = await database
-    .delete(users)
-    .where(and(eq(users.email, email), eq(users.emailVerified, false)))
-    .returning({ id: users.id });
-  return removed.length > 0;
-}
-
-/**
  * Signs up with Better Auth, which saves no User for a taken email and answers
  * all the same. Returns the ID of the User that this signup saved, if it did.
  */
@@ -104,11 +88,6 @@ async function register(body: {
     }
     throw error;
   }
-}
-
-async function isConfirmed(email: string): Promise<boolean> {
-  const confirmed = and(eq(users.email, email), eq(users.emailVerified, true));
-  return (await database.$count(users, confirmed)) > 0;
 }
 
 /** Tells the owner of a confirmed account that someone signed up with its email. */
@@ -160,16 +139,6 @@ export async function signUp(
     inBackground(sendConfirmation(email));
   }
   return heldAnswer(Promise.resolve('check-email'));
-}
-
-/** Confirms the User of one signup, unless another has taken its place. */
-async function confirmSignup(userId: string, email: string): Promise<boolean> {
-  const confirmed = await database
-    .update(users)
-    .set({ emailVerified: true, updatedAt: currentInstant() })
-    .where(and(eq(users.id, userId), eq(users.email, email)))
-    .returning({ id: users.id });
-  return confirmed.length > 0;
 }
 
 /**

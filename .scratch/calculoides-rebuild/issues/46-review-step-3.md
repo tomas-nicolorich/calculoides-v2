@@ -12,7 +12,7 @@ Tomas deploys and tries everything about Users, Members and Invitations on the l
 
 - [x] Browser journeys 1, 2 and 6 pass in full.
 - [x] Tests prove the three rules Better Auth doesn't cover: a second signup before confirming (`signup-again.db.test.ts`), a reset that confirms the email (`password-reset.db.test.ts`), and the notice about an email change (`email-change.db.test.ts`).
-- [ ] Tomas has run `bun run deploy` and tried a reset, an email change and an Invitation with real emails.
+- [x] Tomas has run `bun run deploy` and tried a reset, an email change and an Invitation with real emails.
 - [ ] Tomas approves step 3.
 
 ## Try on the live app
@@ -30,7 +30,7 @@ Merge the pull request first: `bun run deploy` needs `main`. There is no new mig
 
 Each ticket lists its smaller choices for review. These matter most:
 
-**Limits**, proposed by the agents:
+**Limits**, proposed by the agents. **Decided 2026-12-25: accepted.** Wrong passwords typed for an email change count as wrong current passwords:
 
 | What | Limit |
 |---|---|
@@ -44,15 +44,15 @@ Each ticket lists its smaller choices for review. These matter most:
 
 **Security**
 
-- **Someone else signs up with your email after you, before you confirm.** Their link lands in your inbox, and opening it gives you an account with their password until you reset it ([39](39-password-reset.md)).
-- **Changing the email asks for no password**, so someone at your open laptop can move the account to their address ([40](40-profile-signout.md)).
-- **A forwarded Invitation link** lets whoever holds it create the invited email's account while that email has no confirmed one, and shows whether it has one ([43](43-answer-invitation.md)).
-- **An unconfirmed signup holds its email:** a stranger who signed up with your new address stops you changing to it ([40](40-profile-signout.md)).
+- **Someone else signs up with your email after you, before you confirm.** Their link lands in your inbox, and opening it gives you an account with their password until you reset it ([39](39-password-reset.md)). **Decided 2026-12-25: leave as is.**
+- **Changing the email asks for no password**, so someone at your open laptop can move the account to their address ([40](40-profile-signout.md)). **Decided 2026-12-25: ask for the current password.** Built (`email-change.db.test.ts`).
+- **A forwarded Invitation link** lets whoever holds it create the invited email's account while that email has no confirmed one, and shows whether it has one ([43](43-answer-invitation.md)). **Decided 2026-12-25: leave as is.**
+- **An unconfirmed signup holds its email:** a stranger who signed up with your new address stops you changing to it ([40](40-profile-signout.md)). **Decided 2026-12-25: opening the change link replaces the unconfirmed signup.** Built (`email-change.db.test.ts`).
 
 **Behaviour**
 
-- "Cancel" and "Remove" on an Invitation, and "Decline", act without asking, although the spec says deletes ask for confirmation ([42](42-send-invitations.md), [43](43-answer-invitation.md)).
-- A removed Member can rejoin with an Invitation they hadn't answered. It takes an email change after the Owner invited the new address ([45](45-leave-remove-rejoin.md)).
+- "Cancel" and "Remove" on an Invitation, and "Decline", act without asking, although the spec says deletes ask for confirmation ([42](42-send-invitations.md), [43](43-answer-invitation.md)). **Decided 2026-12-25: leave as is.** The spec names the exception.
+- A removed Member can rejoin with an Invitation they hadn't answered. It takes an email change after the Owner invited the new address ([45](45-leave-remove-rejoin.md)). **Decided 2026-12-25: leave as is.**
 
 ## Code review (2026-12-24)
 

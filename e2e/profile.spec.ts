@@ -52,6 +52,12 @@ async function typePasswords(
   await page.getByRole('button', { name: 'Change Password' }).click();
 }
 
+async function askForEmail(page: Page, email: string, current = password): Promise<void> {
+  await page.getByLabel('Email', { exact: true }).fill(email);
+  await page.getByLabel('Your Password', { exact: true }).fill(current);
+  await page.getByRole('button', { name: 'Change Email' }).click();
+}
+
 /** Everything a page's script could have left in the browser, and where. */
 function leftInTheBrowser(page: Page): Promise<{ stored: string; databases: number }> {
   return page.evaluate(async () => {
@@ -155,14 +161,14 @@ test('a save cannot be changed or sent again while it runs', async ({ page, app 
 
   await page.getByLabel('Display Name').fill('Grace');
   await page.getByRole('button', { name: 'Update Profile' }).click();
-  await page.getByLabel('Email', { exact: true }).fill('patiently@example.com');
-  await page.getByRole('button', { name: 'Change Email' }).click();
+  await askForEmail(page, 'patiently@example.com');
   await typePasswords(page, password, newPassword);
 
   // The name and the password.
   await expect(page.getByRole('button', { name: 'Saving…', disabled: true })).toHaveCount(2);
   await expect(page.getByRole('button', { name: 'Sending…' })).toBeDisabled();
-  for (const label of ['Display Name', 'Email', 'Current Password', 'New Password']) {
+  const labels = ['Display Name', 'Email', 'Your Password', 'Current Password', 'New Password'];
+  for (const label of labels) {
     // oxlint-disable-next-line eslint/no-await-in-loop -- one field after another
     await expect(page.getByLabel(label, { exact: true })).not.toBeEditable();
   }
@@ -181,8 +187,7 @@ test('each form says when the answer to its save was lost', async ({ page, app }
 
   await page.getByLabel('Display Name').fill('Grace');
   await page.getByRole('button', { name: 'Update Profile' }).click();
-  await page.getByLabel('Email', { exact: true }).fill('answered@example.com');
-  await page.getByRole('button', { name: 'Change Email' }).click();
+  await askForEmail(page, 'answered@example.com');
   await typePasswords(page, password, newPassword);
 
   await expect(page.getByRole('alert')).toHaveText(
@@ -225,11 +230,13 @@ test('changing the email waits for the link sent to the new address', async ({ p
   await signUpAndConfirm(page, app.outbox, 'moving@example.com');
   await openProfile(page);
 
-  await page.getByLabel('Email', { exact: true }).fill('moved@example.com');
-  await page.getByRole('button', { name: 'Change Email' }).click();
+  await askForEmail(page, 'moved@example.com', 'not the password');
+  await expect(page.getByRole('alert')).toHaveText('Password is incorrect.');
 
+  await askForEmail(page, 'moved@example.com');
   await expect(page.getByRole('alert')).toContainText('Check the new inbox');
   await expect(page.getByRole('alert')).toContainText('moved@example.com');
+  await expect(page.getByLabel('Your Password', { exact: true })).toHaveValue('');
   await page.reload();
   await expect(page.getByLabel('Email', { exact: true })).toHaveValue('moving@example.com');
 
@@ -247,8 +254,7 @@ test('an email that cannot be sent says so and can be tried again', async ({ pag
   await rm(app.outbox, { recursive: true, force: true });
   await writeFile(app.outbox, '');
 
-  await page.getByLabel('Email', { exact: true }).fill('sent@example.com');
-  await page.getByRole('button', { name: 'Change Email' }).click();
+  await askForEmail(page, 'sent@example.com');
 
   await expect(page.getByRole('alert')).toContainText("The email couldn't be sent.");
 

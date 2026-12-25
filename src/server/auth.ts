@@ -16,6 +16,7 @@ import {
   resetLinkStillGood,
   userWaitingFor,
 } from './account-links.ts';
+import { removeUnconfirmedSignup } from './confirmed.ts';
 import { logFailure } from './errors.ts';
 import { textField } from './input.ts';
 
@@ -110,6 +111,20 @@ export const auth = betterAuth({
     sendVerificationEmail: ({ user, url }) => sendConfirmationEmail({ to: user.email, link: url }),
     // Also after a change of email (see profile.ts).
     afterEmailVerification: afterVerifying,
+  },
+  databaseHooks: {
+    user: {
+      update: {
+        // Only the link for a new email changes an email, and opening it proves
+        // access to that inbox. So a signup there that nobody confirmed gives
+        // way. It runs once Better Auth has accepted the link.
+        before: async ({ email }) => {
+          if (typeof email === 'string') {
+            await removeUnconfirmedSignup(email);
+          }
+        },
+      },
+    },
   },
   // A login lasts 30 days, and using it after a day starts them again.
   session: { expiresIn: 30 * DAY, updateAge: DAY },
