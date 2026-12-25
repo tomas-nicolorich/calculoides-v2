@@ -6,6 +6,9 @@ import { groupQuery } from '../groups/queries.ts';
 
 export type Goal = NonNullable<Awaited<ReturnType<typeof fetchGoals>>>[number];
 
+/** Names a save of one goal's Contributions while it is on its way. */
+export const contributionsSaveKey = (goalId: string) => ['contributions', goalId] as const;
+
 export function goalsQuery(groupId: string) {
   return queryOptions({
     queryKey: [...groupQuery(groupId).queryKey, 'savings'],

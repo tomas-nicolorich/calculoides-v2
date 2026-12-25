@@ -60,6 +60,10 @@ export function GoalList({
   const [adjusting, setAdjusting] = useState<ReadonlySet<string>>(() => new Set());
   const saved = goals.map((goal) => viewOf(goal, budget.members, currentMonth).contributions);
 
+  function endAdjust(goalId: string): void {
+    setAdjusting((before) => new Set([...before].filter((id) => id !== goalId)));
+  }
+
   return (
     <section aria-labelledby="current-goals" className="space-y-4">
       <h2
@@ -85,12 +89,12 @@ export function GoalList({
               setAdjusting((before) => new Set([...before, goal.id]));
             }}
             onAdjusted={() => {
-              setAdjusting((before) => new Set([...before].filter((id) => id !== goal.id)));
+              endAdjust(goal.id);
             }}
             onGone={onGone}
             onEdit={() => {
-              // The form and Adjust are never both at work.
-              setAdjusting(new Set());
+              // A goal's form and its Adjust are never both at work.
+              endAdjust(goal.id);
               onEdit(goal);
             }}
             onDelete={

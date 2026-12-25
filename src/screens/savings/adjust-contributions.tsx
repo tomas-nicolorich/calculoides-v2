@@ -22,7 +22,7 @@ import {
 import { Amount, blueGhostClass, Contributions } from './contributions.tsx';
 import { explainContributionsSave } from './explain-goal-save.ts';
 import { lookOf } from './goal-view.ts';
-import type { Goal } from './queries.ts';
+import { contributionsSaveKey, type Goal } from './queries.ts';
 
 const answerClass = 'flex-1 font-bold uppercase tracking-widest text-xs';
 
@@ -51,7 +51,7 @@ function useContributionsSave({ groupId, goal, onClose, onGone }: AdjustProps) {
       }
       return result;
     },
-    { onDone: onClose, explain: explainContributionsSave },
+    { onDone: onClose, explain: explainContributionsSave, key: contributionsSaveKey(goal.id) },
   );
 }
 

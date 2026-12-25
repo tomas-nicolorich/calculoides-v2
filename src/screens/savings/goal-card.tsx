@@ -1,6 +1,7 @@
 // One Savings Goal: how far it is, when it is due and when it will be reached,
 // and what each Member saves toward it.
 import type { ReactElement } from 'react';
+import { useIsMutating } from '@tanstack/react-query';
 import { monthAndYear } from '../../calendar/months.ts';
 import { formatMoney } from '../../money/money.ts';
 import type { Budget } from '../month/queries.ts';
@@ -12,7 +13,7 @@ import { ProgressMeter } from '../ui/progress-meter.tsx';
 import { RowMenu } from '../ui/row-menu.tsx';
 import { GoalContributions } from './goal-contributions.tsx';
 import { lookOf, viewOf } from './goal-view.ts';
-import type { Goal } from './queries.ts';
+import { contributionsSaveKey, type Goal } from './queries.ts';
 
 const dateClass = 'font-mono text-sm font-semibold tabular-nums';
 
@@ -74,6 +75,8 @@ export function GoalCard({
   const { name, icon, targetCents, currentCents, targetMonth } = goal;
   const look = lookOf(viewOf(goal, budget.members, currentMonth).forecast);
   const headingId = `goal-${goal.id}`;
+  // Edit would take away Adjust, and with it what a save on its way has to say.
+  const isSaving = useIsMutating({ mutationKey: contributionsSaveKey(goal.id) }) > 0;
 
   return (
     <article aria-labelledby={headingId}>
@@ -98,7 +101,12 @@ export function GoalCard({
             <Badge tone={look.tone} uppercase>
               {look.badge}
             </Badge>
-            <RowMenu label={`Options for ${name}`} onEdit={onEdit} onDelete={onDelete} />
+            <RowMenu
+              label={`Options for ${name}`}
+              onEdit={onEdit}
+              onDelete={onDelete}
+              isEditShut={isSaving}
+            />
           </div>
         </div>
         <div className="mt-1">
