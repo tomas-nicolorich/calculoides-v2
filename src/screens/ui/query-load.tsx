@@ -1,5 +1,5 @@
-// The load of a part of a page that has no card of its own: its skeleton, then
-// what it holds. A failed load has its Retry.
+// The load of a part of a page: its skeleton, then what it holds. A failed load
+// has its Retry, and older data stays under it. `DataCard` puts it in a card.
 import type { ReactElement, ReactNode } from 'react';
 import { LoadError } from './load-error.tsx';
 
