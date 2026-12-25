@@ -5,6 +5,8 @@ node_modules
 .nitro
 .fallow
 test-results
+.check
+.vitest
 playwright-report
 .env*
 .emails
