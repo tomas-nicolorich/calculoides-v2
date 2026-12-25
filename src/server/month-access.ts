@@ -116,10 +116,9 @@ export function writeAsMember<Result>(
 }
 
 /** Nothing was undone, because of `month`. See periods/write.ts. */
-export interface NotUndone {
-  outcome: 'not-archived' | 'missing' | 'future';
-  month: string;
-}
+export type NotUndone =
+  | { outcome: 'not-archived'; month: string }
+  | { outcome: 'missing' | 'future'; month: string };
 
 /** `writeAsMember` for an archived month: `writeToArchivedPeriod`. */
 export function writeToArchiveAsMember<Result>(

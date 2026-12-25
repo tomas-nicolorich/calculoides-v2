@@ -64,8 +64,10 @@ export async function writeToPeriods<Result>(
 
 type ArchiveWrite<Result> =
   | { outcome: 'written'; result: Result }
-  /** Nothing was written: `month` isn't archived, or the Group has no Period for it. */
-  | { outcome: 'not-archived' | 'missing' | 'future'; month: string };
+  /** Nothing was written, because `month` is an Open Period. */
+  | { outcome: 'not-archived'; month: string }
+  /** The Group has no Period for `month`, or it is yet to come. */
+  | { outcome: 'missing' | 'future'; month: string };
 
 /**
  * `writeToPeriods` for the one change an archived month takes: undoing its
