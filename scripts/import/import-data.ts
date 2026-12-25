@@ -13,6 +13,7 @@ import type { Answers } from './answers.ts';
 import { newRows } from './new-rows.ts';
 import type { NewRows } from './new-rows.ts';
 import { readOldDatabase } from './old-database.ts';
+import { reason } from './reason.ts';
 import { survey } from './survey.ts';
 import type { Survey } from './survey.ts';
 import { whoMoves } from './who-moves.ts';
@@ -78,16 +79,13 @@ async function write(to: Pool, rows: NewRows, problems: string[]): Promise<strin
       return stopping;
     });
   } catch (error) {
-    if (error instanceof DrizzleQueryError) {
-      // Its message holds the values of the query, password hashes among them, so
-      // only what Postgres said goes on.
-      const reason = error.cause instanceof Error ? error.cause.message : 'No reason given.';
-      // oxlint-disable-next-line eslint/preserve-caught-error -- the caught error holds password hashes
-      throw new Error(
-        `Writing the new database failed. It is one transaction, so nothing is half written. ${reason}`,
-      );
+    if (!(error instanceof DrizzleQueryError)) {
+      throw error;
     }
-    throw error;
+    // oxlint-disable-next-line eslint/preserve-caught-error -- the caught error holds password hashes
+    throw new Error(
+      `Writing the new database failed. It is one transaction, so nothing is half written. ${reason(error)}`,
+    );
   }
 }
 

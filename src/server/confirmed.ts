@@ -7,7 +7,7 @@ import { currentInstant } from '../calendar/today.ts';
 import { database } from '../database/database.ts';
 import { members, users } from '../database/schema.ts';
 
-function isMemberRow() {
+function hasMemberRow() {
   return exists(
     database.select({ id: members.id }).from(members).where(eq(members.userId, users.id)),
   );
@@ -19,8 +19,8 @@ export async function isConfirmed(email: string): Promise<boolean> {
 }
 
 /** Whether the email has a User whom a new signup doesn't replace. */
-export async function keepsItsEmail(email: string): Promise<boolean> {
-  const stays = or(eq(users.emailVerified, true), isMemberRow());
+export async function isEmailKept(email: string): Promise<boolean> {
+  const stays = or(eq(users.emailVerified, true), hasMemberRow());
   return (await database.$count(users, and(eq(users.email, email), stays))) > 0;
 }
 
@@ -41,7 +41,7 @@ export async function confirmSignup(userId: string, email: string): Promise<bool
  * working. A User with a Member row stays. True when there was one to remove.
  */
 export async function removeUnconfirmedSignup(email: string): Promise<boolean> {
-  const unconfirmed = and(eq(users.emailVerified, false), not(isMemberRow()));
+  const unconfirmed = and(eq(users.emailVerified, false), not(hasMemberRow()));
   const removed = await database
     .delete(users)
     .where(and(eq(users.email, email), unconfirmed))

@@ -3,8 +3,8 @@
 // `who-moves.ts`, so that a wrong rule there shows as a difference.
 import type { OldData } from '../import/old-database.ts';
 
-function idsOf(rows: { id: string }[]): Set<string> {
-  return new Set(rows.map((row) => row.id));
+export function idsOf(...tables: { id: string }[][]): Set<string> {
+  return new Set(tables.flat().map((row) => row.id));
 }
 
 /**

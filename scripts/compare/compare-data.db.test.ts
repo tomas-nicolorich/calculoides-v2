@@ -183,11 +183,11 @@ const changes: [string, string, string[]][] = [
     ],
   ],
   [
-    'a former Member',
+    'a Former Member',
     setMember('left_at = now()', members.cleo),
     // Cleo has no income, so nobody else's Contribution moves.
     [
-      differs(`The Member ${member.cleo}`, 'former Member', 'yes', 'no'),
+      differs(`The Member ${member.cleo}`, 'Former Member', 'yes', 'no'),
       missing(contribution(member.cleo, goal.holiday)),
       missing(contribution(member.cleo, goal.sofa)),
     ],
@@ -230,13 +230,13 @@ const changes: [string, string, string[]][] = [
   [
     'a deleted password',
     `delete from accounts where user_id = '${users.ada}'`,
-    [missing(`The credential account ${users.ada} of the User ${user.ada}`)],
+    [missing(`The password of the User ${user.ada}`)],
   ],
   [
     'an added password',
     `insert into accounts (user_id, account_id, provider_id, password)
      values ('${users.finn}', '${users.finn}', 'credential', 'made-up')`,
-    [added(`The credential account ${users.finn} of the User ${user.finn}`)],
+    [added(`The password of the User ${user.finn}`)],
   ],
   [
     "a Group's name",
@@ -508,7 +508,7 @@ describe('the answers', () => {
 });
 
 describe('what the import skipped', () => {
-  it('is listed, with how many records stay behind', async () => {
+  it('is listed, with a count of each table whose rows never move', async () => {
     const { compare } = await imported();
 
     const { leftBehind } = await compare();

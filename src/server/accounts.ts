@@ -5,7 +5,7 @@ import { clearAttempts, countAttempt, visitorAddress } from './attempts.ts';
 import type { Count, TooMany } from './attempts.ts';
 import { auth } from './auth.ts';
 import { heldAnswer, inBackground } from './background.ts';
-import { confirmSignup, isConfirmed, keepsItsEmail, removeUnconfirmedSignup } from './confirmed.ts';
+import { confirmSignup, isConfirmed, isEmailKept, removeUnconfirmedSignup } from './confirmed.ts';
 
 /** Where the confirmation link lands: on to Groups, or a link that no longer works. */
 const afterConfirming = '/confirmation';
@@ -144,10 +144,10 @@ export async function signUp(
 /**
  * Signs up someone who opened a link that was emailed to `email`: the email is
  * confirmed at once, and they are logged in. Take `email` from what the link was
- * sent for, never from the browser. A confirmed account's email is answered as
- * any signup with a taken one is, and so is an unconfirmed Member's, who gets a
- * confirmation link instead. `try-again` when another signup for the email got
- * in between, which is never confirmed.
+ * sent for, never from the browser. Nobody is logged in where the email is a
+ * confirmed account's or an unconfirmed Member's: it is answered as any signup
+ * with a taken email is, and the Member is sent a confirmation link. `try-again`
+ * when another signup for the email got in between, which is never confirmed.
  */
 export async function signUpWithProvenEmail(
   { name, email, password }: { name: string; email: string; password: string },
@@ -167,7 +167,7 @@ export async function signUpWithProvenEmail(
     await auth.api.signInEmail({ body: { email, password }, headers });
     return 'logged-in';
   }
-  if (!(await keepsItsEmail(email))) {
+  if (!(await isEmailKept(email))) {
     return 'try-again';
   }
   const counted = await countAttempt(confirmationsTo(email));

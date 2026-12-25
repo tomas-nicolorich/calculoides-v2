@@ -43,11 +43,16 @@ function labeller(data: OldData) {
 /** What each row is called, on both sides. */
 export function rowNames(data: OldData) {
   const label = labeller(data);
+  const password = (userId: string) => `The password of the User ${label(userId)}`;
   return {
     label,
+    password,
     user: (id: string) => `The User ${label(id)}`,
+    /** A User's own `credential` account is their password. */
     account: (provider: string, accountId: string, userId: string) =>
-      `The ${provider} account ${accountId} of the User ${label(userId)}`,
+      provider === 'credential' && accountId === userId
+        ? password(userId)
+        : `The ${provider} account ${accountId} of the User ${label(userId)}`,
     group: (id: string) => `The Group ${label(id)}`,
     member: (id: string) => `The Member ${label(id)}`,
     income: (memberId: string) => `The income of the Member ${label(memberId)}`,

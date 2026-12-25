@@ -48,7 +48,7 @@ function addGroups(side: Side): void {
       User: names.label(member.userId),
       Owner: member.isOwner,
       'join date (UTC)': member.joinedAt,
-      'former Member': member.left,
+      'Former Member': member.left,
     });
   }
   for (const groupId of months.keys()) {

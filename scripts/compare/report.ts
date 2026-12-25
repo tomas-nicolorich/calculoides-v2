@@ -1,9 +1,6 @@
 // What the comparison prints for Tomas. The last line passes or stops.
+import { list } from '../import/sections.ts';
 import type { Comparison } from './compare-data.ts';
-
-function section(heading: string, lines: string[]): string[] {
-  return lines.length === 0 ? [] : ['', `${heading}:`, ...lines.map((line) => `- ${line}`)];
-}
 
 export function report({ differences, periods, leftBehind }: Comparison): string {
   const verdict =
@@ -11,9 +8,9 @@ export function report({ differences, periods, leftBehind }: Comparison): string
       ? 'PASS. The new database holds what the old one does.'
       : `STOP. Differences: ${differences.length}. Don't switch.`;
   return [
-    ...section('Left behind by the import', leftBehind),
-    ...section('Periods compared', periods),
-    ...section('Differences', differences),
+    ...list('Left behind by the import', leftBehind),
+    ...list('Periods compared', periods),
+    ...list('Differences', differences),
     '',
     verdict,
   ].join('\n');

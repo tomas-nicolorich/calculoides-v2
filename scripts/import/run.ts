@@ -1,23 +1,11 @@
 // How the import and the comparison run: with the addresses of the two databases,
 // the answers file, and an exit code of 1 unless they succeed.
 import { fileURLToPath } from 'node:url';
-import { DrizzleQueryError } from 'drizzle-orm';
 import { Pool } from 'pg';
 import { readMoveAddresses } from '../../src/settings/settings.ts';
 import { readAnswers } from './answers.ts';
 import type { Answers } from './answers.ts';
-
-/** Why it stopped. A failed connection can have a code and no message. */
-function reason(error: unknown): string {
-  // Drizzle's own message is the query and its values.
-  if (error instanceof DrizzleQueryError) {
-    return reason(error.cause);
-  }
-  if (!(error instanceof Error)) {
-    return String(error);
-  }
-  return error.message || ('code' in error ? String(error.code) : error.name);
-}
+import { reason } from './reason.ts';
 
 interface Given {
   from: Pool;

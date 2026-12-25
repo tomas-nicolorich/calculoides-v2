@@ -2,22 +2,12 @@
 import { monthAndYear } from '../../src/calendar/months.ts';
 import type { Answers } from './answers.ts';
 import type { ImportResult } from './import-data.ts';
+import { list, section } from './sections.ts';
 import type { Person, Survey } from './survey.ts';
 
 const label = ({ name, email }: Person) => `${name} (${email})`;
 const labels = (people: Person[]) => people.map((person) => label(person));
 const listed = (people: Person[]) => labels(people).join(', ') || 'nobody';
-
-/** A heading and its lines, or nothing when there are none. */
-function section(heading: string, lines: string[]): string[] {
-  return lines.length === 0 ? [] : ['', `${heading}:`, ...lines];
-}
-
-const list = (heading: string, lines: string[]) =>
-  section(
-    heading,
-    lines.map((line) => `- ${line}`),
-  );
 
 function groupLines({ groups, demoGroup }: Survey): string[] {
   return groups.map(({ id, name, members }) => {

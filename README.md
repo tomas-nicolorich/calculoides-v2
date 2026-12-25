@@ -57,7 +57,7 @@ Right after it, compare the two databases. Do it before anyone logs in, because 
 bun run compare    # [answers file], the same one
 ```
 
-It only reads, from the same two addresses. It lists what the import skipped and every difference, and its last line is `PASS` or `STOP`. The switch goes on only after a `PASS`, which also ends it with exit code 0.
+It only reads, from the same two addresses. It lists what the import skipped and every difference, and its last line is `PASS` or `STOP`. The switch goes on only after a `PASS`, and `bun run compare` exits with code 0 only then.
 
 ## Deploy
 
