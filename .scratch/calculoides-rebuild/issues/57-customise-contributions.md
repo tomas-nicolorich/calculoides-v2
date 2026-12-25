@@ -46,5 +46,6 @@ To try it, run `bun run db:seed`, log in as Ada, open Savings in Example flat an
 
 - `saveContributions` in `src/server/savings.ts` customises and resets (`amountCents: null`) rows of one goal, all or none. The actions are `change-own-contribution` and `change-others-contribution`.
 - `areCurrentMembers` in `src/permissions/change-group.ts` says whether Members are current.
-- `RowAmountInput` in `src/screens/ui/amount-field.tsx` is the amount field of a Member's line.
+- `RowAmountInput` in `src/screens/ui/amount-field.tsx` is the amount field of a Member's line. `src/screens/member-rows.ts` says who may edit such a row, when it is a field and what a wrong one says, and `mayChangeRows` in `src/permissions/permissions.ts` checks a save of several rows.
+- A goal ID that is no UUID is a fault: `src/server/savings.ts` throws on it for every change.
 - `useAdjusting` in `src/screens/savings/adjusting.tsx` holds which goals are in Adjust. Browser tests of Savings share `e2e/savings-screen.ts`, and Adjust meeting other changes is in `e2e/savings-adjust.spec.ts`.
