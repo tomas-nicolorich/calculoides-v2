@@ -8,18 +8,20 @@ import { Amount, blueGhostClass, Contributions } from './contributions.tsx';
 import { viewOf } from './goal-view.ts';
 
 export function GoalContributions({
-  isAdjusting,
+  saveKey,
   onAdjust,
   ...adjusting
-}: AdjustProps & { isAdjusting: boolean; onAdjust: () => void }): ReactElement {
+}: Omit<AdjustProps, 'saveKey'> & {
+  /** There while the goal is in Adjust. */
+  saveKey: AdjustProps['saveKey'] | undefined;
+  onAdjust: () => void;
+}): ReactElement {
   const { goal, budget, currentMonth, others } = adjusting;
-  const { rows, total, forecast, contributions } = viewOf(goal, budget.members, currentMonth);
-  // A reached goal asks for nothing, so there is nothing to adjust.
-  const isReached = forecast.status === 'reached';
 
-  if (isAdjusting && !isReached) {
-    return <AdjustContributions {...adjusting} />;
+  if (saveKey !== undefined) {
+    return <AdjustContributions {...adjusting} saveKey={saveKey} />;
   }
+  const { rows, total, forecast, contributions } = viewOf(goal, budget.members, currentMonth);
   return (
     <Contributions
       goalName={goal.name}
@@ -28,7 +30,8 @@ export function GoalContributions({
       over={membersOverCeiling([...others, contributions], budget)}
       currentMonth={currentMonth}
       action={
-        !isReached && (
+        // A reached goal asks for nothing, so there is nothing to adjust.
+        forecast.status !== 'reached' && (
           <Button
             variant="ghost"
             size="sm"

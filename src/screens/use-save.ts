@@ -2,6 +2,7 @@
 // shows before the server confirms it, a save that didn't work leaves its form as
 // it was, and what the Group's screens show is loaded again after an answer.
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import type { MutationKey } from '@tanstack/react-query';
 import { reloadGroups } from './groups/queries.ts';
 import { unconfirmedSave } from './submission.ts';
 
@@ -32,7 +33,10 @@ export function useSave<Input, Result extends Answer>(
   {
     onDone,
     explain,
+    key,
   }: {
+    /** For a screen that has to know, outside this form, that the save is on its way. */
+    key?: MutationKey;
     /** After a save, once the Group's data is loaded again. */
     onDone: () => void;
     /** What to say after an answer other than `done`. */
@@ -48,6 +52,7 @@ export function useSave<Input, Result extends Answer>(
 } {
   const queryClient = useQueryClient();
   const mutation = useMutation({
+    ...(key !== undefined && { mutationKey: key }),
     mutationFn: send,
     onSuccess: async (result) => {
       // Someone who is no longer a Member would reload into "no access", and

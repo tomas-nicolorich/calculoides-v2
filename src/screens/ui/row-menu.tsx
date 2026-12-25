@@ -13,10 +13,13 @@ export function RowMenu({
   label,
   onEdit,
   onDelete,
+  isEditShut = false,
 }: {
   /** Names the button, like "Options for Groceries". */
   label: string;
   onEdit?: () => void;
+  /** Edit is shown, and can't be picked for now. */
+  isEditShut?: boolean;
   onDelete?: () => void;
 }): ReactElement {
   return (
@@ -29,7 +32,11 @@ export function RowMenu({
           <Menu.Popup className="w-32 rounded-xl border border-slate-200 bg-white p-1 shadow-lg outline-none dark:border-slate-800 dark:bg-slate-900">
             {onEdit !== undefined && (
               <Menu.Item
-                className={cn(itemClass, 'text-slate-700 dark:text-slate-200')}
+                className={cn(
+                  itemClass,
+                  'text-slate-700 dark:text-slate-200 data-disabled:cursor-default data-disabled:opacity-50',
+                )}
+                disabled={isEditShut}
                 onClick={onEdit}
               >
                 <Pencil size={14} aria-hidden="true" />

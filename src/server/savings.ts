@@ -27,6 +27,18 @@ export interface GoalInput {
   targetMonth: string;
 }
 
+/** A change to a goal that is there. */
+export interface GoalChange extends Omit<GoalInput, 'targetMonth'> {
+  /**
+   * `null` when the form didn't touch the Target Date: what is stored stays,
+   * even if someone moved it since the form opened.
+   */
+  targetMonth: string | null;
+}
+
+/** What `createGoal` or `editGoal` was asked. */
+type Sent = { isNew: true; input: GoalInput } | { isNew: false; input: GoalChange };
+
 type GoalSave =
   | { outcome: 'done' }
   /** The Group has no Savings Goal under this ID. */
@@ -44,16 +56,20 @@ interface Goal extends Omit<GoalInput, 'groupId' | 'goalId' | 'icon'> {
 }
 
 /** The fields as they are saved. */
-function checked(input: GoalInput): GoalInput {
+function checked(sent: Sent): Sent {
+  const { input } = sent;
   const name = input.name.trim();
-  if (!isUuid(input.goalId) || name === '' || input.icon === '' || !isMonth(input.targetMonth)) {
+  const isDay = input.targetMonth !== null && !isMonth(input.targetMonth);
+  if (!isUuid(input.goalId) || name === '' || input.icon === '' || isDay) {
     throw new Error('A Savings Goal needs a UUID, a name, an icon and a month.');
   }
   const amounts = [input.targetCents, input.currentCents];
   if (!amounts.every((cents) => isStorableCents(cents)) || input.targetCents === 0) {
     throw new Error('A Savings Goal has a target above 0 and a Current Amount of 0 or more.');
   }
-  return { ...input, name };
+  return sent.isNew
+    ? { isNew: true, input: { ...sent.input, name } }
+    : { isNew: false, input: { ...sent.input, name } };
 }
 
 /** The one goal of the Group under this ID, which has to be a UUID. */
@@ -91,57 +107,54 @@ export function listGoals(headers: Headers, groupId: string): Promise<Goal[] | n
  * Writes the form's fields over the goal, or as a new one. Only a new goal may
  * be one that the Group doesn't have yet.
  */
-async function store(
-  transaction: Transaction,
-  { goalId: id, groupId, ...fields }: GoalInput,
-  isNew: boolean,
-): Promise<GoalSave> {
+async function store(transaction: Transaction, sent: Sent): Promise<GoalSave> {
+  const { goalId: id, groupId, targetMonth, ...fields } = sent.input;
   const [kept] = await transaction
     .select({ targetMonth: savingsGoals.targetMonth })
     .from(savingsGoals)
     .where(theGoal(groupId, id));
-  if (kept === undefined && !isNew) {
+  if (kept === undefined && !sent.isNew) {
     return { outcome: 'deleted' };
   }
   // Asked here, with the Group held: the month can turn while the save waits.
   // A goal whose month has arrived keeps it until someone picks a later one.
   const month = currentMonth();
-  if (fields.targetMonth <= month && fields.targetMonth !== kept?.targetMonth) {
+  if (targetMonth !== null && targetMonth <= month && targetMonth !== kept?.targetMonth) {
     return { outcome: 'month-too-early', month };
   }
-  if (kept === undefined) {
+  if (kept === undefined && sent.isNew) {
     const added = await transaction
       .insert(savingsGoals)
-      .values({ id, groupId, ...fields })
+      .values({ id, groupId, ...fields, targetMonth: sent.input.targetMonth })
       // The ID is taken by a goal of another Group.
       .onConflictDoNothing()
       .returning({ id: savingsGoals.id });
     return { outcome: added.length > 0 ? 'done' : 'deleted' };
   }
-  await transaction.update(savingsGoals).set(fields).where(theGoal(groupId, id));
+  await transaction
+    .update(savingsGoals)
+    .set({ ...fields, ...(targetMonth !== null && { targetMonth }) })
+    .where(theGoal(groupId, id));
   return { outcome: 'done' };
 }
 
 /** Saves the form's fields, for a current Member. */
-async function save(
-  headers: Headers,
-  { sent, isNew }: { sent: GoalInput; isNew: boolean },
-): Promise<GoalSave> {
-  const input = checked(sent);
+async function save(headers: Headers, asked: Sent): Promise<GoalSave> {
+  const sent = checked(asked);
   const userId = await signedInUserId(headers);
-  const action = isNew ? 'create-goal' : 'edit-goal';
-  return changeGroup({ groupId: input.groupId, userId, action }, (transaction) =>
-    store(transaction, input, isNew),
+  const action = sent.isNew ? 'create-goal' : 'edit-goal';
+  return changeGroup({ groupId: sent.input.groupId, userId, action }, (transaction) =>
+    store(transaction, sent),
   );
 }
 
 /** A new Savings Goal. Sent again after an answer that got lost, it changes the one that is there. */
-export function createGoal(headers: Headers, sent: GoalInput): Promise<GoalSave> {
-  return save(headers, { sent, isNew: true });
+export function createGoal(headers: Headers, input: GoalInput): Promise<GoalSave> {
+  return save(headers, { isNew: true, input });
 }
 
-export function editGoal(headers: Headers, sent: GoalInput): Promise<GoalSave> {
-  return save(headers, { sent, isNew: false });
+export function editGoal(headers: Headers, input: GoalChange): Promise<GoalSave> {
+  return save(headers, { isNew: false, input });
 }
 
 /** Deletes the goal and, with it, its customised Contributions. */

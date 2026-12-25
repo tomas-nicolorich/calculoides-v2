@@ -12,15 +12,24 @@ export function DeleteGoalDialog({
   groupId,
   goal: { id: goalId, name },
   onClose,
+  onDeleted,
 }: {
   open: boolean;
   groupId: string;
   goal: Goal;
   onClose: () => void;
+  /** Before the dialog closes after a delete. */
+  onDeleted: (goalId: string) => void;
 }): ReactElement {
   const { save, pending, blocked, failure } = useSave(
     (sent: { groupId: string; goalId: string }) => submitGoalDeletion({ data: sent }),
-    { onDone: onClose, explain: explainGoalSave },
+    {
+      onDone: () => {
+        onDeleted(goalId);
+        onClose();
+      },
+      explain: explainGoalSave,
+    },
   );
 
   return (

@@ -1,64 +1,30 @@
 // Savings Goals on the Savings screen. What the server takes and refuses is
 // tested on the server, and what a card works out in screens/savings.
-import { randomUUID } from 'node:crypto';
 import { expect } from '@playwright/test';
-import type { Locator, Page } from '@playwright/test';
+import type { Locator } from '@playwright/test';
 import { monthAfter, monthAndYear, yearOf } from '../src/calendar/months.ts';
-import { currentMonth } from '../src/calendar/today.ts';
 import { failAnswersWith } from './answers.ts';
 import { test } from './app.ts';
-import { heading, signUpAndConfirm } from './journey.ts';
-import { addMember, createGroup, inDatabase, makeOwner } from './members-page.ts';
+import { heading } from './journey.ts';
+import { inDatabase, makeOwner } from './members-page.ts';
 import { categoryInDatabase, monthBefore } from './months.ts';
-
-const month = currentMonth();
-/** Four months to save in, after this one and before the target month. */
-const inFive = monthAfter(month, 5);
+import { transfersInDatabase } from './records-in-database.ts';
+import {
+  adjust,
+  card,
+  chooseMenu,
+  contributions,
+  goalInDatabase,
+  inFive,
+  month,
+  savings,
+  warning,
+} from './savings-screen.ts';
 
 /** Only the goals' answer has it, once there is one. */
 const inGoals = 'targetCents';
 /** Only the month's answer has it. */
 const inMonth = 'isSelf';
-
-/** Ada's Group, in which she earns €3,000 and Mel €1,000, on its Savings screen. */
-async function savings(page: Page, app: { outbox: string; databaseUrl: string }) {
-  const tag = randomUUID().slice(0, 8);
-  const ada = `ada-${tag}@example.com`;
-  const mel = `mel-${tag}@example.com`;
-  await signUpAndConfirm(page, app.outbox, ada);
-  const groupId = await createGroup(page, 'Flat');
-  await inDatabase(app.databaseUrl, (client) =>
-    client.query('update period_members set income_cents = 300000 where group_id = $1', [groupId]),
-  );
-  await addMember(app.databaseUrl, groupId, {
-    name: 'Mel Member',
-    email: mel,
-    incomeCents: 100_000,
-  });
-  await page.goto(`/savings/${groupId}`);
-  return { groupId, ada, mel };
-}
-
-function goalInDatabase(
-  url: string,
-  groupId: string,
-  targetMonth: string,
-  name = 'Sofa',
-): Promise<unknown> {
-  return inDatabase(url, (client) =>
-    client.query(
-      `insert into savings_goals
-         (group_id, name, icon, target_cents, current_cents, target_month)
-       values ($1, $2, 'sofa', 125000, 25000, $3)`,
-      [groupId, name, targetMonth],
-    ),
-  );
-}
-
-const card = (page: Page, name = 'Sofa') => page.getByRole('article', { name });
-
-const contributions = (page: Page) =>
-  page.getByRole('region', { name: 'Contributions to Sofa' }).getByRole('listitem');
 
 /** What the card shows under a label. */
 const under = (goal: Locator, label: string) =>
@@ -74,15 +40,6 @@ async function pickMonth(dialog: Locator, wanted: string): Promise<void> {
   }
   await picker.getByRole('button', { name: monthAndYear(wanted) }).click();
   await expect(picker).toBeHidden();
-}
-
-const adjust = (goal: Locator) => goal.getByRole('button', { name: 'Adjust' }).click();
-
-const warning = (goal: Locator) => goal.getByRole('button', { name: /^Over Balance/u });
-
-async function chooseMenu(page: Page, item: 'Edit' | 'Delete'): Promise<void> {
-  await page.getByRole('button', { name: 'Options for Sofa' }).click();
-  await page.getByRole('menuitem', { name: item }).click();
 }
 
 test('the first Savings Goal is added, changed and deleted', async ({ page, app }) => {
@@ -245,6 +202,28 @@ test('Over Balance warns about all Savings Goals together, and lets them be save
   await expect(warning(car)).toHaveCount(1);
 });
 
+test('a Transfer moves the ceiling on screen', async ({ page, app }) => {
+  const { groupId } = await savings(page, app);
+  // Ada's quota is €2,610 of it, which leaves her €390 for the €375 she saves.
+  await categoryInDatabase(app.databaseUrl, groupId, { name: 'Rent', amountCents: 348_000 });
+  await goalInDatabase(app.databaseUrl, groupId, inFive);
+  await goalInDatabase(app.databaseUrl, groupId, inFive, 'Car');
+  await page.reload();
+  const car = card(page, 'Car');
+  await expect(contributions(page)).toHaveText([/€187\.50$/u, /€62\.50$/u]);
+  await expect(warning(card(page))).toHaveCount(0);
+
+  // Ada takes €20 of Mel's quota, which leaves her €370.
+  await transfersInDatabase(
+    { url: app.databaseUrl, groupId },
+    { from: 'Mel Member', to: 'Ada', cents: 2000 },
+  );
+  await page.getByRole('button', { name: 'Reload data' }).click();
+
+  await expect(warning(card(page))).toHaveCount(1);
+  await expect(warning(car)).toHaveCount(1);
+});
+
 test('opening Edit ends Adjust, and another Member adjusts only their own row', async ({
   page,
   app,
@@ -342,6 +321,29 @@ test('a Savings Goal whose month has arrived is delayed, and keeps its month', a
 
   await expect(page.getByRole('dialog')).toBeHidden();
   await expect(under(card(page, 'Corner sofa'), 'Target Date')).toContainText(monthAndYear(month));
+});
+
+test('an Edit that leaves the Target Date alone keeps one that someone else moved', async ({
+  page,
+  app,
+}) => {
+  const { groupId } = await savings(page, app);
+  await goalInDatabase(app.databaseUrl, groupId, month);
+  await page.reload();
+  await chooseMenu(page, 'Edit');
+  const dialog = page.getByRole('dialog', { name: 'Edit Savings Goal' });
+  await dialog.getByLabel('Name').fill('Corner sofa');
+  await inDatabase(app.databaseUrl, (client) =>
+    client.query('update savings_goals set target_month = $2 where group_id = $1', [
+      groupId,
+      inFive,
+    ]),
+  );
+
+  await dialog.getByRole('button', { name: 'Save Changes' }).click();
+
+  await expect(page.getByRole('dialog')).toBeHidden();
+  await expect(under(card(page, 'Corner sofa'), 'Target Date')).toContainText(monthAndYear(inFive));
 });
 
 test('a Member who isn’t the Owner can change a Savings Goal, not delete it', async ({

@@ -3,6 +3,7 @@
 // Unmounting it, as Cancel does, drops what wasn't saved.
 import { useState } from 'react';
 import type { ReactElement, SubmitEvent } from 'react';
+import type { MutationKey } from '@tanstack/react-query';
 import { membersOverCeiling } from '../../calculations/savings.ts';
 import { submitContributions } from '../../server/savings.functions.ts';
 import type { Budget, Member } from '../month/queries.ts';
@@ -36,22 +37,15 @@ export interface AdjustProps {
   others: ReadonlyMap<string, number>[];
   /** After Cancel or a save. */
   onClose: () => void;
-  /** The save found the goal deleted. */
-  onGone: (name: string) => void;
+  /** Lets the page follow the save from outside the card. */
+  saveKey: MutationKey;
 }
 
-function useContributionsSave({ groupId, goal, onClose, onGone }: AdjustProps) {
+function useContributionsSave({ groupId, goal, onClose, saveKey }: AdjustProps) {
   return useSave(
-    async (contributions: ContributionChange[]) => {
-      const sent = { groupId, goalId: goal.id, contributions };
-      const result = await submitContributions({ data: sent });
-      // Said before the reload, which takes this card away.
-      if (result.outcome === 'deleted') {
-        onGone(goal.name);
-      }
-      return result;
-    },
-    { onDone: onClose, explain: explainContributionsSave },
+    (contributions: ContributionChange[]) =>
+      submitContributions({ data: { groupId, goalId: goal.id, contributions } }),
+    { onDone: onClose, explain: explainContributionsSave, key: saveKey },
   );
 }
 
@@ -59,12 +53,8 @@ export function AdjustContributions(props: AdjustProps): ReactElement {
   const { goal, budget, currentMonth, others, onClose } = props;
   const [adjustment, setAdjustment] = useState(untouched);
   const { save, pending, blocked, failure } = useContributionsSave(props);
-  const { rows, total, forecast, contributions, changed, wrong } = adjustedView(
-    goal,
-    budget.members,
-    currentMonth,
-    adjustment,
-  );
+  const view = adjustedView(goal, budget.members, currentMonth, adjustment);
+  const { rows, total, forecast, contributions, changed, wrong } = view;
   const look = lookOf(forecast);
   const mayChange = (member: Member): boolean => budget.role === 'owner' || member.isSelf;
 
@@ -93,7 +83,7 @@ export function AdjustContributions(props: AdjustProps): ReactElement {
         currentMonth={currentMonth}
         renderAmount={(row) =>
           // A row that was typed in stays a field, so that it can still be copied.
-          mayChange(row.member) || adjustment.typed[row.member.id] !== undefined ? (
+          mayChange(row.member) || view.typed.has(row.member.id) ? (
             <span className="w-24 flex-none">
               <RowAmountInput
                 label={`Contribution for ${row.member.name}`}
@@ -101,7 +91,8 @@ export function AdjustContributions(props: AdjustProps): ReactElement {
                 isWrong={row.isWrong}
                 readOnly={pending}
                 onType={(text) => {
-                  setAdjustment((before) => typeIn(before, row.member.id, text));
+                  const typed = { memberId: row.member.id, text };
+                  setAdjustment((before) => typeIn(before, typed, view.amounts));
                 }}
                 className="border-brand-balance/30 text-right"
               />
@@ -120,7 +111,7 @@ export function AdjustContributions(props: AdjustProps): ReactElement {
             onClick={() => {
               const mine = rows.filter((row) => mayChange(row.member));
               const ids = mine.map((row) => row.member.id);
-              setAdjustment((before) => resetRows(before, ids));
+              setAdjustment((before) => resetRows(before, ids, view.amounts));
             }}
           >
             Reset to Income Split

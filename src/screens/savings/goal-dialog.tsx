@@ -25,7 +25,19 @@ interface GoalDialogProps {
   onClose: () => void;
 }
 
-type Sent = Parameters<typeof submitGoal>[0]['data'];
+type Sent = Parameters<typeof submitNewGoal>[0]['data'];
+
+/**
+ * A change sends the Target Date only when the form changed it, so that it can't
+ * move back one that someone else moved while the dialog was open.
+ */
+function send(sent: Sent, goal: Goal | null): ReturnType<typeof submitGoal> {
+  if (goal === null) {
+    return submitNewGoal({ data: sent });
+  }
+  const targetMonth = sent.targetMonth === goal.targetMonth ? null : sent.targetMonth;
+  return submitGoal({ data: { ...sent, targetMonth } });
+}
 
 function GoalFields({
   draft,
@@ -114,10 +126,10 @@ export function GoalDialog({
 }: GoalDialogProps): ReactElement {
   const isNew = goal === null;
   const [draft, setDraft] = useState(() => (goal === null ? newDraft() : draftOf(goal)));
-  const { save, pending, blocked, failure } = useSave(
-    (sent: Sent) => (isNew ? submitNewGoal({ data: sent }) : submitGoal({ data: sent })),
-    { onDone: onClose, explain: explainGoalSave },
-  );
+  const { save, pending, blocked, failure } = useSave((sent: Sent) => send(sent, goal), {
+    onDone: onClose,
+    explain: explainGoalSave,
+  });
   const fields = fieldsOf(draft);
 
   return (

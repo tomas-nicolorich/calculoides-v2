@@ -6,9 +6,8 @@ import { useQuery } from '@tanstack/react-query';
 import { currentMonth } from '../../calendar/today.ts';
 import { NoAccess } from '../groups/no-access.tsx';
 import { groupQuery } from '../groups/queries.ts';
-import { monthBudgetQuery } from '../month/queries.ts';
+import { monthBudgetQuery, type Budget } from '../month/queries.ts';
 import { AddButton } from '../ui/add-button.tsx';
-import { Alert } from '../ui/alert.tsx';
 import { LoadError } from '../ui/load-error.tsx';
 import { ReloadButton } from '../ui/reload-button.tsx';
 import { useOpening } from '../use-opening.ts';
@@ -16,21 +15,38 @@ import { DeleteGoalDialog } from './delete-goal-dialog.tsx';
 import { GoalDialog } from './goal-dialog.tsx';
 import { GoalList, GoalListSkeleton, NoGoals } from './goal-list.tsx';
 import { goalsQuery, type Goal } from './queries.ts';
+import { Notices, useAdjusting } from './adjusting.tsx';
 
 // The extra room below, on phones, keeps the round add button off the last card.
 const pageClass = 'p-4 pb-20 md:p-8 max-w-6xl mx-auto space-y-8';
+
+/**
+ * A month with what it holds. When the month turns, the one before stays, with
+ * its own name, until the new one has loaded: without it the cards would go, and
+ * with them what is being adjusted.
+ */
+function useLoadedBudget(groupId: string, month: string) {
+  const query = useQuery(monthBudgetQuery(groupId, month));
+  const [last, setLast] = useState<{ month: string; budget: Budget } | null>(null);
+  const { data } = query;
+  if (data !== undefined && data !== null && data !== last?.budget) {
+    setLast({ month, budget: data });
+  }
+  return { query, shown: data === undefined ? last : data && { month, budget: data } };
+}
 
 /** The goals, and the Current Period that their figures come from. */
 function useSavings(groupId: string) {
   const group = useQuery(groupQuery(groupId));
   const month = group.data?.currentMonth ?? currentMonth();
-  const budget = useQuery(monthBudgetQuery(groupId, month));
+  const { query: budget, shown } = useLoadedBudget(groupId, month);
   const goals = useQuery(goalsQuery(groupId));
   const queries = [group, budget, goals];
   const failed = queries.filter((query) => query.isError);
   return {
     month,
-    budget: budget.data,
+    /** The month whose figures are on screen. */
+    shown,
     goals: goals.data,
     /** Not a Member of the Group, or there is no such Group. */
     noAccess: queries.some((query) => query.data === null),
@@ -63,11 +79,13 @@ function Header({ groupId, onAdd }: { groupId: string; onAdd: () => void }): Rea
 }
 
 export function SavingsPage({ groupId }: { groupId: string }): ReactElement {
-  const { month, budget, goals, noAccess, hasFailed, retry } = useSavings(groupId);
+  const { month, shown, goals, noAccess, hasFailed, retry } = useSavings(groupId);
   const form = useOpening<{ goalId: string; goal: Goal | null }>();
   const deletion = useOpening<Goal>();
-  // The name of a goal that was gone when its Contributions were saved.
-  const [gone, setGone] = useState<string | null>(null);
+  const adjusting = useAdjusting(
+    shown !== null && goals !== undefined && goals !== null ? { ...shown, goals } : null,
+    deletion.open ? deletion.shown?.id : undefined,
+  );
 
   function add(): void {
     form.show({ goalId: crypto.randomUUID(), goal: null });
@@ -81,7 +99,7 @@ export function SavingsPage({ groupId }: { groupId: string }): ReactElement {
     );
   }
 
-  const loaded = budget !== undefined && budget !== null && goals !== undefined && goals !== null;
+  const loaded = shown !== null && goals !== undefined && goals !== null;
 
   return (
     <div className={pageClass}>
@@ -89,18 +107,7 @@ export function SavingsPage({ groupId }: { groupId: string }): ReactElement {
       {hasFailed && (
         <LoadError message="Couldn't load the Savings Goals." stale={loaded} onRetry={retry} />
       )}
-      {gone !== null && (
-        <Alert
-          action={{
-            label: 'Dismiss',
-            onClick: () => {
-              setGone(null);
-            },
-          }}
-        >
-          {`"${gone}" was deleted, so its Contributions weren't saved.`}
-        </Alert>
-      )}
+      <Notices notices={adjusting.notices} onDismiss={adjusting.dismiss} />
       {!loaded && !hasFailed && <GoalListSkeleton />}
       {/* Never beside a failed load, which can't say that there are none. */}
       {loaded && goals.length === 0 && !hasFailed && <NoGoals onAdd={add} />}
@@ -108,13 +115,13 @@ export function SavingsPage({ groupId }: { groupId: string }): ReactElement {
         <GoalList
           groupId={groupId}
           goals={goals}
-          budget={budget}
-          currentMonth={month}
+          budget={shown.budget}
+          currentMonth={shown.month}
           onEdit={(goal) => {
             form.show({ goalId: goal.id, goal });
           }}
           onDelete={deletion.show}
-          onGone={setGone}
+          adjusting={adjusting}
         />
       )}
       {form.shown !== null && (
@@ -135,6 +142,7 @@ export function SavingsPage({ groupId }: { groupId: string }): ReactElement {
           groupId={groupId}
           goal={deletion.shown}
           onClose={deletion.close}
+          onDeleted={adjusting.end}
         />
       )}
     </div>
