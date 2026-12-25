@@ -96,7 +96,12 @@ export function RecordTable({
               <th
                 key={column.name}
                 scope="col"
-                className={cn(headClass, index === 0 ? 'pl-5' : 'pl-4', column.className)}
+                className={cn(
+                  headClass,
+                  index === 0 ? 'pl-5' : 'pl-4',
+                  !hasOptions && index === columns.length - 1 && 'pr-5',
+                  column.className,
+                )}
               >
                 {column.name}
               </th>
