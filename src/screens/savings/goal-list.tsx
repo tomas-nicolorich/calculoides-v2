@@ -57,7 +57,10 @@ export function GoalList({
       >
         Current Savings Goals
       </h2>
-      <div className={cn('grid items-start gap-6', goals.length > 1 && 'md:grid-cols-2')}>
+      {/* The one column is as wide as the page, not as the longest name. */}
+      <div
+        className={cn('grid grid-cols-1 items-start gap-6', goals.length > 1 && 'md:grid-cols-2')}
+      >
         {goals.map((goal) => (
           <GoalCard
             key={goal.id}
