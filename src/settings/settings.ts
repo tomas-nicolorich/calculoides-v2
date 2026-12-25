@@ -52,6 +52,60 @@ export function readSettings(environment: Environment = process.env): Settings {
   };
 }
 
+const localHosts = new Set(['localhost', '127.0.0.1', '[::1]']);
+
+// Anything else in an address could send the connection elsewhere, or turn a
+// certificate check off. `channel_binding` is in the addresses Neon hands out.
+const allowedParameters = new Set([
+  'sslmode',
+  'sslrootcert',
+  'channel_binding',
+  'application_name',
+]);
+
+/** The address, and which database it names. No message holds the address. */
+function readMoveAddress(environment: Environment, name: string) {
+  const address = required(environment, name);
+  const url = URL.canParse(address) ? new URL(address) : null;
+  if (url === null || !/^postgres(?:ql)?:$/u.test(url.protocol) || url.hostname === '') {
+    throw new Error(
+      `${name} is not a Postgres address with a host. Percent-encode a password's special characters.`,
+    );
+  }
+  const parameters = [...url.searchParams.keys()];
+  const once = new Set(parameters).size === parameters.length;
+  if (!once || !parameters.every((parameter) => allowedParameters.has(parameter))) {
+    throw new Error(`${name} may have only ${[...allowedParameters].join(', ')}, each once.`);
+  }
+  const sslmode = url.searchParams.get('sslmode');
+  if (sslmode === 'no-verify') {
+    throw new Error(`${name} turns certificate checks off.`);
+  }
+  const host = url.hostname.toLowerCase();
+  const local = localHosts.has(host);
+  if (!local && sslmode !== 'verify-full') {
+    throw new Error(`${name} is remote, so it needs sslmode=verify-full.`);
+  }
+  const database = `${local ? 'localhost' : host}:${url.port || '5432'}${url.pathname}`;
+  return { address, database };
+}
+
+/** What the import and the comparison read and write. They need no other setting. */
+export function readMoveAddresses(environment: Environment = process.env): {
+  oldDatabaseUrl: string;
+  newDatabaseUrl: string;
+} {
+  if (environment.NODE_TLS_REJECT_UNAUTHORIZED === '0') {
+    throw new Error('NODE_TLS_REJECT_UNAUTHORIZED turns certificate checks off. Unset it.');
+  }
+  const old = readMoveAddress(environment, 'OLD_DATABASE_URL');
+  const next = readMoveAddress(environment, 'NEW_DATABASE_URL');
+  if (old.database === next.database) {
+    throw new Error('OLD_DATABASE_URL and NEW_DATABASE_URL name the same database.');
+  }
+  return { oldDatabaseUrl: old.address, newDatabaseUrl: next.address };
+}
+
 /** Migrations bypass the pooler, so only they need this address. */
 export function readDirectDatabaseUrl(environment: Environment = process.env): string {
   return required(environment, 'DATABASE_URL_UNPOOLED');

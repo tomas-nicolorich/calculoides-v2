@@ -9,5 +9,6 @@ test-results
 .vitest
 playwright-report
 .env*
+import-answers.json
 .emails
 .claude/worktrees

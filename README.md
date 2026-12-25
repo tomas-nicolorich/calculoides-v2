@@ -38,6 +38,27 @@ After changing `src/database/schema.ts`, run `bun run db:generate`.
 
 `main` takes changes only through pull requests, and GitHub runs the same checks as `bun run check` on each one, split into parallel jobs. Commit messages, merges included, follow [Conventional Commits](https://www.conventionalcommits.org). Merging deploys nothing.
 
+## Import from the old app
+
+```sh
+bun run import     # [answers file], import-answers.json if left out
+```
+
+It copies Users with their passwords, Groups, Budget Categories and Savings Goals from the old app's database into an empty, migrated new one. No Expense or Transfer moves. Git ignores both files it reads:
+
+- `.env.import` holds `OLD_DATABASE_URL` and `NEW_DATABASE_URL`, both direct rather than pooled. A remote address needs `sslmode=verify-full`, and `sslrootcert=<file>` when its certificate isn't from a public authority.
+- `import-answers.json` names the Demo Group, which stays behind, and says who each restricted category is for.
+
+Without a complete answers file it writes nothing, and prints the Groups, the restricted categories with a suggestion for each, and the file to write.
+
+Right after it, compare the two databases. Do it before anyone logs in, because a first login stores that password anew, and in the same month, or the comparison stops:
+
+```sh
+bun run compare    # [answers file], the same one
+```
+
+It only reads, from the same two addresses. It lists what the import skipped and every difference, and its last line is `PASS` or `STOP`. The switch goes on only after a `PASS`, and `bun run compare` exits with code 0 only then.
+
 ## Deploy
 
 ```sh

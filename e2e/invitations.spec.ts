@@ -312,6 +312,8 @@ test('declining on the joining card, and a card whose Invitation was cancelled',
 
   await invite(page, 'guest-cancel@example.com');
   await guest.goto(await invitationFor(page, app.outbox, 'guest-cancel@example.com'));
+  // The page clears an income typed before its JavaScript starts.
+  await expect(guest.getByRole('button', { name: 'Join Flat' })).toBeEnabled();
   await guest.getByLabel('Your monthly income').fill('100');
   await buttons(page, 'guest-cancel@example.com').getByText('Cancel').click();
   await expect(row(page, 'guest-cancel@example.com')).toHaveCount(0);
