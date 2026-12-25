@@ -359,6 +359,18 @@ describe('a figure that differs', () => {
     ]);
   });
 
+  it('stops on a blank email, also where both databases hold it', async () => {
+    const { changeOld, changeNew, compare } = await imported();
+    await changeOld(set('auth.users', "email = ''", `id = '${users.ada}'`));
+    await changeNew(setUser("email = ''", users.ada));
+
+    const { differences } = await compare();
+
+    expect(differences).toStrictEqual([
+      `The User ${user.ada} has no email in the old database, so they could not log in.`,
+    ]);
+  });
+
   it('finds what changed in the old database since the import', async () => {
     const { changeOld, compare } = await imported();
     await changeOld(

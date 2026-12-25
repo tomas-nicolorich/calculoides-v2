@@ -39,12 +39,17 @@ function nameOf(user: OldUser, email: string): string {
 }
 
 /** Adds the people, and returns the password hash of each who has one. */
-function addPeople({ moving, names, rows }: Side): Map<string, string> {
+function addPeople({ moving, names, rows, problems }: Side): Map<string, string> {
   const logins = new Map(moving.logins.map((login) => [login.id, login]));
   const hashes = new Map<string, string>();
   for (const user of moving.users) {
     const login = logins.get(user.id);
     const email = emailOf(user, login);
+    if (email.trim() === '') {
+      problems.push(
+        `${names.user(user.id)} has no email in the old database, so they could not log in.`,
+      );
+    }
     rows.set(names.user(user.id), {
       email,
       name: nameOf(user, email),

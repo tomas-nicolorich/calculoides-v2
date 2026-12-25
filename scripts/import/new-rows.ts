@@ -27,13 +27,18 @@ export function nameOf(user: OldUser, email: string): string {
   return name === '' ? beforeAt : name;
 }
 
+/** Missing, empty or all spaces: nobody can log in with it. */
+function isBlank(email: string | null): boolean {
+  return (email?.trim() ?? '') === '';
+}
+
 function loginProblems(userId: string, login: OldLogin): string[] {
   const states = [
     { found: login.deletedAt !== null, state: 'is deleted' },
     { found: login.bannedUntil !== null, state: 'is banned' },
     { found: login.isSso, state: 'is an SSO login' },
     { found: login.isAnonymous, state: 'is anonymous' },
-    { found: login.email === null, state: 'has no email' },
+    { found: isBlank(login.email), state: 'has no email' },
     {
       // The hash itself is never part of a message.
       found: Boolean(login.passwordHash) && !bcryptHash.test(login.passwordHash ?? ''),
@@ -59,9 +64,12 @@ function peopleRows(data: OldData, moving: Moving, problems: string[]) {
   const logins = new Map(data.logins.map((login) => [login.id, login]));
   const people = moving.users.map((user) => ({ user, login: logins.get(user.id) }));
   problems.push(
-    ...people.flatMap(({ user, login }) =>
-      login === undefined ? [] : loginProblems(user.id, login),
-    ),
+    ...people.flatMap(({ user, login }) => {
+      if (login !== undefined) {
+        return loginProblems(user.id, login);
+      }
+      return isBlank(user.email) ? [`The User ${user.id} has no email.`] : [];
+    }),
   );
   const users = people.map(({ user, login }) => {
     const email = emailOf(user, login) ?? '';

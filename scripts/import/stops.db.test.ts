@@ -115,6 +115,22 @@ describe('the logins', () => {
     await expect(stops(login(change, ben))).resolves.toContain(`${ben} is ${state}.`);
   });
 
+  it.each([
+    ['missing', 'null'],
+    ['empty', "''"],
+    ['blank', "'   '"],
+  ])('stops when the email of a login is %s', async (_, email) => {
+    await expect(stops(login(`email = ${email}`, ben))).resolves.toBe(
+      `The login of the User ${ben} has no email.`,
+    );
+  });
+
+  it('stops on a blank email of a User without a login', async () => {
+    const change = set('users', `email = '  '`, old.users.finn);
+
+    await expect(stops(change)).resolves.toBe(`The User ${old.users.finn} has no email.`);
+  });
+
   // 22 characters of salt and 31 of hash, in bcrypt's alphabet.
   const rest = 'ViPAmIotktbzbx2S7wdxiebjA6c8L1wCGohJ.v3nJHXBhmU6oMrHe';
 
