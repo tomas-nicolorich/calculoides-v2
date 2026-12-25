@@ -19,8 +19,6 @@ import type { RowNames } from './rows.ts';
 export interface Comparison {
   /** Any one of them stops the switch. */
   differences: string[];
-  /** What may have changed since the import, and doesn't stop it. */
-  changed: string[];
   /** The Period compared for each Group, for Tomas to check its month. */
   periods: string[];
   leftBehind: string[];
@@ -60,16 +58,14 @@ function compareRows(next: NewData, old: { moving: OldData; answers: Answers; na
   const { months, problems, periods } = onlyPeriods(old.moving, next, old.names);
   const expected = expectedRows({ ...old, months });
   const actual = actualRows({ data: next, names: old.names, months });
-  const passwords = comparePasswords(expected.hashes, next.accounts, old.names);
   return {
     differences: [
       ...expected.problems,
       ...problems,
       ...records(next),
       ...differences(expected.rows, actual),
-      ...passwords.differences,
+      ...comparePasswords(expected.hashes, next.accounts, old.names),
     ],
-    changed: passwords.changed,
     periods,
   };
 }
@@ -94,7 +90,7 @@ export async function compareData({
   const skipped = await leftBehind(from, { data, moving, next, names });
   const unanswered = answerProblems(data, answers);
   if (unanswered.length > 0) {
-    return { differences: unanswered, changed: [], periods: [], leftBehind: skipped };
+    return { differences: unanswered, periods: [], leftBehind: skipped };
   }
   const compared = compareRows(next, { moving, answers, names });
   return { ...compared, leftBehind: skipped };

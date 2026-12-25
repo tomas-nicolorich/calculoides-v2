@@ -2,32 +2,24 @@
 import type { NewData } from './new-database.ts';
 import type { RowNames } from './rows.ts';
 
-// Better Auth's own hashes: a salt and a key, as hex.
-const scryptHash = /^[0-9a-f]{32}:[0-9a-f]{128}$/u;
-
 /**
- * A hash must be the old app's. One that has become scrypt is the exception,
- * because the app does that at a User's first login.
+ * Every hash must be the old app's. The app makes one scrypt at its User's first
+ * login, so the comparison runs before anyone logs in: it could not tell that
+ * scrypt hash from one of another password.
  */
 export function comparePasswords(
   hashes: ReadonlyMap<string, string>,
   accounts: NewData['accounts'],
   names: RowNames,
-) {
-  const differences: string[] = [];
-  const changed: string[] = [];
-  for (const { providerId, accountId, userId, password } of accounts) {
+): string[] {
+  return accounts.flatMap(({ providerId, accountId, userId, password }) => {
     const old = hashes.get(userId);
     // An account that shouldn't be there is reported as a row of its own.
     if (providerId !== 'credential' || accountId !== userId || old === undefined) {
-      continue;
+      return [];
     }
-    const whose = `The password of the User ${names.label(userId)}`;
-    if (password !== null && scryptHash.test(password)) {
-      changed.push(`${whose} changed since the import: it is now stored as scrypt.`);
-    } else if (password !== old) {
-      differences.push(`${whose} isn't stored as the old app's hash.`);
-    }
-  }
-  return { differences, changed };
+    return password === old
+      ? []
+      : [`The password of the User ${names.label(userId)} isn't stored as the old app's hash.`];
+  });
 }

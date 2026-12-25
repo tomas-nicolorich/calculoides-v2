@@ -363,17 +363,19 @@ describe('the passwords', () => {
     ]);
   });
 
-  it('passes one that a login has made scrypt, and says so', async () => {
+  it.each([
+    ['the same password', 'abc123'],
+    ['another password', 'not abc123'],
+  ])('stops on a scrypt hash, even of %s', async (_, password) => {
     const { changeNew, compare } = await imported();
-    const hash = await hashPassword('abc123');
+    const hash = await hashPassword(password);
     await changeNew(set('accounts', `password = '${hash}'`, `user_id = '${users.ada}'`));
 
-    await expect(compare()).resolves.toMatchObject({
-      differences: [],
-      changed: [
-        `The password of the User ${user.ada} changed since the import: it is now stored as scrypt.`,
-      ],
-    });
+    const { differences } = await compare();
+
+    expect(differences).toStrictEqual([
+      `The password of the User ${user.ada} isn't stored as the old app's hash.`,
+    ]);
   });
 });
 
@@ -525,7 +527,6 @@ describe('right after an import', () => {
 
     await expect(compare()).resolves.toMatchObject({
       differences: [],
-      changed: [],
       periods: ['Flat: December 2026', 'Cabin: December 2026'],
     });
   });
