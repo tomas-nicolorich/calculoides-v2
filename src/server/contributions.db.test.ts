@@ -253,9 +253,6 @@ describe('a save that can’t be made whole', () => {
     await expect(saveAs(olga, { ...group, goalId: other.goalId }, rows)).resolves.toStrictEqual({
       outcome: 'deleted',
     });
-    await expect(saveAs(olga, { ...group, goalId: 'sofa' }, rows)).resolves.toStrictEqual({
-      outcome: 'deleted',
-    });
 
     await expect(customisedIn(other)).resolves.toStrictEqual({ Olga: 5, Mel: 5 });
   });

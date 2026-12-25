@@ -55,13 +55,21 @@ interface Goal extends Omit<GoalInput, 'groupId' | 'goalId' | 'icon'> {
   customised: { memberId: string; amountCents: number }[];
 }
 
+/** The app makes every goal's ID, so any other text is a fault. */
+function checkGoalId(goalId: string): void {
+  if (!isUuid(goalId)) {
+    throw new Error('A Savings Goal is named by its UUID.');
+  }
+}
+
 /** The fields as they are saved. */
 function checked(sent: Sent): Sent {
   const { input } = sent;
+  checkGoalId(input.goalId);
   const name = input.name.trim();
-  const isDay = input.targetMonth !== null && !isMonth(input.targetMonth);
-  if (!isUuid(input.goalId) || name === '' || input.icon === '' || isDay) {
-    throw new Error('A Savings Goal needs a UUID, a name, an icon and a month.');
+  const isNoMonth = input.targetMonth !== null && !isMonth(input.targetMonth);
+  if (name === '' || input.icon === '' || isNoMonth) {
+    throw new Error('A Savings Goal needs a name, an icon and a month.');
   }
   const amounts = [input.targetCents, input.currentCents];
   if (!amounts.every((cents) => isStorableCents(cents)) || input.targetCents === 0) {
@@ -72,8 +80,8 @@ function checked(sent: Sent): Sent {
     : { isNew: false, input: { ...sent.input, name } };
 }
 
-/** The one goal of the Group under this ID, which has to be a UUID. */
-function theGoal(groupId: string, goalId: string) {
+/** The one goal of the Group under this ID, which `checkGoalId` has passed. */
+function whereGoal(groupId: string, goalId: string) {
   return and(eq(savingsGoals.groupId, groupId), eq(savingsGoals.id, goalId));
 }
 
@@ -112,7 +120,7 @@ async function store(transaction: Transaction, sent: Sent): Promise<GoalSave> {
   const [kept] = await transaction
     .select({ targetMonth: savingsGoals.targetMonth })
     .from(savingsGoals)
-    .where(theGoal(groupId, id));
+    .where(whereGoal(groupId, id));
   if (kept === undefined && !sent.isNew) {
     return { outcome: 'deleted' };
   }
@@ -134,7 +142,7 @@ async function store(transaction: Transaction, sent: Sent): Promise<GoalSave> {
   await transaction
     .update(savingsGoals)
     .set({ ...fields, ...(targetMonth !== null && { targetMonth }) })
-    .where(theGoal(groupId, id));
+    .where(whereGoal(groupId, id));
   return { outcome: 'done' };
 }
 
@@ -161,13 +169,12 @@ export function editGoal(headers: Headers, input: GoalChange): Promise<GoalSave>
 export async function deleteGoal(
   headers: Headers,
   { groupId, goalId }: { groupId: string; goalId: string },
-): Promise<GoalSave> {
+): Promise<{ outcome: 'done' } | Refusal> {
+  checkGoalId(goalId);
   const userId = await signedInUserId(headers);
   return changeGroup({ groupId, userId, action: 'delete-goal' }, async (transaction) => {
     // Gone already, maybe by a try whose answer got lost: that is what was asked.
-    if (isUuid(goalId)) {
-      await transaction.delete(savingsGoals).where(theGoal(groupId, goalId));
-    }
+    await transaction.delete(savingsGoals).where(whereGoal(groupId, goalId));
     return { outcome: 'done' } as const;
   });
 }
@@ -232,6 +239,7 @@ export async function saveContributions(
   if (!contributions.every((row) => row.amountCents === null || isStorableCents(row.amountCents))) {
     throw new Error('A Contribution is a whole number of cents, 0 or more.');
   }
+  checkGoalId(goalId);
   const userId = await signedInUserId(headers);
   const access = { groupId, userId, action: 'change-own-contribution' } as const;
   return changeGroup(access, async (transaction, actor) => {
@@ -240,10 +248,7 @@ export async function saveContributions(
     if (!ownOnly && !may(actor, 'change-others-contribution')) {
       return { outcome: 'refused', role: actor.role } as const;
     }
-    const found = isUuid(goalId)
-      ? await transaction.$count(savingsGoals, theGoal(groupId, goalId))
-      : 0;
-    if (found === 0) {
+    if ((await transaction.$count(savingsGoals, whereGoal(groupId, goalId))) === 0) {
       return { outcome: 'deleted' } as const;
     }
     if (!(await areCurrentMembers(transaction, groupId, memberIds))) {

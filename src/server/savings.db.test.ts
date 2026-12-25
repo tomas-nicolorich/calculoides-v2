@@ -4,7 +4,7 @@ import { randomUUID } from 'node:crypto';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ownTransaction, untilWaiting } from '../../test/locks.ts';
 import { goalWith, rentFlat } from '../../test/rent-flat.ts';
-import { createGoal, deleteGoal, editGoal, listGoals } from './savings.ts';
+import { createGoal, deleteGoal, editGoal, listGoals, saveContributions } from './savings.ts';
 
 const done = { outcome: 'done' } as const;
 /** The Group has no Savings Goal under this ID. */
@@ -215,6 +215,29 @@ describe('what can’t be saved', () => {
     await expect(
       createGoal(group.people.Member.headers, { ...sofa(group), ...wrong }),
     ).rejects.toThrow('Savings Goal');
+  });
+});
+
+/** The app makes every goal's ID, so any other text is a fault, whatever it is sent with. */
+describe('a goal ID that is no ID', () => {
+  type Attempt = (headers: Headers, group: Flat) => Promise<unknown>;
+  const goalId = 'sofa';
+
+  it.each<[string, Attempt]>([
+    ['creating', (headers, group) => createGoal(headers, { ...sofa(group), goalId })],
+    ['editing', (headers, group) => editGoal(headers, { ...sofa(group), goalId })],
+    ['deleting', (headers, { groupId }) => deleteGoal(headers, { groupId, goalId })],
+    [
+      'saving Contributions',
+      (headers, { groupId, mel }) => {
+        const contributions = [{ memberId: mel, amountCents: 900 }];
+        return saveContributions(headers, { groupId, goalId, contributions });
+      },
+    ],
+  ])('is refused when %s', async (_what, attempt) => {
+    const group = await rentFlat();
+
+    await expect(attempt(group.people.Owner.headers, group)).rejects.toThrow('UUID');
   });
 });
 
