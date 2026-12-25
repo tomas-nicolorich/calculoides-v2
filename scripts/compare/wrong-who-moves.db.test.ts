@@ -1,6 +1,6 @@
 // An import with a wrong rule about who moves. The comparison has its own rule, so
 // it finds what such an import leaves behind.
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { answers, databases, disconnect } from '../../test/import.ts';
 import { old } from '../../test/old-database.ts';
 import { compareData } from './compare-data.ts';
@@ -27,7 +27,14 @@ vi.mock(import('../import/who-moves.ts'), async (importOriginal) => {
   };
 });
 
-afterEach(disconnect);
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-10T12:00:00Z') });
+});
+
+afterEach(async () => {
+  vi.useRealTimers();
+  await disconnect();
+});
 
 describe('an import that wrongly leaves rows behind', () => {
   it('stops the switch, naming each of them', async () => {

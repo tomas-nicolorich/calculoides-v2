@@ -2,6 +2,7 @@
 // of the old one. It only reads from both.
 import type { Pool } from 'pg';
 import { monthAndYear } from '../../src/calendar/months.ts';
+import { currentMonth } from '../../src/calendar/today.ts';
 import { answerProblems } from '../import/answers.ts';
 import type { Answers } from '../import/answers.ts';
 import { readOldDatabase } from '../import/old-database.ts';
@@ -19,16 +20,20 @@ import type { RowNames } from './rows.ts';
 export interface Comparison {
   /** Any one of them stops the switch. */
   differences: string[];
-  /** The Period compared for each Group, for Tomas to check its month. */
+  /** The Period compared for each Group, with its month. */
   periods: string[];
   leftBehind: string[];
 }
 
-/** The month of each Group's only Period, and what is wrong with the Periods. */
+/**
+ * The month of each Group's only Period, and what is wrong with the Periods. That
+ * month must be this one, which the import took.
+ */
 function onlyPeriods(moving: OldData, data: NewData, names: RowNames) {
   const months = new Map<string, string>();
   const problems: string[] = [];
   const periods: string[] = [];
+  const thisMonth = currentMonth();
   for (const { id, name } of moving.groups) {
     const found = data.periods.filter((period) => period.groupId === id);
     const [only] = found;
@@ -40,6 +45,11 @@ function onlyPeriods(moving: OldData, data: NewData, names: RowNames) {
     }
     if (only.archivedAt !== null) {
       problems.push(`The Period of the Group ${names.label(id)} is archived.`);
+    }
+    if (only.month !== thisMonth) {
+      problems.push(
+        `The Period of the Group ${names.label(id)} is for ${monthAndYear(only.month)}, and it is now ${monthAndYear(thisMonth)}. The comparison must run in the month of the import.`,
+      );
     }
     months.set(id, only.month);
     periods.push(`${name}: ${monthAndYear(only.month)}`);

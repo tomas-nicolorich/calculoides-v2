@@ -534,6 +534,25 @@ describe('reading', () => {
   });
 });
 
+const stale = (of: string) =>
+  `The Period of the Group ${of} is for December 2026, and it is now January 2027. The comparison must run in the month of the import.`;
+
+describe('the month', () => {
+  it('stops once it is no longer the month of the Periods, by the date in Madrid', async () => {
+    const { compare } = await imported();
+
+    // Still 31 December in Madrid.
+    vi.setSystemTime(new Date('2026-12-31T22:30:00Z'));
+    await expect(compare()).resolves.toMatchObject({ differences: [] });
+
+    // Already 1 January there.
+    vi.setSystemTime(new Date('2026-12-31T23:30:00Z'));
+    const { differences } = await compare();
+
+    expect(differences).toStrictEqual([stale(group.flat), stale(group.cabin)]);
+  });
+});
+
 describe('right after an import', () => {
   it('finds nothing, also where old and new default Contributions differ', async () => {
     const { compare } = await imported();
