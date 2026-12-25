@@ -18,6 +18,7 @@ import {
 } from './account-links.ts';
 import { removeUnconfirmedSignup } from './confirmed.ts';
 import { logFailure } from './errors.ts';
+import { rehashAfterLogin, verifyAnyPassword } from './imported-passwords.ts';
 import { textField } from './input.ts';
 
 const HOUR = 60 * 60;
@@ -90,6 +91,7 @@ export const auth = betterAuth({
   emailAndPassword: {
     enabled: true,
     requireEmailVerification: true,
+    password: { verify: verifyAnyPassword },
     // A reset link lasts 1 hour, and using it logs every device out.
     resetPasswordTokenExpiresIn: HOUR,
     revokeSessionsOnPasswordReset: true,
@@ -117,7 +119,8 @@ export const auth = betterAuth({
       update: {
         // Only the link for a new email changes an email, and opening it proves
         // access to that inbox. So a signup there that nobody confirmed gives
-        // way. It runs once Better Auth has accepted the link.
+        // way, unless it has a Member row. It runs once Better Auth has
+        // accepted the link.
         before: async ({ email }) => {
           if (typeof email === 'string') {
             await removeUnconfirmedSignup(email);
@@ -126,6 +129,7 @@ export const auth = betterAuth({
       },
     },
   },
+  hooks: { after: rehashAfterLogin },
   // A login lasts 30 days, and using it after a day starts them again.
   session: { expiresIn: 30 * DAY, updateAge: DAY },
   // Left to itself, the handler prints a database error with the values in it.

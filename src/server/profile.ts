@@ -9,7 +9,7 @@ import { clearAttempts, countAttempt } from './attempts.ts';
 import type { Count, TooMany } from './attempts.ts';
 import { afterEmailChange, auth } from './auth.ts';
 import { heldAnswer } from './background.ts';
-import { isConfirmed } from './confirmed.ts';
+import { keepsItsEmail } from './confirmed.ts';
 import { isEmailAddress } from './input.ts';
 
 /** How long Better Auth gives a link whose `expiresIn` is left out. */
@@ -53,9 +53,10 @@ async function withCurrentPassword(
 
 /**
  * Emails a link to the new address, which becomes the User's email only when the
- * link is opened. An address that has a confirmed account gets nothing, and the
- * answer is the same. One that an unconfirmed signup holds gets the link, which
- * replaces that signup (see auth.ts).
+ * link is opened. An address that has a confirmed account, or an unconfirmed
+ * Member's, gets nothing, and the answer is the same. One that another
+ * unconfirmed signup holds gets the link, which replaces that signup (see
+ * auth.ts).
  */
 async function sendChangeLink(
   headers: Headers,
@@ -79,7 +80,7 @@ async function sendChangeLink(
     // A password reset may have logged this device out since the request came.
     // The answer stays the same, which a taken address would give too.
     const loggedOut = (await currentUser(headers)) === null;
-    const taken = await isConfirmed(newEmail);
+    const taken = await keepsItsEmail(newEmail);
     if (loggedOut || taken) {
       return false;
     }
