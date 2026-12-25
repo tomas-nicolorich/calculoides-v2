@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { resultsOf } from '../../calculations/results.ts';
 import type { Budget } from '../month/queries.ts';
-import { paymentsOf } from './payments.ts';
+import { listedAmountsOwed } from './amounts-owed.ts';
 
 interface Given {
   /** Who is asking. */
@@ -44,16 +44,16 @@ function month({ self, marked = true, paid }: Given): Budget {
   return { role: 'member', ...period, results: resultsOf(period) };
 }
 
-/** Each payment as "Bea to Ana 10000". */
+/** Each Amount Owed as "Bea to Ana 10000". */
 function read(budget: Budget): string[] | null {
   return (
-    paymentsOf(budget)?.map(
+    listedAmountsOwed(budget)?.map(
       ({ sender, receiver, amount }) => `${sender.name} to ${receiver.name} ${amount}`,
     ) ?? null
   );
 }
 
-describe('the payments the dashboard lists', () => {
+describe('the Amounts Owed the dashboard lists', () => {
   it('are in the order the Members joined', () => {
     expect(read(month({ self: 'Ana', paid: { ana: 30_000 } }))).toStrictEqual([
       'Bea to Ana 10000',
@@ -79,9 +79,9 @@ describe('the payments the dashboard lists', () => {
   });
 
   it('give each Member the colour of their place in the month', () => {
-    const payments = paymentsOf(month({ self: 'Ana', paid: { cem: 30_000 } }));
+    const owed = listedAmountsOwed(month({ self: 'Ana', paid: { cem: 30_000 } }));
 
-    expect(payments).toMatchObject([
+    expect(owed).toMatchObject([
       { sender: { colorIndex: 0 }, receiver: { colorIndex: 2 } },
       { sender: { colorIndex: 1 }, receiver: { colorIndex: 2 } },
     ]);

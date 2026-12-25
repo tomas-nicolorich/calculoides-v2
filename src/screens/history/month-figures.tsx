@@ -3,10 +3,10 @@
 import type { ReactElement } from 'react';
 import { periodTotals } from '../../calculations/period.ts';
 import { formatMoney } from '../../money/money.ts';
+import { AmountsOwedList } from '../amounts-owed/amounts-owed-list.tsx';
+import { listedAmountsOwed } from '../amounts-owed/amounts-owed.ts';
 import { CategoryList } from '../categories/category-list.tsx';
 import type { FullMonth } from '../month/queries.ts';
-import { PaymentList } from '../payments/payment-list.tsx';
-import { paymentsOf } from '../payments/payments.ts';
 import { Card } from '../ui/card.tsx';
 import { StatFigure } from '../ui/stat-figure.tsx';
 import { TitledCard } from '../ui/titled-card.tsx';
@@ -33,7 +33,7 @@ export function MonthFigures({
   groupId: string;
   data: FullMonth;
 }): ReactElement {
-  const payments = paymentsOf(budget);
+  const owed = listedAmountsOwed(budget);
   return (
     <>
       <Totals budget={budget} />
@@ -42,9 +42,9 @@ export function MonthFigures({
           <TitledCard title={isArchived ? 'Settlements' : 'Balances so far'}>
             <Balances budget={budget} />
           </TitledCard>
-          {payments !== null && (
+          {owed !== null && (
             <TitledCard title="Who pays whom">
-              <PaymentList payments={payments} />
+              <AmountsOwedList owed={owed} />
             </TitledCard>
           )}
         </div>
