@@ -18,6 +18,7 @@ import {
   transfers,
   users,
 } from '../../src/database/schema.ts';
+import { inOldDatabase } from './old-database.ts';
 
 const { ada, ben, cleo, eve, finn } = old.users;
 const { flat, cabin } = old.groups;
@@ -210,12 +211,20 @@ describe('the Groups it copies', () => {
 
   it('keeps only the Members linked now when the answer is "only these"', async () => {
     const made = await databases();
+    // Internet was for everyone there was, until Finn joined.
+    await made.changeOld(`delete from calculoides.category_members
+      where "categoryId" = '${internet}' and "memberId" = '${old.members.finn}'`);
     const chosen = new Map(answers.categories).set(internet, 'only these');
 
     await made.import({ ...answers, categories: chosen });
 
-    const selected = await made.database.select().from(periodCategoryMembers);
-    expect(selected.filter((row) => row.categoryId === internet)).toHaveLength(4);
+    const selected = await made.database
+      .select()
+      .from(periodCategoryMembers)
+      .orderBy(periodCategoryMembers.memberId);
+    expect(
+      selected.filter((row) => row.categoryId === internet).map((row) => row.memberId),
+    ).toStrictEqual([old.members.ada, old.members.ben, old.members.cleo]);
   });
 
   it('copies each Savings Goal and customised Contribution', async () => {
@@ -261,8 +270,24 @@ describe('the Groups it copies', () => {
 
 describe('what stays behind', () => {
   it('skips the Demo Group, Users who are only in it, and logins without a User', async () => {
-    const { result } = await imported();
+    const { database, result } = await imported();
 
+    const written = await Promise.all(
+      [users, groups, members, categories, savingsGoals].map((table) =>
+        database.select({ id: table.id }).from(table),
+      ),
+    );
+    const ids = new Set(written.flat().map((row) => row.id));
+    const skipped = [
+      old.users.dora,
+      old.users.gus,
+      old.groups.demo,
+      old.members.dora,
+      old.members.adaInDemo,
+      old.categories.demoFood,
+      old.goals.demo,
+    ];
+    expect(skipped.filter((id) => ids.has(id))).toStrictEqual([]);
     expect(result.survey).toMatchObject({
       demoGroup: { name: 'Demo' },
       onlyInDemo: [{ email: 'dora@example.com' }],
@@ -308,5 +333,17 @@ describe('what stays behind', () => {
       { categoryName: 'Groceries', memberId: old.members.adaInCabin },
     ]);
     await expect(made.database.$count(periodCategoryMembers)).resolves.toBe(2);
+  });
+});
+
+describe('the old database', () => {
+  it('is read in a transaction that cannot write to it', async () => {
+    const { from } = await databases();
+
+    const writing = inOldDatabase(from, (client) =>
+      client.query('delete from calculoides.expenses'),
+    );
+
+    await expect(writing).rejects.toThrow('read-only transaction');
   });
 });

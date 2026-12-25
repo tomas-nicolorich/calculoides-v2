@@ -23,6 +23,9 @@ describe('the quotas of the old app', () => {
     // 1 and 3 parts of 2 cents both lose half a cent.
     expect(quotas(2, 100, 300)).toStrictEqual({ a: 0, b: 2 });
     expect(quotas(1, 100, 100)).toStrictEqual({ a: 1, b: 0 });
+    // By the ID, not by who comes first in the list.
+    const outOfOrder = oldQuotas(1, earning(100, 100).toReversed());
+    expect(Object.fromEntries(outOfOrder)).toStrictEqual({ a: 1, b: 0 });
   });
 
   it('gives a Member without an income nothing', () => {

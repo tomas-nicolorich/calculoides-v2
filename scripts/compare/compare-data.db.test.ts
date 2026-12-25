@@ -1,10 +1,14 @@
 // The comparison of the new database with the old one, after an import.
 import { randomUUID } from 'node:crypto';
+import { inspect } from 'node:util';
 import { hashPassword } from 'better-auth/crypto';
+import { eq } from 'drizzle-orm';
 import { Pool } from 'pg';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { answers, databases, disconnect } from '../../test/import.ts';
 import { old } from '../../test/old-database.ts';
+import { goalFigures } from '../../src/calculations/savings.ts';
+import { periodMembers, savingsGoals } from '../../src/database/schema.ts';
 import type { Answers } from '../import/answers.ts';
 import { compareData } from './compare-data.ts';
 
@@ -75,6 +79,10 @@ const setCategory = (change: string, id: string) =>
 const setIncome = (cents: number, id: string) =>
   set('period_members', `income_cents = ${cents}`, `member_id = '${id}'`);
 const ofBen = `goal_id = '${goals.holiday}' and member_id = '${members.ben}'`;
+
+const later = "created_at = created_at + interval '1 hour'";
+const created = (what: string, now: string, before: string) =>
+  differs(what, 'created (UTC)', `"${now}:00.000"`, `"${before}:00.000"`);
 
 // The amounts below are worked out by hand from the made-up data.
 const changes: [string, string, string[]][] = [
@@ -183,6 +191,26 @@ const changes: [string, string, string[]][] = [
       missing(contribution(member.cleo, goal.holiday)),
       missing(contribution(member.cleo, goal.sofa)),
     ],
+  ],
+  [
+    'when a Group was created',
+    set('groups', later, `id = '${groups.flat}'`),
+    [created(`The Group ${group.flat}`, '2025-04-01 00:30', '2025-03-31 23:30')],
+  ],
+  [
+    'when a Savings Goal was created',
+    setGoal(later, goals.holiday),
+    [created(savingsGoal(goal.holiday), '2025-05-01 11:00', '2025-05-01 10:00')],
+  ],
+  [
+    'when a User signed up, as their login says',
+    setUser(later, users.ada),
+    [created(`The User ${user.ada}`, '2025-01-02 04:00', '2025-01-02 03:00')],
+  ],
+  [
+    'when a User without a login signed up',
+    setUser(later, users.finn),
+    [created(`The User ${user.finn}`, '2025-04-03 10:00', '2025-04-03 09:00')],
   ],
   [
     'an email',
@@ -335,6 +363,18 @@ describe('a figure that differs', () => {
     ]);
   });
 
+  it('stops on a blank email, also where both databases hold it', async () => {
+    const { changeOld, changeNew, compare } = await imported();
+    await changeOld(set('auth.users', "email = ''", `id = '${users.ada}'`));
+    await changeNew(setUser("email = ''", users.ada));
+
+    const { differences } = await compare();
+
+    expect(differences).toStrictEqual([
+      `The User ${user.ada} has no email in the old database, so they could not log in.`,
+    ]);
+  });
+
   it('finds what changed in the old database since the import', async () => {
     const { changeOld, compare } = await imported();
     await changeOld(
@@ -363,17 +403,32 @@ describe('the passwords', () => {
     ]);
   });
 
-  it('passes one that a login has made scrypt, and says so', async () => {
-    const { changeNew, compare } = await imported();
-    const hash = await hashPassword('abc123');
+  it('stops on a hash that is not bcrypt, also where both databases hold it', async () => {
+    const { changeOld, changeNew, compare } = await imported();
+    const hash = '$2a$10$tooshort';
+    await changeOld(set('auth.users', `encrypted_password = '${hash}'`, `id = '${users.ada}'`));
     await changeNew(set('accounts', `password = '${hash}'`, `user_id = '${users.ada}'`));
 
-    await expect(compare()).resolves.toMatchObject({
-      differences: [],
-      changed: [
-        `The password of the User ${user.ada} changed since the import: it is now stored as scrypt.`,
-      ],
-    });
+    const { differences } = await compare();
+
+    expect(differences).toStrictEqual([
+      `The password of the User ${user.ada} isn't a bcrypt hash in the old database.`,
+    ]);
+  });
+
+  it.each([
+    ['the same password', 'abc123'],
+    ['another password', 'not abc123'],
+  ])('stops on a scrypt hash, even of %s', async (_, password) => {
+    const { changeNew, compare } = await imported();
+    const hash = await hashPassword(password);
+    await changeNew(set('accounts', `password = '${hash}'`, `user_id = '${users.ada}'`));
+
+    const { differences } = await compare();
+
+    expect(differences).toStrictEqual([
+      `The password of the User ${user.ada} isn't stored as the old app's hash.`,
+    ]);
   });
 });
 
@@ -517,15 +572,78 @@ describe('reading', () => {
 
     await expect(Promise.all([contents(oldUrl), contents(newUrl)])).resolves.toStrictEqual(before);
   });
+
+  it('cannot write to the new database, even where a read of it would', async () => {
+    const { changeNew, compare } = await imported();
+    // Reading the Users now writes a row, as a view that logs its readers would.
+    await changeNew(`create table reads (at timestamptz default now());
+      create function note_read() returns boolean volatile language sql
+        as 'insert into reads default values; select true';
+      alter table users rename to users_table;
+      create view users as select * from users_table where note_read()`);
+
+    const failure = await compare().catch((error: unknown) => error);
+
+    expect(inspect(failure)).toContain('in a read-only transaction');
+  });
+});
+
+const stale = (of: string) =>
+  `The Period of the Group ${of} is for December 2026, and it is now January 2027. The comparison must run in the month of the import.`;
+
+describe('the month', () => {
+  it('stops once it is no longer the month of the Periods, by the date in Madrid', async () => {
+    const { compare } = await imported();
+
+    // Still 31 December in Madrid.
+    vi.setSystemTime(new Date('2026-12-31T22:30:00Z'));
+    await expect(compare()).resolves.toMatchObject({ differences: [] });
+
+    // Already 1 January there.
+    vi.setSystemTime(new Date('2026-12-31T23:30:00Z'));
+    const { differences } = await compare();
+
+    expect(differences).toStrictEqual([stale(group.flat), stale(group.cabin)]);
+  });
 });
 
 describe('right after an import', () => {
+  it('finds nothing where Supabase keeps a time to the microsecond', async () => {
+    const { compare } = await imported({
+      changeOld: "update auth.users set created_at = '2025-01-02 03:00:00.123987+00'",
+    });
+
+    await expect(compare()).resolves.toMatchObject({ differences: [] });
+  });
+
   it('finds nothing, also where old and new default Contributions differ', async () => {
-    const { compare } = await imported();
+    const { database, compare } = await imported();
+    // Ada's default to Holiday under the new rules, from what the import saved.
+    const holiday = await database
+      .select({
+        target: savingsGoals.targetCents,
+        currentAmount: savingsGoals.currentCents,
+        targetMonth: savingsGoals.targetMonth,
+      })
+      .from(savingsGoals)
+      .where(eq(savingsGoals.id, goals.holiday));
+    const inFlat = await database
+      .select({ id: periodMembers.memberId, income: periodMembers.incomeCents })
+      .from(periodMembers)
+      .where(eq(periodMembers.groupId, groups.flat));
+    const adas = holiday.map((goal) =>
+      goalFigures({ ...goal, customised: new Map() }, inFlat, '2026-12-01').contributions.get(
+        members.ada,
+      ),
+    );
+
+    // The old app's, by hand, is €145.22: €308.29 a month (to the nearest cent),
+    // of which Ada's Income Percentage, 47.1, rounds down to €145.20, and as the
+    // highest she also got the €0.02 that rounding left.
+    expect(adas).toStrictEqual([14_541]);
 
     await expect(compare()).resolves.toMatchObject({
       differences: [],
-      changed: [],
       periods: ['Flat: December 2026', 'Cabin: December 2026'],
     });
   });

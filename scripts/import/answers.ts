@@ -3,8 +3,8 @@
 // Git ignores, which the import and the comparison read.
 import { readFileSync } from 'node:fs';
 import type { OldData } from './old-database.ts';
-import { whoMoves } from './who-moves.ts';
-import type { Choice, Moving } from './who-moves.ts';
+
+export type Choice = 'everyone' | 'only these';
 
 export interface Answers {
   demoGroup: string | null;
@@ -70,16 +70,20 @@ function demoGroupProblems(data: OldData, { demoGroup }: Answers): string[] {
     : [`The answers file names a Demo Group that isn't there: ${demoGroup}.`];
 }
 
-/** What is wrong or missing in the answers for this data. */
-export function answerProblems(data: OldData, moving: Moving, answers: Answers): string[] {
-  const restricted = new Set(whoMoves(data, null).restricted.map(({ category }) => category.id));
+/**
+ * What is wrong or missing in the answers for this data. A category with a link
+ * is restricted, and needs an answer unless it is in the Demo Group.
+ */
+export function answerProblems(data: OldData, answers: Answers): string[] {
+  const restricted = new Set(data.categoryLinks.map((link) => link.categoryId));
   const unknown = [...answers.categories.keys()]
     .filter((id) => !restricted.has(id))
     .map((id) => `The answers file answers for ${id}, which is no restricted category.`);
-  const unanswered = moving.restricted
-    .filter(({ category }) => !answers.categories.has(category.id))
-    .map(
-      ({ category }) => `No answer for the restricted category ${category.name} (${category.id}).`,
-    );
+  const unanswered = data.categories
+    .filter(
+      ({ id, groupId }) =>
+        groupId !== answers.demoGroup && restricted.has(id) && !answers.categories.has(id),
+    )
+    .map(({ id, name }) => `No answer for the restricted category ${name} (${id}).`);
   return [...demoGroupProblems(data, answers), ...unknown, ...unanswered];
 }

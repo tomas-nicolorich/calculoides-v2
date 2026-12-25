@@ -17,6 +17,7 @@ export function readNewDatabase(pool: Pool) {
             email: users.email,
             name: users.name,
             confirmed: users.emailVerified,
+            createdAt: users.createdAt,
           })
           .from(users)
           .orderBy(users.id),

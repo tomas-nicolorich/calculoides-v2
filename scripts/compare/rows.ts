@@ -10,6 +10,11 @@ type Values = Record<string, string | number | boolean | null>;
 
 export type Rows = Map<string, Values>;
 
+/** An instant written as the old tables hold one: in UTC, without saying so. */
+export function utcText(instant: Date): string {
+  return instant.toISOString().replace('T', ' ').replace('Z', '');
+}
+
 /** The old database's name for an ID, followed by the ID, or only the ID. */
 function labeller(data: OldData) {
   const users = new Map(

@@ -5,14 +5,13 @@ import { monthOf } from '../../src/calendar/months.ts';
 import { centsOf } from '../../src/money/money.ts';
 import type { Answers } from '../import/answers.ts';
 import type { OldCategory, OldData, OldLogin, OldUser } from '../import/old-database.ts';
-import type { Moving } from '../import/who-moves.ts';
 import { oldQuotas } from './old-quotas.ts';
-import { addContributions } from './rows.ts';
+import { addContributions, utcText } from './rows.ts';
 import type { RowNames, Rows } from './rows.ts';
 
 interface Side {
-  data: OldData;
-  moving: Moving;
+  /** The old rows that the new database must hold. */
+  moving: OldData;
   answers: Answers;
   names: RowNames;
   /** The month of each Group's Period in the new database. */
@@ -40,16 +39,23 @@ function nameOf(user: OldUser, email: string): string {
 }
 
 /** Adds the people, and returns the password hash of each who has one. */
-function addPeople({ data, moving, names, rows }: Side): Map<string, string> {
-  const logins = new Map(data.logins.map((login) => [login.id, login]));
+function addPeople({ moving, names, rows, problems }: Side): Map<string, string> {
+  const logins = new Map(moving.logins.map((login) => [login.id, login]));
   const hashes = new Map<string, string>();
   for (const user of moving.users) {
     const login = logins.get(user.id);
     const email = emailOf(user, login);
+    if (email.trim() === '') {
+      problems.push(
+        `${names.user(user.id)} has no email in the old database, so they could not log in.`,
+      );
+    }
     rows.set(names.user(user.id), {
       email,
       name: nameOf(user, email),
       'confirmed email': login !== undefined && login.confirmedAt !== null,
+      // The login's, or else the User's own.
+      'created (UTC)': login?.createdAt ? utcText(login.createdAt) : user.createdAt,
     });
     if (login?.passwordHash) {
       hashes.set(user.id, login.passwordHash);
@@ -63,7 +69,10 @@ function addGroups(side: Side): void {
   const { moving, names, months, rows } = side;
   const owners = new Map(moving.groups.map((group) => [group.id, group.ownerId]));
   for (const group of moving.groups) {
-    rows.set(names.group(group.id), { name: group.name.trim() });
+    rows.set(names.group(group.id), {
+      name: group.name.trim(),
+      'created (UTC)': group.createdAt,
+    });
   }
   for (const member of moving.members) {
     rows.set(names.member(member.id), {
@@ -81,13 +90,13 @@ function addGroups(side: Side): void {
 }
 
 /** The old links of a category to Members of its Group, or none where the answer is everyone. */
-function subsetOf({ data, answers }: Side, category: OldCategory) {
-  const links = data.categoryLinks.filter((link) => link.categoryId === category.id);
+function subsetOf({ moving, answers }: Side, category: OldCategory) {
+  const links = moving.categoryLinks.filter((link) => link.categoryId === category.id);
   if (links.length === 0 || answers.categories.get(category.id) === 'everyone') {
     return { everyone: true, subset: [] };
   }
   const linked = new Set(links.map((link) => link.memberId));
-  const subset = data.members
+  const subset = moving.members
     .filter((member) => member.groupId === category.groupId && linked.has(member.id))
     .map((member) => member.id);
   return { everyone: false, subset };
@@ -134,6 +143,7 @@ function addGoals(side: Side): void {
       target,
       'Current Amount': currentAmount,
       'Target Date': targetMonth,
+      'created (UTC)': goal.createdAt,
     });
     const customised = new Map(
       moving.contributions

@@ -1,8 +1,8 @@
-// Which of the old database's rows move, and which categories are restricted.
-// The import and the comparison share this rule.
+// Which of the old database's rows the import moves, and which categories are
+// restricted. The comparison has its own rule (`compare/must-move.ts`), so that it
+// can catch a wrong one here.
+import type { Choice } from './answers.ts';
 import type { OldCategory, OldData, OldGroup, OldMember } from './old-database.ts';
-
-export type Choice = 'everyone' | 'only these';
 
 interface Restricted {
   category: OldCategory;
