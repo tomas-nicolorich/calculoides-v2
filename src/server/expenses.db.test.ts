@@ -1,5 +1,6 @@
 // Recording, changing and deleting Expenses. Who may do it is in
-// permissions.db.test.ts, and the list they show in is in expense-list.db.test.ts.
+// permissions-expense.db.test.ts, and the list they show in is in
+// expense-list.db.test.ts.
 import { eq } from 'drizzle-orm';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { archive } from '../../test/categories.ts';

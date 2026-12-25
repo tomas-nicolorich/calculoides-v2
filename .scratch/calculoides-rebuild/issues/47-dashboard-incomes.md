@@ -52,7 +52,7 @@ To try it, run `bun run db:seed`, log in as Ada and open "Example flat".
 
 - Read with `readAsMember` and write with `writeAsMember` (`server/month-access.ts`). Call `may()` inside `write` and return `{ outcome: 'refused', role }` if it says no.
 - `readMonth` (`periods/read.ts`) reads any month, archived ones too, with its Members' names. 48 adds the category names, icons and flags there.
-- Add each new action to `permissions.db.test.ts`; rows for months go in `test/month-rows.ts`.
+- Add each new action to the permissions table (`test/permissions.ts`); rows for months go in `test/month-rows.ts`.
 
 **Screens**
 

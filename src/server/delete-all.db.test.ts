@@ -1,5 +1,5 @@
 // "Delete all" of one month's Expenses or Transfers. Who may do it is in
-// permissions.db.test.ts.
+// the permissions tests.
 import { randomUUID } from 'node:crypto';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { archive } from '../../test/categories.ts';

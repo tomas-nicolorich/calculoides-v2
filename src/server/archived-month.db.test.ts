@@ -49,7 +49,7 @@ function februaryOf({ group, headers }: Archived) {
 
 /**
  * The changes that touch the month by one of their two dates only.
- * permissions.db.test.ts tries every other change to an archived month.
+ * The permissions tests try every other change to an archived month.
  */
 const changes: { change: string; attempt: (archived: Archived) => Promise<unknown> }[] = [
   {

@@ -10,7 +10,7 @@ For every agent that builds a ticket or fixes review findings. The orchestrator'
 
 ## While you build
 
-4. Call the Skill tool with `mattpocock-skills:tdd` and build test-first, at the seams in the spec's "Testing Decisions". Every new action gets a row in `src/server/permissions.db.test.ts`.
+4. Call the Skill tool with `mattpocock-skills:tdd` and build test-first, at the seams in the spec's "Testing Decisions". Every new action gets a row in the permissions table: a `test/*-rows.ts` file, which a `src/server/permissions-*.db.test.ts` tries.
 5. Every write to a month goes through `writeToPeriods`, with the permission checked inside it, including that the User is still a current Member.
 6. Reuse and extend what earlier tickets built. Keep every lint rule, Fallow rule and test as strict as it is.
 7. Look at the result with `bun run shots <page>`, which takes desktop and phone pictures in light and dark. `--click "<button>"` opens a dialog first. Keep the pictures out of the repo.
