@@ -2,13 +2,14 @@
 // the Group, and no Archive has a say in it. A goal keeps only the Contributions
 // that were customised: calculations/savings.ts works out the rest from the
 // incomes.
-import { and, asc, eq } from 'drizzle-orm';
+import { and, asc, eq, inArray, sql } from 'drizzle-orm';
 import { isMonth } from '../calendar/months.ts';
 import { currentMonth } from '../calendar/today.ts';
 import { isUuid, type Transaction } from '../database/database.ts';
 import { customContributions, savingsGoals } from '../database/schema.ts';
 import { isStorableCents } from '../money/money.ts';
-import { changeGroup, type Refusal } from '../permissions/change-group.ts';
+import { areCurrentMembers, changeGroup, type Refusal } from '../permissions/change-group.ts';
+import { may } from '../permissions/permissions.ts';
 import { signedInUserId } from './groups.ts';
 import { readAsMember } from './month-access.ts';
 
@@ -154,6 +155,88 @@ export async function deleteGoal(
     if (isUuid(goalId)) {
       await transaction.delete(savingsGoals).where(theGoal(groupId, goalId));
     }
+    return { outcome: 'done' } as const;
+  });
+}
+
+/** One Member's Contribution, as a save sends it. */
+export interface ContributionChange {
+  memberId: string;
+  /** `null` puts the Member back on Income Split. */
+  amountCents: number | null;
+}
+
+type ContributionSave =
+  | { outcome: 'done' }
+  /** The Group has no Savings Goal under this ID. */
+  | { outcome: 'deleted' }
+  /** One of them has left the Group, or was never in it. */
+  | { outcome: 'not-a-member' }
+  | Refusal;
+
+/** Writes each row over the goal's customised Contribution of that Member. */
+async function writeContributions(
+  transaction: Transaction,
+  { groupId, goalId }: { groupId: string; goalId: string },
+  changes: readonly ContributionChange[],
+): Promise<void> {
+  const reset = changes.flatMap(({ memberId, amountCents }) =>
+    amountCents === null ? [memberId] : [],
+  );
+  if (reset.length > 0) {
+    await transaction
+      .delete(customContributions)
+      .where(
+        and(eq(customContributions.goalId, goalId), inArray(customContributions.memberId, reset)),
+      );
+  }
+  const customised = changes.flatMap(({ memberId, amountCents }) =>
+    amountCents === null ? [] : [{ groupId, goalId, memberId, amountCents }],
+  );
+  if (customised.length > 0) {
+    await transaction
+      .insert(customContributions)
+      .values(customised)
+      .onConflictDoUpdate({
+        target: [customContributions.goalId, customContributions.memberId],
+        set: { amountCents: sql`excluded.amount_cents` },
+      });
+  }
+}
+
+/**
+ * Customises and resets Contributions to one goal: all the rows, or none. The
+ * rows of Members who aren't sent stay as they are.
+ */
+export async function saveContributions(
+  headers: Headers,
+  {
+    groupId,
+    goalId,
+    contributions,
+  }: { groupId: string; goalId: string; contributions: ContributionChange[] },
+): Promise<ContributionSave> {
+  if (!contributions.every((row) => row.amountCents === null || isStorableCents(row.amountCents))) {
+    throw new Error('A Contribution is a whole number of cents, 0 or more.');
+  }
+  const userId = await signedInUserId(headers);
+  const access = { groupId, userId, action: 'change-own-contribution' } as const;
+  return changeGroup(access, async (transaction, actor) => {
+    const memberIds = contributions.map((row) => row.memberId);
+    const ownOnly = memberIds.every((id) => id === actor.memberId);
+    if (!ownOnly && !may(actor, 'change-others-contribution')) {
+      return { outcome: 'refused', role: actor.role } as const;
+    }
+    const found = isUuid(goalId)
+      ? await transaction.$count(savingsGoals, theGoal(groupId, goalId))
+      : 0;
+    if (found === 0) {
+      return { outcome: 'deleted' } as const;
+    }
+    if (!(await areCurrentMembers(transaction, groupId, memberIds))) {
+      return { outcome: 'not-a-member' } as const;
+    }
+    await writeContributions(transaction, { groupId, goalId }, contributions);
     return { outcome: 'done' } as const;
   });
 }
