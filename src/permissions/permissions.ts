@@ -48,6 +48,10 @@ const rules = {
   'delete-all-records': ownerOnly,
   // Needed as well to record a Transfer with someone who has left the Group.
   'record-for-former-member': ownerOnly,
+  // Savings Goals belong to no month.
+  'create-goal': anyMember,
+  'edit-goal': anyMember,
+  'delete-goal': ownerOnly,
   'leave-group': anyMember,
   'rename-group': ownerOnly,
   'change-owner': ownerOnly,

@@ -4,17 +4,20 @@
 import { eq } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { everyone, flat } from '../../test/flat.ts';
+import { goalRows, withGoal } from '../../test/goal-rows.ts';
 import { monthRows, withCategory, type Row } from '../../test/month-rows.ts';
 import { recordRows, withRecords } from '../../test/record-rows.ts';
 import { database } from '../database/database.ts';
 import {
   attempts,
+  customContributions,
   expenses,
   groups,
   invitations,
   members,
   periodCategories,
   periodMembers,
+  savingsGoals,
   transfers,
 } from '../database/schema.ts';
 import { deleteGroup, myGroups, openGroup } from './groups.ts';
@@ -27,14 +30,18 @@ import {
   removeMember,
   renameGroup,
 } from './members.ts';
+import { listGoals } from './savings.ts';
 
-/** A Group of the four, with one unanswered Invitation, one category and its records. */
+/**
+ * A Group of the four, with one unanswered Invitation, one category and its
+ * records, and one Savings Goal.
+ */
 async function invitedFlat() {
   const group = await flat();
   const email = `${crypto.randomUUID()}@example.com`;
   await invite(group.people.Owner.headers, { groupId: group.groupId, email });
   const [invitation] = (await listInvitations(group.people.Owner.headers, group.groupId)) ?? [];
-  const made = await withRecords(await withCategory(group));
+  const made = await withGoal(await withRecords(await withCategory(group)));
   return { ...made, invitationId: invitation?.id ?? '' };
 }
 
@@ -43,6 +50,13 @@ type Flat = Awaited<ReturnType<typeof invitedFlat>>;
 const rows: Row<Flat>[] = [
   ...monthRows,
   ...recordRows,
+  ...goalRows,
+  {
+    action: 'see the Savings Goals',
+    allowed: ['Owner', 'Member'],
+    attempt: async ({ groupId, people }, who) =>
+      (await listGoals(people[who].headers, groupId)) !== null,
+  },
   {
     action: 'see the Members page',
     allowed: ['Owner', 'Member'],
@@ -186,6 +200,16 @@ async function stored(groupId: string) {
       .from(transfers)
       .where(eq(transfers.groupId, groupId))
       .orderBy(transfers.id),
+    goals: await database
+      .select()
+      .from(savingsGoals)
+      .where(eq(savingsGoals.groupId, groupId))
+      .orderBy(savingsGoals.id),
+    contributions: await database
+      .select()
+      .from(customContributions)
+      .where(eq(customContributions.groupId, groupId))
+      .orderBy(customContributions.goalId, customContributions.memberId),
   };
 }
 

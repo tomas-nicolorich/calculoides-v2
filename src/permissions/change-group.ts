@@ -1,5 +1,6 @@
-// A change to a Group itself or to who is in it, made only if the User may make
-// it at the moment of the change. Changes to a month go through periods/write.ts.
+// A change to a Group itself, to who is in it, or to what it has outside its
+// months, such as a Savings Goal, made only if the User may make it at the moment
+// of the change. Changes to a month go through periods/write.ts.
 import { and, eq, isNull } from 'drizzle-orm';
 import { currentInstant } from '../calendar/today.ts';
 import { database, isUuid, type Transaction } from '../database/database.ts';
