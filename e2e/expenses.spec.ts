@@ -170,8 +170,14 @@ test('trying again after a lost answer records the Expense once', async ({ page,
   const dialog = page.getByRole('dialog', { name: 'Add Expense' });
   await fill(dialog, 'Keys', '150');
   await choose(page, dialog.getByLabel('Category'), 'Rent');
-  // The server saves, and its answer never arrives.
+  // The server saves, and its answer never arrives. Only the save's: the check of
+  // who is logged in, which follows a failed save, would still be on its way at
+  // `unroute`.
   await page.route(serverFunctions, async (route) => {
+    if (route.request().method() !== 'POST') {
+      await route.continue();
+      return;
+    }
     await route.fetch();
     await route.abort();
   });

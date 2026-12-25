@@ -54,20 +54,28 @@ async function dashboard(page: Page, app: { outbox: string; databaseUrl: string 
 
 /**
  * Lets every request to the server go through, except those whose answer holds
- * `word`. Returns how many of those it has failed.
+ * `word`, until `stop`. `failed` says how many it has failed. It stays in place:
+ * `unroute` would cut off the check of who is logged in, which follows a failed
+ * load, while it was still on its way.
  */
-async function failAnswersWith(page: Page, word: string): Promise<() => number> {
+async function failAnswersWith(page: Page, word: string) {
   let failed = 0;
+  let failing = true;
   await page.route(serverFunctions, async (route: Route) => {
     const response = await route.fetch();
-    if ((await response.text()).includes(word)) {
+    if (failing && (await response.text()).includes(word)) {
       failed += 1;
       await route.abort();
       return;
     }
     await route.fulfill({ response });
   });
-  return () => failed;
+  return {
+    failed: () => failed,
+    stop: () => {
+      failing = false;
+    },
+  };
 }
 
 /** Holds back every month's figures until the returned function is called. */
@@ -180,16 +188,16 @@ test('each section loads on its own, and keeps older figures when a reload fails
   const balances = section(page, 'Remaining Balance');
 
   // Only the budget, which Remaining Balance reads, can't be loaded.
-  const failed = await failAnswersWith(page, 'appliesTo');
+  const failing = await failAnswersWith(page, 'appliesTo');
   await page.reload();
 
   await expect(balances.getByRole('alert')).toContainText("Couldn't load the Remaining Balance.");
   // One try and one automatic retry.
-  expect(failed()).toBe(2);
+  expect(failing.failed()).toBe(2);
   await expect(incomes).toContainText('€1,000.00');
   await expect(incomes.getByRole('alert')).toHaveCount(0);
 
-  await page.unroute(serverFunctions);
+  failing.stop();
   await balances.getByRole('button', { name: 'Retry' }).click();
   await expect(balances).toContainText('€400.00');
 

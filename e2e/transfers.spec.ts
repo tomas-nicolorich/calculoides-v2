@@ -157,8 +157,14 @@ test('trying again after a lost answer records the Transfer once', async ({ page
   await choose(page, dialog.getByLabel('To'), 'Ada');
   // All Mel has, so a second Transfer would be refused.
   await dialog.getByLabel('Amount (€)').fill('300');
-  // The server saves, and its answer never arrives.
+  // The server saves, and its answer never arrives. Only the save's: the check of
+  // who is logged in, which follows a failed save, would still be on its way at
+  // `unroute`.
   await page.route(serverFunctions, async (route) => {
+    if (route.request().method() !== 'POST') {
+      await route.continue();
+      return;
+    }
     await route.fetch();
     await route.abort();
   });
