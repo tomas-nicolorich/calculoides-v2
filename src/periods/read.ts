@@ -1,7 +1,7 @@
 // What a Group's months hold, in the shape the calculations take.
 import { and, asc, eq, inArray, isNull } from 'drizzle-orm';
 import type { AnyPgColumn } from 'drizzle-orm/pg-core';
-import type { Period } from '../calculations/period.ts';
+import type { Period, PeriodCategory } from '../calculations/period.ts';
 import type { Transaction } from '../database/database.ts';
 import {
   expenses,
@@ -36,19 +36,38 @@ async function rowsOf(transaction: Transaction, groupId: string, months: string[
   };
 }
 
-function periodFrom(rows: Awaited<ReturnType<typeof rowsOf>>, month: string): Period {
+/** A Budget Category as one month has it. */
+interface MonthCategory extends PeriodCategory {
+  name: string;
+  icon: string | null;
+  /** "Show who owes whom". */
+  showsAmountsOwed: boolean;
+  /** It is deleted, and stays until the month ends. */
+  isEnding: boolean;
+}
+
+/** In no particular order: a screen sorts them. */
+function categoriesFrom(rows: Awaited<ReturnType<typeof rowsOf>>, month: string): MonthCategory[] {
   const selections = rows.selections(month);
+  return rows.categories(month).map((category) => ({
+    id: category.categoryId,
+    name: category.name,
+    icon: category.icon,
+    amount: category.amountCents,
+    appliesTo: category.appliesToEveryone
+      ? ('everyone' as const)
+      : selections
+          .filter((row) => row.categoryId === category.categoryId)
+          .map((row) => row.memberId),
+    showsAmountsOwed: category.showsAmountsOwed,
+    isEnding: category.isEnding,
+  }));
+}
+
+function periodFrom(rows: Awaited<ReturnType<typeof rowsOf>>, month: string): Period {
   return {
     members: rows.members(month).map((row) => ({ id: row.memberId, income: row.incomeCents })),
-    categories: rows.categories(month).map((category) => ({
-      id: category.categoryId,
-      amount: category.amountCents,
-      appliesTo: category.appliesToEveryone
-        ? ('everyone' as const)
-        : selections
-            .filter((row) => row.categoryId === category.categoryId)
-            .map((row) => row.memberId),
-    })),
+    categories: categoriesFrom(rows, month),
     transfers: rows.transfers(month).map(({ categoryId, giverId, receiverId, amountCents }) => ({
       categoryId,
       giverId,
@@ -75,6 +94,7 @@ export interface MonthMember {
 /** One month of a Group, with its Members named, in the order they joined. */
 export interface Month extends Period {
   members: MonthMember[];
+  categories: MonthCategory[];
 }
 
 /** The Members a month counts. Their order gives each their colour on screen. */
@@ -118,7 +138,11 @@ export async function readMonth(
     return null;
   }
   const rows = await rowsOf(transaction, groupId, [month]);
-  return { ...periodFrom(rows, month), members: await membersIn(transaction, groupId, month) };
+  return {
+    ...periodFrom(rows, month),
+    members: await membersIn(transaction, groupId, month),
+    categories: categoriesFrom(rows, month),
+  };
 }
 
 /**

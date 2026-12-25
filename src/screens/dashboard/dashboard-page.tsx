@@ -1,4 +1,5 @@
 import type { ReactElement } from 'react';
+import { BudgetCategories } from '../categories/budget-categories.tsx';
 import { NoAccess } from '../groups/no-access.tsx';
 import { ArchivedNotice } from '../month/archived-notice.tsx';
 import { useMonth } from '../month/use-month.ts';
@@ -40,6 +41,9 @@ export function DashboardPage({ groupId }: { groupId: string }): ReactElement {
         <div className="flex min-w-0 flex-col gap-6 3xl:col-span-2 3xl:grid 3xl:grid-cols-2 3xl:items-start">
           <IncomeOverview groupId={groupId} month={month} isCurrent={isCurrent} />
           <RemainingBalance groupId={groupId} month={month} />
+        </div>
+        <div className="flex min-w-0 flex-col gap-6">
+          <BudgetCategories groupId={groupId} month={month} isCurrent={isCurrent} />
         </div>
       </div>
     </div>

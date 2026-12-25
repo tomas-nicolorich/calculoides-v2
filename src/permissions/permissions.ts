@@ -19,6 +19,9 @@ const rules = {
   // From the Current Period on. See server/incomes.ts for which of the two it is.
   'change-own-income': anyMember,
   'change-others-income': ownerOnly,
+  // Both from the Current Period on. A new name shows in every Open Period.
+  'create-category': anyMember,
+  'edit-category': anyMember,
   'leave-group': anyMember,
   'rename-group': ownerOnly,
   'change-owner': ownerOnly,

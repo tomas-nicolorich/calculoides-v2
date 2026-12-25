@@ -24,11 +24,16 @@ type PeriodWrite<Result> =
  * Whatever `write` reads to decide something, it has to read itself, with the
  * transaction it is given. It must not change the Group's own row, because two
  * writes would deadlock.
+ *
+ * A change that reaches every Open Period, like a new category name, holds the
+ * Group's Periods from the first one (`holdsEveryMonth`), and finds out inside
+ * the write which of them are open.
  */
 export async function writeToPeriods<Result>(
   groupId: string,
   dates: [string, ...string[]],
   write: (transaction: Transaction) => Promise<Result>,
+  { holdsEveryMonth = false }: { holdsEveryMonth?: boolean } = {},
 ): Promise<PeriodWrite<Result>> {
   if (!dates.every((date) => isDay(date))) {
     throw new Error('A date is written like 2026-03-15.');
@@ -57,7 +62,12 @@ export async function writeToPeriods<Result>(
     const locked = await transaction
       .select({ month: periods.month, archivedAt: periods.archivedAt })
       .from(periods)
-      .where(and(eq(periods.groupId, groupId), gte(periods.month, earliest)))
+      .where(
+        and(
+          eq(periods.groupId, groupId),
+          holdsEveryMonth ? undefined : gte(periods.month, earliest),
+        ),
+      )
       .orderBy(asc(periods.month))
       .for('update');
     const missing = months.find((month) => locked.every((period) => period.month !== month));

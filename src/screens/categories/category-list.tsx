@@ -1,0 +1,98 @@
+// What the Budget Categories card holds once the month is loaded.
+import type { ReactElement } from 'react';
+import { Plus } from 'lucide-react';
+import { byAmount } from '../../calculations/category.ts';
+import { Button } from '../ui/button.tsx';
+import { Skeleton } from '../ui/skeleton.tsx';
+import type { Budget, Category } from './category-draft.ts';
+import { CategoryRow } from './category-row.tsx';
+
+function NewCategory({ onClick }: { onClick: () => void }): ReactElement {
+  return (
+    <Button
+      variant="ghost"
+      size="sm"
+      className="flex-none"
+      leadingIcon={<Plus size={16} aria-hidden="true" />}
+      onClick={onClick}
+    >
+      New Category
+    </Button>
+  );
+}
+
+export function CategoryList({
+  budget,
+  isCurrent,
+  onOpen,
+}: {
+  budget: Budget;
+  /** Past months show no way to add or edit. */
+  isCurrent: boolean;
+  /** Opens the form: for a new category, or for `category`. */
+  onOpen: (category: Category | null) => void;
+}): ReactElement {
+  const add = isCurrent ? (
+    <NewCategory
+      onClick={() => {
+        onOpen(null);
+      }}
+    />
+  ) : null;
+
+  if (budget.categories.length === 0) {
+    return (
+      <div className="flex flex-col items-center gap-3 py-8">
+        <p className="text-sm text-slate-400">No categories yet</p>
+        {add}
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center justify-between gap-2">
+        <p className="min-w-0 text-sm text-slate-400">
+          Each Member&apos;s share is set by income. Expand to see quotas.
+        </p>
+        {add}
+      </div>
+      <ul aria-label="Categories" className="flex flex-col gap-2">
+        {budget.categories.toSorted(byAmount).map((category) => (
+          <CategoryRow
+            key={category.id}
+            category={category}
+            budget={budget}
+            isCurrent={isCurrent}
+            onEdit={() => {
+              onOpen(category);
+            }}
+          />
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+export function CategoriesSkeleton(): ReactElement {
+  return (
+    <div className="space-y-4" data-testid="categories-skeleton">
+      <div className="flex items-center justify-between gap-3">
+        <Skeleton className="h-4 w-56" />
+        <Skeleton className="h-8 w-28 rounded-xl" />
+      </div>
+      {['first', 'second', 'third'].map((row) => (
+        <div
+          key={row}
+          className="flex items-center gap-3 rounded-2xl border border-slate-100 p-4 dark:border-slate-800"
+        >
+          <Skeleton className="h-10 w-10 flex-none rounded-xl" />
+          <div className="flex-1 space-y-2">
+            <Skeleton className="h-4 w-32" />
+            <Skeleton className="h-2 w-full rounded-full" />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}

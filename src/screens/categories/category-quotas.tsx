@@ -1,0 +1,96 @@
+// What an open category shows: a tile for each Member of the month.
+import type { CSSProperties, ReactElement } from 'react';
+import { categoryLines, spendState, type CategoryLine } from '../../calculations/category.ts';
+import { formatMoney, formatPercentage } from '../../money/money.ts';
+import { Avatar, memberColour } from '../ui/avatar.tsx';
+import { cn } from '../ui/cn.ts';
+import { ProgressMeter } from '../ui/progress-meter.tsx';
+import type { Budget, Category, Member } from './category-draft.ts';
+
+const leftColours = {
+  'on-track': 'text-brand-income',
+  behind: 'text-brand-transfer',
+  blocked: 'text-brand-expense',
+};
+
+/** The Member's Income Percentage in the category, in their colour. */
+function Share({ line, colorIndex }: { line: CategoryLine; colorIndex: number }): ReactElement {
+  if (!line.isIncluded) {
+    return <span className="text-xs text-slate-400 dark:text-slate-500">Not included</span>;
+  }
+  const colour = memberColour(colorIndex);
+  return (
+    <span
+      className="member-pill-text rounded-full px-2 py-0.5 font-mono text-xs tnum"
+      style={
+        {
+          '--pill-color': colour,
+          backgroundColor: `color-mix(in srgb, ${colour} 14%, transparent)`,
+        } as CSSProperties
+      }
+    >
+      {formatPercentage(line.percentage)}
+    </span>
+  );
+}
+
+function MemberQuota({
+  member,
+  line,
+  colorIndex,
+}: {
+  member: Member;
+  line: CategoryLine;
+  colorIndex: number;
+}): ReactElement {
+  const state = spendState(line.spent, line.quota);
+  return (
+    <li className="space-y-2 rounded-lg bg-slate-50 px-3 py-2 dark:bg-slate-800/40">
+      <div className="flex items-center justify-between gap-2">
+        <span className="flex min-w-0 items-center gap-2 text-sm font-medium text-slate-700 dark:text-slate-200">
+          <Avatar size="xs" name={member.name} colorIndex={colorIndex} />
+          <span className="truncate">{member.name}</span>
+        </span>
+        <span className="flex flex-none items-center gap-2">
+          <Share line={line} colorIndex={colorIndex} />
+          <span className="font-mono text-sm font-medium tnum">{formatMoney(line.quota)}</span>
+        </span>
+      </div>
+      <div className="flex flex-wrap justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+        <span>
+          Spent: <span className="font-mono tnum">{formatMoney(line.spent)}</span>
+        </span>
+        <span className={cn('font-mono font-medium tnum', leftColours[state])}>
+          {line.left < 0 ? `${formatMoney(-line.left)} over` : `${formatMoney(line.left)} left`}
+        </span>
+      </div>
+      <ProgressMeter
+        value={line.spent}
+        max={line.quota}
+        state={state}
+        label={`Spent by ${member.name}`}
+      />
+    </li>
+  );
+}
+
+export function CategoryQuotas({
+  category,
+  budget,
+}: {
+  category: Category;
+  budget: Budget;
+}): ReactElement {
+  // In the month's order of Members, which gives each their colour.
+  const lines = categoryLines(category, budget);
+  return (
+    <ul aria-label={`${category.name} per Member`} className="space-y-2">
+      {budget.members.map((member, index) => {
+        const line = lines[index];
+        return line === undefined ? null : (
+          <MemberQuota key={member.id} member={member} line={line} colorIndex={index} />
+        );
+      })}
+    </ul>
+  );
+}

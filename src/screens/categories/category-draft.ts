@@ -1,0 +1,94 @@
+// What a category's form holds, and what it sends. A Member Subset whose Members
+// were not touched is not sent, so that changing something else can never turn it
+// into "everyone", even when it holds every Member who is left.
+import { amountText, centsOf } from '../../money/money.ts';
+import type { fetchMonthBudget } from '../../server/months.functions.ts';
+import { otherIcon } from '../ui/category-icon.tsx';
+
+export type Budget = NonNullable<Awaited<ReturnType<typeof fetchMonthBudget>>>;
+export type Category = Budget['categories'][number];
+export type Member = Budget['members'][number];
+
+/** Who was picked: everyone, some, or `null` while nothing was. */
+type Picked = 'everyone' | string[] | null;
+
+export interface Draft {
+  name: string;
+  /** As typed. */
+  amount: string;
+  icon: string;
+  showsAmountsOwed: boolean;
+  picked: Picked;
+}
+
+/** The form as it opens: for a new category, or with what `category` has. */
+export function draftOf(category: Category | null): Draft {
+  return category === null
+    ? { name: '', amount: '', icon: otherIcon, showsAmountsOwed: false, picked: 'everyone' }
+    : {
+        name: category.name,
+        amount: amountText(category.amount),
+        icon: category.icon ?? otherIcon,
+        showsAmountsOwed: category.showsAmountsOwed,
+        picked: null,
+      };
+}
+
+function isIn(who: Picked, category: Category | null, memberId: string): boolean {
+  const applies = who ?? category?.appliesTo ?? [];
+  return applies === 'everyone' || applies.includes(memberId);
+}
+
+/** The Members who can be picked, who are those still in the Group. */
+export function picksOf(
+  picked: Picked,
+  category: Category | null,
+  members: Member[],
+): { member: Member; on: boolean }[] {
+  return members
+    .filter((member) => !member.isFormer)
+    .map((member) => ({ member, on: isIn(picked, category, member.id) }));
+}
+
+/** What is picked after the Member's button is pressed. */
+export function toggled(
+  picked: Picked,
+  category: Category | null,
+  members: Member[],
+  memberId: string,
+): 'everyone' | string[] {
+  const picks = picksOf(picked, category, members);
+  const on = picks.filter((pick) => pick.on !== (pick.member.id === memberId));
+  return on.length === picks.length ? 'everyone' : on.map((pick) => pick.member.id);
+}
+
+/** What the category will apply to if saved as it is. */
+export function reachOf(
+  picked: Picked,
+  category: Category | null,
+  members: Member[],
+): 'everyone' | 'subset' | 'nobody' {
+  const applies = picked ?? category?.appliesTo ?? [];
+  if (applies === 'everyone') {
+    return 'everyone';
+  }
+  // What was left alone can hold a Former Member only.
+  const some = picked === null ? applies : picksOf(picked, category, members).filter((p) => p.on);
+  return some.length > 0 ? 'subset' : 'nobody';
+}
+
+/** What to send, or `null` while the form can't be saved. */
+export function fieldsOf(draft: Draft, category: Category | null, members: Member[]) {
+  const name = draft.name.trim();
+  const amountCents = centsOf(draft.amount.trim());
+  const { icon, showsAmountsOwed, picked } = draft;
+  if (name === '' || amountCents === null || reachOf(picked, category, members) === 'nobody') {
+    return null;
+  }
+  const selection = Array.isArray(picked)
+    ? picksOf(picked, category, members)
+        .filter((pick) => pick.on)
+        .map((pick) => pick.member.id)
+    : picked;
+  return { name, icon, amountCents, showsAmountsOwed, selection };
+}

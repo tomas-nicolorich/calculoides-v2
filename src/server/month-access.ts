@@ -46,17 +46,26 @@ const notInGroup: Refusal = { outcome: 'refused', role: null };
  */
 export async function writeAsMember<Result>(
   headers: Headers,
-  { groupId, dates }: { groupId: string; dates: [string, ...string[]] },
+  {
+    groupId,
+    dates,
+    holdsEveryMonth,
+  }: { groupId: string; dates: [string, ...string[]]; holdsEveryMonth?: boolean },
   write: (transaction: Transaction, actor: Actor) => Promise<Result>,
 ): Promise<Result | Refusal | NotWritten> {
   const userId = await signedInUserId(headers);
   if (!isUuid(groupId)) {
     return notInGroup;
   }
-  const written = await writeToPeriods(groupId, dates, async (transaction) => {
-    const actor = await actorIn(transaction, groupId, userId);
-    return actor === null ? notInGroup : write(transaction, actor);
-  });
+  const written = await writeToPeriods(
+    groupId,
+    dates,
+    async (transaction) => {
+      const actor = await actorIn(transaction, groupId, userId);
+      return actor === null ? notInGroup : write(transaction, actor);
+    },
+    { holdsEveryMonth },
+  );
   if (written.outcome === 'written') {
     return written.result;
   }

@@ -5,9 +5,16 @@ import { randomUUID } from 'node:crypto';
 import { eq } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { everyone, flat } from '../../test/flat.ts';
-import { monthRows, type Row } from '../../test/month-rows.ts';
+import { monthRows, withCategory, type Row } from '../../test/month-rows.ts';
 import { database } from '../database/database.ts';
-import { attempts, groups, invitations, members, periodMembers } from '../database/schema.ts';
+import {
+  attempts,
+  groups,
+  invitations,
+  members,
+  periodCategories,
+  periodMembers,
+} from '../database/schema.ts';
 import { deleteGroup, myGroups, openGroup } from './groups.ts';
 import { invite, listInvitations, removeInvitation, resendInvitation } from './invitations.ts';
 import {
@@ -19,13 +26,13 @@ import {
   renameGroup,
 } from './members.ts';
 
-/** A Group of the four, with one Invitation that nobody has answered. */
+/** A Group of the four, with one unanswered Invitation and one category. */
 async function invitedFlat() {
   const group = await flat();
   const email = `${randomUUID()}@example.com`;
   await invite(group.people.Owner.headers, { groupId: group.groupId, email });
   const [invitation] = (await listInvitations(group.people.Owner.headers, group.groupId)) ?? [];
-  return { ...group, invitationId: invitation?.id ?? '' };
+  return { ...(await withCategory(group)), invitationId: invitation?.id ?? '' };
 }
 
 type Flat = Awaited<ReturnType<typeof invitedFlat>>;
@@ -160,6 +167,11 @@ async function stored(groupId: string) {
       .from(periodMembers)
       .where(eq(periodMembers.groupId, groupId))
       .orderBy(periodMembers.month, periodMembers.memberId),
+    categories: await database
+      .select()
+      .from(periodCategories)
+      .where(eq(periodCategories.groupId, groupId))
+      .orderBy(periodCategories.month, periodCategories.categoryId),
   };
 }
 

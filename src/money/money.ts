@@ -61,6 +61,17 @@ export function amountText(cents: number): string {
   return `${(cents - decimals) / 100}.${String(decimals).padStart(2, '0')}`;
 }
 
+/**
+ * `part` as a whole percentage of `whole`, both 0 or more. Of a whole of 0, any
+ * part at all is 100.
+ */
+export function wholePercentage(part: number, whole: number): number {
+  if (whole === 0) {
+    return part > 0 ? 100 : 0;
+  }
+  return Math.round((part / whole) * 100);
+}
+
 const oneDecimal = new Intl.NumberFormat('en-IE', {
   minimumFractionDigits: 1,
   maximumFractionDigits: 1,

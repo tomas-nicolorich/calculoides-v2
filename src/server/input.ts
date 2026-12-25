@@ -39,6 +39,32 @@ export function numberField(input: unknown, name: string): number {
   return value;
 }
 
+/** A yes or no. */
+export function flagField(input: unknown, name: string): boolean {
+  const value = valueOf(input, name);
+  if (typeof value !== 'boolean') {
+    throw missing(name);
+  }
+  return value;
+}
+
+/** The word `everyone`, or a list of IDs. */
+export function selectionField(input: unknown, name: string): 'everyone' | string[] {
+  const value = valueOf(input, name);
+  if (value === 'everyone') {
+    return value;
+  }
+  if (!Array.isArray(value) || !value.every((id) => typeof id === 'string')) {
+    throw missing(name);
+  }
+  return value;
+}
+
+/** Whether the field is there on purpose with nothing in it. */
+export function isNull(input: unknown, name: string): boolean {
+  return valueOf(input, name) === null;
+}
+
 /** A list. Whoever takes it reads each of its entries. */
 export function listField(input: unknown, name: string): unknown[] {
   const value = valueOf(input, name);

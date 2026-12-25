@@ -153,7 +153,17 @@ describe('the budget of a month', () => {
         { id: olga, name: 'Olga Owner', income: 300_000, isSelf: false, isFormer: false },
         { id: mel, name: 'Mel Member', income: 100_000, isSelf: true, isFormer: false },
       ],
-      categories: [{ id: rent, amount: 100_000, appliesTo: 'everyone' }],
+      categories: [
+        {
+          id: rent,
+          name: 'Rent',
+          icon: null,
+          amount: 100_000,
+          appliesTo: 'everyone',
+          showsAmountsOwed: false,
+          isEnding: false,
+        },
+      ],
       transfers: [{ categoryId: rent, giverId: olga, receiverId: mel, amount: 500 }],
       expenses: [{ categoryId: rent, payerId: mel, amount: 500 }],
     });

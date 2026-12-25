@@ -14,8 +14,8 @@ interface Answer {
   role?: Role | null;
 }
 
-/** After these, trying again is pointless: the permission or the month is gone. */
-const final = new Set(['refused', 'archived', 'missing']);
+/** After these, trying again is pointless: the permission, the month or the record is gone. */
+const final = new Set(['refused', 'archived', 'missing', 'deleted']);
 
 /** Why a save that only the Owner is offered was refused, by what the User still is. */
 export function refusedBecause(role: Role | null): string {

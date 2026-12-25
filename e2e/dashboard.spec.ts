@@ -6,6 +6,7 @@ import type { Locator, Page, Route } from '@playwright/test';
 import { test } from './app.ts';
 import { signUpAndConfirm } from './journey.ts';
 import { addMember, createGroup, inDatabase, makeOwner } from './members-page.ts';
+import { monthBefore } from './months.ts';
 
 const serverFunctions = '**/_serverFn/**';
 const stale = "Couldn't refresh. These figures may be out of date.";
@@ -18,26 +19,6 @@ function income(page: Page, name: string): Locator {
   return page
     .getByRole('textbox', { name: `Income for ${name}` })
     .or(page.getByRole('spinbutton', { name: `Income for ${name}` }));
-}
-
-function monthBefore(url: string, groupId: string): Promise<string> {
-  return inDatabase(url, async (client) => {
-    // A copy of the Group's oldest month, one month earlier.
-    const { rows } = await client.query<{ month: string }>(
-      `insert into periods (group_id, month)
-       select group_id, (min(month) - interval '1 month')::date from periods
-       where group_id = $1 group by group_id returning to_char(month, 'YYYY-MM') as month`,
-      [groupId],
-    );
-    await client.query(
-      `insert into period_members (group_id, month, member_id, income_cents)
-       select group_id, (month - interval '1 month')::date, member_id, income_cents
-       from period_members where group_id = $1
-       and month = (select min(month) from period_members where group_id = $1)`,
-      [groupId],
-    );
-    return rows[0]?.month ?? '';
-  });
 }
 
 async function addCategory(url: string, groupId: string, amountCents: number): Promise<void> {
