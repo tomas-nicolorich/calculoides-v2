@@ -51,7 +51,7 @@ It copies Users with their passwords, Groups, Budget Categories and Savings Goal
 
 Without a complete answers file it writes nothing, and prints the Groups, the restricted categories with a suggestion for each, and the file to write.
 
-Right after it, compare the two databases:
+Right after it, compare the two databases. Do it before anyone logs in, because a first login stores that password anew, and in the same month, or the comparison stops:
 
 ```sh
 bun run compare    # [answers file], the same one

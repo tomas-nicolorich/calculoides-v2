@@ -30,19 +30,24 @@ Choices made where the ticket and the spec say nothing. Each one needs Tomas's y
 
 **What it compares beyond the first criterion**
 
-- Target Dates, who each category is for, emails, names, confirmed emails, password hashes, Owners, join dates, the names and icons of Groups, categories and Savings Goals, and that "Show who owes whom" is off.
+- Target Dates, who each category is for, emails, names, confirmed emails, password hashes, Owners, join dates, when each User, Group and Savings Goal was created, the names and icons of Groups, categories and Savings Goals, and that "Show who owes whom" is off.
 - Every row in both directions, so a row that only the new database has stops the switch. It also stops on any Expense or Transfer, a Former Member, an Ending Category, an archived Period, and a Group without exactly one Period.
 - Sessions, login attempts, verification links and Invitations are not looked at, because a login or a tried email adds them.
 
+**Who must have moved**
+
+- The comparison works this out itself, from the old rows and the Demo Group's ID, not with the import's rule. A row that had to move and isn't there is a difference. "Left behind by the import" lists only the old rows that the new database lacks and the rules leave behind.
+
 **Passwords**
 
-- A hash that has become scrypt passes and is listed as changed since the import, because Tomas logs in during the rehearsal. It cannot check that the new hash is of the same password.
-- Any other change stops the switch, as does a password that a User without one got through a reset.
+- Every hash must be a whole bcrypt hash and exactly the old app's, so **run the comparison before anyone logs in, Tomas included**, in the rehearsal and at the switch. A first login stores the password as scrypt, and the comparison can't tell that from the scrypt hash of another password.
+- A password that a User without one got through a reset stops the switch too.
+- An empty or blank email in the old database stops the switch.
 
 **Figures**
 
 - **Contributions:** the new rules run on each database's amounts and the results must be equal, with no tolerance. The old app's default Contributions are never worked out, because they differ by design.
-- **Month:** it uses each Group's only Period, whatever month it is now, and prints it under "Periods compared". Check that it is the month of the import.
+- **Month:** each Group's only Period must be for the current month in Madrid, so the comparison runs in the month of the import.
 - **Answers:** it reads the same file as the import and stops on a missing or unknown answer. A changed answer shows as a difference.
 
 **Running it**
@@ -52,6 +57,6 @@ Choices made where the ticket and the spec say nothing. Each one needs Tomas's y
 
 ### For later tickets (2026-12-25)
 
-- **Rehearsal (65):** run `bun run compare` after `bun run import`, before anyone but Tomas logs in. Not tried: the real role counting the old `expenses`, `transfers`, `settlements` and `invitations` with `row_security = off`.
+- **Rehearsal (65):** run `bun run compare` after `bun run import`, before anyone logs in, Tomas included. Not tried: the real role counting the old `expenses`, `transfers`, `settlements` and `invitations` with `row_security = off`.
 - **Switch (66):** a `STOP` means resume the old app. The new database then has to be emptied before the next import.
 - `scripts/import/run.ts` runs both scripts, so a fix to how they connect or stop goes there.
