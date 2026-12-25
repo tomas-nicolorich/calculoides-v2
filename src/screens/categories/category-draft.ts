@@ -9,6 +9,15 @@ export type Budget = NonNullable<Awaited<ReturnType<typeof fetchMonthBudget>>>;
 export type Category = Budget['categories'][number];
 export type Member = Budget['members'][number];
 
+/** Delete and "Keep category", as `use-category-deletion.tsx` does them. */
+export interface CategoryDeletion {
+  remove: (category: Category) => void;
+  /** Acts at once. A dialog comes up only if it didn't work. */
+  keep: (category: Category) => void;
+  /** "Keep category" is on its way for this one. */
+  keeping: string | null;
+}
+
 /** Who was picked: everyone, some, or `null` while nothing was. */
 type Picked = 'everyone' | string[] | null;
 

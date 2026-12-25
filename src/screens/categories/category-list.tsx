@@ -4,7 +4,7 @@ import { Plus } from 'lucide-react';
 import { byAmount } from '../../calculations/category.ts';
 import { Button } from '../ui/button.tsx';
 import { Skeleton } from '../ui/skeleton.tsx';
-import type { Budget, Category, Member } from './category-draft.ts';
+import type { Budget, Category, CategoryDeletion, Member } from './category-draft.ts';
 import { CategoryRow } from './category-row.tsx';
 
 function NewCategory({ onClick }: { onClick: () => void }): ReactElement {
@@ -27,6 +27,7 @@ export function CategoryList({
   onOpen,
   onCorrect,
   onTransfer,
+  deletion,
 }: {
   budget: Budget;
   /** Past months show no way to add or edit. */
@@ -37,6 +38,8 @@ export function CategoryList({
   onCorrect: ((category: Category) => void) | null;
   /** Records a Transfer in a category, or `null` in a month that takes none. */
   onTransfer: ((category: Category, giver: Member) => void) | null;
+  /** Delete and "Keep category", or `null` where there are none. */
+  deletion: CategoryDeletion | null;
 }): ReactElement {
   const add = isCurrent ? (
     <NewCategory
@@ -70,6 +73,7 @@ export function CategoryList({
             category={category}
             budget={budget}
             isCurrent={isCurrent}
+            deletion={deletion}
             onEdit={() => {
               onOpen(category);
             }}
