@@ -158,6 +158,7 @@ describe('the seed', () => {
   it('refuses to send real email', async () => {
     vi.stubEnv('EMAIL_OUTBOX', '');
     vi.stubEnv('RESEND_API_KEY', 're_made_up');
+    vi.stubEnv('EMAIL_RECIPIENTS', 'everyone');
 
     await expect(seed()).rejects.toThrow('EMAIL_OUTBOX');
   });

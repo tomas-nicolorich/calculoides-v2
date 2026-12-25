@@ -183,7 +183,10 @@ export async function deploy({ folder, readProduction, pause }: Deploy): Promise
 
   say('Deploying…');
   const [command, cli] = VERCEL;
-  const target = ['--prod', '--project', PROJECT, '--env', `APP_VERSION=${commit}`];
+  // Only this script, which deploys nothing but production, says that everyone may be emailed.
+  // The app refuses to send otherwise, so no setting that could be copied elsewhere holds it.
+  const settings = ['--env', 'EMAIL_RECIPIENTS=everyone', '--env', `APP_VERSION=${commit}`];
+  const target = ['--prod', '--project', PROJECT, ...settings];
   if (!succeeds(folder, command, cli, 'deploy', ...target)) {
     throw new Error(
       `Vercel reported a failure, after the migrations ran. Look at ${url} before anything else.\n${wayBack(previous)}`,
