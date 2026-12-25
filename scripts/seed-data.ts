@@ -9,6 +9,7 @@ import { logOut, signUp } from '../src/server/accounts.ts';
 import { createGroup } from '../src/server/groups.ts';
 import { readSettings } from '../src/settings/settings.ts';
 import { localDatabaseUrl } from './postgres.ts';
+import { seedGoals } from './seed-goals.ts';
 import { join, loggedInHeaders, setOwnIncome } from './seed-members.ts';
 import { seedRecords } from './seed-records.ts';
 
@@ -113,5 +114,6 @@ export async function seed(): Promise<void> {
   }
   // The first Group has something to review. The other stays empty.
   await seedRecords(headers, seededGroups[0]?.id ?? '');
+  await seedGoals(headers, seededGroups[0]?.id ?? '');
   await logOut(headers);
 }

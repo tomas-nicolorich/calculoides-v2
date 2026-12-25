@@ -18,7 +18,7 @@ import { ensurePostgres } from './postgres.ts';
 const login = { email: 'ada@example.com', password: 'local-password' };
 const GROUP_ID = '33333333-3333-4333-8333-333333333333';
 
-const groupPages = new Set(['/dashboard', '/expenses', '/members', '/transfers']);
+const groupPages = new Set(['/dashboard', '/expenses', '/members', '/savings', '/transfers']);
 const loggedOutPages = new Set(['/login', '/signup', '/forgot-password', '/reset-password']);
 
 const phone = devices['iPhone 15'];

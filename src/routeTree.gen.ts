@@ -24,6 +24,7 @@ import { Route as ApiHealthRouteImport } from './routes/api/health'
 import { Route as AppDashboardGroupIdRouteImport } from './routes/_app/dashboard.$groupId'
 import { Route as AppExpensesGroupIdRouteImport } from './routes/_app/expenses.$groupId'
 import { Route as AppMembersGroupIdRouteImport } from './routes/_app/members.$groupId'
+import { Route as AppSavingsGroupIdRouteImport } from './routes/_app/savings.$groupId'
 import { Route as AppTransfersGroupIdRouteImport } from './routes/_app/transfers.$groupId'
 import { Route as OpenInvitationsTokenRouteImport } from './routes/_open/invitations.$token'
 import { Route as OpenJoinInvitationIdRouteImport } from './routes/_open/join.$invitationId'
@@ -102,6 +103,11 @@ const AppMembersGroupIdRoute = AppMembersGroupIdRouteImport.update({
   path: '/members/$groupId',
   getParentRoute: () => AppRoute,
 } as any)
+const AppSavingsGroupIdRoute = AppSavingsGroupIdRouteImport.update({
+  id: '/savings/$groupId',
+  path: '/savings/$groupId',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppTransfersGroupIdRoute = AppTransfersGroupIdRouteImport.update({
   id: '/transfers/$groupId',
   path: '/transfers/$groupId',
@@ -142,6 +148,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/$groupId': typeof AppDashboardGroupIdRoute
   '/expenses/$groupId': typeof AppExpensesGroupIdRoute
   '/members/$groupId': typeof AppMembersGroupIdRoute
+  '/savings/$groupId': typeof AppSavingsGroupIdRoute
   '/transfers/$groupId': typeof AppTransfersGroupIdRoute
   '/invitations/$token': typeof OpenInvitationsTokenRoute
   '/join/$invitationId': typeof OpenJoinInvitationIdRoute
@@ -161,6 +168,7 @@ export interface FileRoutesByTo {
   '/dashboard/$groupId': typeof AppDashboardGroupIdRoute
   '/expenses/$groupId': typeof AppExpensesGroupIdRoute
   '/members/$groupId': typeof AppMembersGroupIdRoute
+  '/savings/$groupId': typeof AppSavingsGroupIdRoute
   '/transfers/$groupId': typeof AppTransfersGroupIdRoute
   '/invitations/$token': typeof OpenInvitationsTokenRoute
   '/join/$invitationId': typeof OpenJoinInvitationIdRoute
@@ -184,6 +192,7 @@ export interface FileRoutesById {
   '/_app/dashboard/$groupId': typeof AppDashboardGroupIdRoute
   '/_app/expenses/$groupId': typeof AppExpensesGroupIdRoute
   '/_app/members/$groupId': typeof AppMembersGroupIdRoute
+  '/_app/savings/$groupId': typeof AppSavingsGroupIdRoute
   '/_app/transfers/$groupId': typeof AppTransfersGroupIdRoute
   '/_open/invitations/$token': typeof OpenInvitationsTokenRoute
   '/_open/join/$invitationId': typeof OpenJoinInvitationIdRoute
@@ -205,6 +214,7 @@ export interface FileRouteTypes {
     | '/dashboard/$groupId'
     | '/expenses/$groupId'
     | '/members/$groupId'
+    | '/savings/$groupId'
     | '/transfers/$groupId'
     | '/invitations/$token'
     | '/join/$invitationId'
@@ -224,6 +234,7 @@ export interface FileRouteTypes {
     | '/dashboard/$groupId'
     | '/expenses/$groupId'
     | '/members/$groupId'
+    | '/savings/$groupId'
     | '/transfers/$groupId'
     | '/invitations/$token'
     | '/join/$invitationId'
@@ -246,6 +257,7 @@ export interface FileRouteTypes {
     | '/_app/dashboard/$groupId'
     | '/_app/expenses/$groupId'
     | '/_app/members/$groupId'
+    | '/_app/savings/$groupId'
     | '/_app/transfers/$groupId'
     | '/_open/invitations/$token'
     | '/_open/join/$invitationId'
@@ -370,6 +382,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppMembersGroupIdRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/savings/$groupId': {
+      id: '/_app/savings/$groupId'
+      path: '/savings/$groupId'
+      fullPath: '/savings/$groupId'
+      preLoaderRoute: typeof AppSavingsGroupIdRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/transfers/$groupId': {
       id: '/_app/transfers/$groupId'
       path: '/transfers/$groupId'
@@ -414,6 +433,7 @@ interface AppRouteChildren {
   AppDashboardGroupIdRoute: typeof AppDashboardGroupIdRoute
   AppExpensesGroupIdRoute: typeof AppExpensesGroupIdRoute
   AppMembersGroupIdRoute: typeof AppMembersGroupIdRoute
+  AppSavingsGroupIdRoute: typeof AppSavingsGroupIdRoute
   AppTransfersGroupIdRoute: typeof AppTransfersGroupIdRoute
 }
 
@@ -423,6 +443,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppDashboardGroupIdRoute: AppDashboardGroupIdRoute,
   AppExpensesGroupIdRoute: AppExpensesGroupIdRoute,
   AppMembersGroupIdRoute: AppMembersGroupIdRoute,
+  AppSavingsGroupIdRoute: AppSavingsGroupIdRoute,
   AppTransfersGroupIdRoute: AppTransfersGroupIdRoute,
 }
 

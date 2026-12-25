@@ -4,8 +4,8 @@ import { useState } from 'react';
 import type { ReactElement } from 'react';
 import { monthAndYear } from '../../calendar/months.ts';
 import { amountText, centsOf } from '../../money/money.ts';
+import { AmountField } from '../ui/amount-field.tsx';
 import { FormDialog } from '../ui/form-dialog.tsx';
-import { AmountField } from './amount-field.tsx';
 import type { Category } from '../month/queries.ts';
 import { useAmountCorrection } from './use-category-save.ts';
 
@@ -49,7 +49,13 @@ export function CorrectAmountDialog({
       failure={failure}
       submit={{ label: 'Save Correction', disabled: blocked || amountCents === null }}
     >
-      <AmountField typed={typed} readOnly={pending} onType={setTyped} />
+      <AmountField
+        id="category-amount"
+        label="Monthly Budget (€)"
+        value={typed}
+        pending={pending}
+        onChange={setTyped}
+      />
     </FormDialog>
   );
 }

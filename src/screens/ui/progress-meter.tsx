@@ -15,6 +15,7 @@ export function ProgressMeter({
   state,
   label,
   text,
+  textSide = 'right',
 }: {
   /** How much of `max`. `max` can be 0 or below: then any value is all of it. */
   value: number;
@@ -25,13 +26,16 @@ export function ProgressMeter({
   label: string;
   /** Shown above the bar, and read out as its value. */
   text?: string;
+  textSide?: 'left' | 'right';
 }): ReactElement {
   const whole = Math.max(max, 1);
   const filled = Math.min(value, whole);
   return (
     <span className="flex flex-col gap-2">
       {text !== undefined && (
-        <span className="text-right font-mono text-xs tabular-nums text-slate-500 dark:text-slate-400">
+        <span
+          className={`font-mono text-xs tabular-nums text-slate-500 dark:text-slate-400 ${textSide === 'left' ? 'text-left' : 'text-right'}`}
+        >
           {text}
         </span>
       )}

@@ -22,6 +22,8 @@ async function rows(): Promise<number[]> {
     schema.periodCategoryMembers,
     schema.expenses,
     schema.transfers,
+    schema.savingsGoals,
+    schema.customContributions,
     schema.sessions,
   ];
   const counts = await Promise.all(tables.map((table) => database.$count(table)));
@@ -95,6 +97,25 @@ describe('the seed', () => {
     expect(current.payers.size).toBeGreaterThan(1);
     expect(current.dates.filter((date) => date > today())).toStrictEqual([]);
     await expect(flat.transferCount(currentMonth())).resolves.toBe(1);
+  });
+
+  it('gives the first Group Savings Goals, one of them customised and one whose month has arrived', async () => {
+    await seed();
+
+    const flat = await seededFlat();
+    const goals = await flat.goals('Example flat');
+    expect(
+      goals.map(({ name, targetMonth, customised }) => ({
+        name,
+        hasArrived: targetMonth === currentMonth(),
+        customised: customised.length,
+      })),
+    ).toStrictEqual([
+      { name: 'Summer vacation', hasArrived: false, customised: 0 },
+      { name: 'New sofa', hasArrived: false, customised: 1 },
+      { name: 'Washing machine', hasArrived: true, customised: 0 },
+    ]);
+    await expect(flat.goals('Example house')).resolves.toStrictEqual([]);
   });
 
   it('adds nothing when run again', async () => {
