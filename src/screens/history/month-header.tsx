@@ -43,9 +43,7 @@ export function MonthHeader({
           {monthAndYear(month)}
         </h1>
         <div className="mt-2 flex h-5 items-center">
-          {data !== undefined && (
-            <MonthStatus {...data} hasRecords={data.expenses.length + data.transfers.length > 0} />
-          )}
+          {data !== undefined && <MonthStatus {...data} />}
         </div>
       </div>
       <div className="flex flex-wrap items-center gap-2">

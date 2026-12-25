@@ -1,13 +1,14 @@
 // What the History screens read: the list of a Group's months, and everything of
 // one of them. Each function checks the login itself, and answers a current
 // Member of the Group only, whichever months count them.
-import { and, asc, count, desc, eq, lte, sum } from 'drizzle-orm';
+import { and, desc, eq, lte, sum } from 'drizzle-orm';
 import { currentMonth } from '../calendar/today.ts';
 import type { Transaction } from '../database/database.ts';
-import { expenses, groups, periodCategories, periods, transfers } from '../database/schema.ts';
+import { expenses, groups, periodCategories, periods } from '../database/schema.ts';
 import { savedSettlements, type SavedSettlement } from '../periods/saved-results.ts';
 import { monthExpenses } from './expense-list.ts';
 import { readAsMember } from './month-access.ts';
+import { monthsWithRecords } from './months-with-records.ts';
 import { budgetFor, type MonthBudget } from './months.ts';
 import { monthTransfers } from './transfer-list.ts';
 
@@ -54,7 +55,6 @@ async function months(transaction: Transaction, groupId: string): Promise<Histor
       .where(eq(periodCategories.groupId, groupId))
       .groupBy(periodCategories.month),
   );
-  // A month with an Expense has a sum here, so this also says which have one.
   const spent = byMonth(
     await transaction
       .select({ month: expenses.month, cents: sum(expenses.amountCents) })
@@ -62,20 +62,14 @@ async function months(transaction: Transaction, groupId: string): Promise<Histor
       .where(eq(expenses.groupId, groupId))
       .groupBy(expenses.month),
   );
-  const moved = await transaction
-    .select({ month: transfers.month, count: count() })
-    .from(transfers)
-    .where(eq(transfers.groupId, groupId))
-    .groupBy(transfers.month)
-    .orderBy(asc(transfers.month));
-  const hasTransfers = new Set(moved.map((row) => row.month));
+  const withRecords = await monthsWithRecords(transaction, groupId);
   const settled = await savedSettlements(transaction, groupId);
 
   return kept.map(({ month, archivedAt }) => ({
     month,
     budgetCents: budgets.get(month) ?? 0,
     spentCents: spent.get(month) ?? 0,
-    hasRecords: spent.has(month) || hasTransfers.has(month),
+    hasRecords: withRecords.has(month),
     isCurrent: month === current,
     isArchived: archivedAt !== null,
     settlements: archivedAt === null ? null : settlementsOf(settled, month),
@@ -103,6 +97,8 @@ interface FullMonth {
   groupName: string;
   isCurrent: boolean;
   isArchived: boolean;
+  /** It has an Expense or a Transfer. */
+  hasRecords: boolean;
   budget: MonthBudget;
   /** All of them, newest first. */
   expenses: Awaited<ReturnType<typeof monthExpenses>>;
@@ -126,6 +122,7 @@ export function fullMonth(
     return {
       groupName: await nameOf(transaction, request.groupId),
       isCurrent: request.month === currentMonth(),
+      hasRecords: (await monthsWithRecords(transaction, request.groupId)).has(request.month),
       ...found,
       expenses: await monthExpenses(transaction, actor, request),
       transfers: await monthTransfers(transaction, actor, request),
