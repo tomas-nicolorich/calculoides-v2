@@ -19,6 +19,21 @@ function pageOf(asked: number, count: number): number {
   return Number.isInteger(asked) ? Math.min(Math.max(asked, 1), last) : 1;
 }
 
+/** All the records of one month that `query` finds, and a way to name their Members. */
+export async function readAll<Row extends { month: string }>(
+  transaction: Transaction,
+  actor: Actor,
+  { groupId, month, query }: { groupId: string; month: string; query: PromiseLike<Row[]> },
+) {
+  const rows = await query;
+  const memberOf = await recordMembers(transaction, {
+    groupId,
+    months: [month],
+    selfId: actor.memberId,
+  });
+  return { rows, memberOf: (memberId: string) => memberOf(month, memberId) };
+}
+
 /**
  * The rows of the page to show of `count` matches, a way to name their Members,
  * and what every list says about itself.
