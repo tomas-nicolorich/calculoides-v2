@@ -140,7 +140,7 @@ export function usePrinting(
               print(asked);
             }}
           >
-            {loading === asked ? 'Loading…' : `Print ${documentNames[asked]}`}
+            {loading === asked ? 'Preparing…' : `Print ${documentNames[asked]}`}
           </Button>
         ))}
       </>

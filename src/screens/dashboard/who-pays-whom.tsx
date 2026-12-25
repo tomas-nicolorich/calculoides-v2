@@ -2,9 +2,9 @@
 // whom", for reference only: the app doesn't track these payments.
 import type { ReactElement } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { AmountsOwedList } from '../amounts-owed/amounts-owed-list.tsx';
+import { listedAmountsOwed } from '../amounts-owed/amounts-owed.ts';
 import { monthBudgetQuery } from '../month/queries.ts';
-import { PaymentList } from '../payments/payment-list.tsx';
-import { paymentsOf } from '../payments/payments.ts';
 import { DataCard } from '../ui/data-card.tsx';
 
 /**
@@ -21,7 +21,7 @@ export function WhoPaysWhom({
 }): ReactElement | null {
   const query = useQuery({
     ...monthBudgetQuery(groupId, month),
-    select: (budget) => (budget === null ? null : paymentsOf(budget)),
+    select: (budget) => (budget === null ? null : listedAmountsOwed(budget)),
   });
   // Unlike `isError`, this stays true while a Retry is on its way.
   const hasFailed = query.data === undefined && query.errorUpdatedAt > 0;
@@ -35,7 +35,7 @@ export function WhoPaysWhom({
       message="Couldn't load who pays whom."
       skeleton={null}
     >
-      {(payments) => <PaymentList payments={payments} />}
+      {(owed) => <AmountsOwedList owed={owed} />}
     </DataCard>
   );
 }

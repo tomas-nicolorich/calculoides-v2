@@ -4,9 +4,9 @@ import type { ReactElement } from 'react';
 import { periodTotals } from '../../../calculations/period.ts';
 import { shortDate } from '../../../calendar/months.ts';
 import { formatMoney } from '../../../money/money.ts';
+import { amountsOwedByJoining } from '../../amounts-owed/amounts-owed.ts';
 import { printedName } from '../../member-names.ts';
 import type { FullMonth } from '../../month/queries.ts';
-import { paymentsByJoining } from '../../payments/payments.ts';
 import { DocumentSection, DocumentTable } from './document-table.tsx';
 
 const amount = { name: 'Amount', width: 'w-[15%]', isNumber: true };
@@ -14,18 +14,18 @@ const date = { name: 'Date', width: 'w-[14%]' };
 
 /** Left out while no category is marked "Show who owes whom". */
 export function AmountsOwedTable({ budget }: { budget: FullMonth['budget'] }): ReactElement | null {
-  const payments = paymentsByJoining(budget);
-  if (payments === null) {
+  const owed = amountsOwedByJoining(budget);
+  if (owed === null) {
     return null;
   }
   return (
     <DocumentSection title="Amounts Owed">
-      {payments.length === 0 ? (
+      {owed.length === 0 ? (
         <p>Nobody owes anything</p>
       ) : (
         <DocumentTable
           columns={[{ name: 'From' }, { name: 'To' }, amount]}
-          rows={payments.map(({ sender, receiver, amount: cents }) => ({
+          rows={owed.map(({ sender, receiver, amount: cents }) => ({
             key: `${sender.id}:${receiver.id}`,
             cells: [printedName(sender), printedName(receiver), formatMoney(cents)],
           }))}

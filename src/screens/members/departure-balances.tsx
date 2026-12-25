@@ -2,7 +2,6 @@
 import type { ReactElement } from 'react';
 import type { UseQueryResult } from '@tanstack/react-query';
 import { monthName, yearOf } from '../../calendar/months.ts';
-import { formatMoney } from '../../money/money.ts';
 import type { fetchDepartureBalances } from '../../server/members.functions.ts';
 import { standing } from '../standing.ts';
 import { LoadError } from '../ui/load-error.tsx';
@@ -11,13 +10,13 @@ import { Skeleton } from '../ui/skeleton.tsx';
 type Departure = Awaited<ReturnType<typeof fetchDepartureBalances>>;
 
 function Row({ month, cents }: { month: string; cents: number }): ReactElement {
-  const { text, color } = standing(cents);
+  const { amount, text, color } = standing(cents);
   return (
     <li className="flex items-center justify-between gap-3 border-b border-slate-100 px-4 py-2 text-sm last:border-0 dark:border-slate-800">
       <span className="text-slate-600 dark:text-slate-300">{`${monthName(month)} ${yearOf(month)}`}</span>
       <span className="text-right">
         <span className="block font-mono font-semibold tabular-nums text-slate-900 dark:text-white">
-          {formatMoney(Math.abs(cents))}
+          {amount}
         </span>
         <span className={`text-xs ${color}`}>{text}</span>
       </span>

@@ -47,7 +47,7 @@ test('History lists every month, and each has a page with all it holds', async (
   await expect(categories.getByRole('link')).toHaveCount(0);
   const expenses = region(page, 'Expenses').getByRole('table');
   await expect(expenses.getByRole('row')).toHaveText([
-    'ExpenseCategoryPayerAmount',
+    'ExpenseCategoryPaid byAmount',
     /Deposit.*Rent.*Ada.*€1\.00/u,
   ]);
   const transfers = region(page, 'Transfers').getByRole('table');
@@ -56,8 +56,8 @@ test('History lists every month, and each has a page with all it holds', async (
 
   await page.getByRole('link', { name: 'History' }).first().click();
   await months(page).nth(2).getByRole('link').click();
-  await expect(page.getByText(`No expenses in ${named(first)}`)).toBeVisible();
-  await expect(page.getByText(`No transfers in ${named(first)}`)).toBeVisible();
+  await expect(page.getByText(`No expenses in ${named(first)}.`)).toBeVisible();
+  await expect(page.getByText(`No transfers in ${named(first)}.`)).toBeVisible();
 });
 
 test('the month selector leads to History, and another Group opens at its list', async ({

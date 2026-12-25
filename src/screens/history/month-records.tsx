@@ -12,14 +12,14 @@ export function MonthRecords({ month, data }: { month: string; data: FullMonth }
     <>
       <TitledCard title="Expenses">
         {data.expenses.length === 0 ? (
-          <EmptyList message={`No expenses in ${monthAndYear(month)}`} />
+          <EmptyList message={`No expenses in ${monthAndYear(month)}.`} />
         ) : (
           <ExpenseRows expenses={data.expenses} />
         )}
       </TitledCard>
       <TitledCard title="Transfers">
         {data.transfers.length === 0 ? (
-          <EmptyList message={`No transfers in ${monthAndYear(month)}`} />
+          <EmptyList message={`No transfers in ${monthAndYear(month)}.`} />
         ) : (
           <TransferRows transfers={data.transfers} />
         )}

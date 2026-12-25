@@ -1,5 +1,5 @@
 // Who may do what (see "Permissions" in the spec). A new action is one line in
-// `rules`, and a row in server/permissions.db.test.ts.
+// `rules`, and a row of the permissions table (test/permissions.ts).
 
 export type Role = 'owner' | 'member';
 

@@ -36,6 +36,6 @@ Every Member can look back at any month of the Group, including months before th
 
 - The server resolves a month's results in `resultsOf` (`src/calculations/results.ts`), called by `readMonth`. Ticket 60 reads an archived month's saved rows there. Screens already show no percentage where it is null.
 - Ticket 60 adds the Archived badge to `screens/history/month-status.tsx`, and Settlements to the list in `server/history.ts`.
-- `history.db.test.ts` archives months with the helper that only sets `archived_at`.
+- Since ticket 60, `history.db.test.ts` archives months with `archive()` in `test/categories.ts`, which does a real Archive.
 - `fullMonth` (`server/history.ts`) holds everything of one month, records newest first. Ticket 61 can start from it.
-- The made-up data has no archived month and no month without records.
+- Since ticket 60, the made-up data has an archived month and a month without records.

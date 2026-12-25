@@ -40,7 +40,7 @@ To see the page with several Members, run `bun run db:seed` and log in as Ada.
 
 - `src/permissions/permissions.ts` has one line per action in `rules`. A rule sees only the actor; 48 to 50 have to pass it the record too ("only ones they paid").
 - `changeGroup` (`src/permissions/change-group.ts`) locks the Group's row, checks the action and runs the change. It returns `refused` with what the User still is. Use it for anything about a Group or who is in it; months still go through `writeToPeriods`.
-- `src/server/permissions.db.test.ts` takes one entry in `rows` per action. `test/flat.ts` gives each case a Group with an Owner, a Member and a Former Member, plus an outsider, with their Member IDs.
+- The permissions table takes one row per action, in a `test/*-rows.ts` file that a `src/server/permissions-*.db.test.ts` tries (`test/permissions.ts`). `test/flat.ts` gives each case a Group with an Owner, a Member and a Former Member, plus an outsider, with their Member IDs.
 - 42: accepting or declining an Invitation is done by someone who isn't a Member yet, so `changeGroup` doesn't fit. Lock the Group's row the same way, with `holdGroup` from the same file.
 - 44: `changeGroup` locks `for no key update`, and ticket 34 asks a delete to lock `for update` before anything else. Give `changeGroup` that choice.
 - 45: leave and remove have to go through `changeGroup`, or a change of Owner can collide with them.

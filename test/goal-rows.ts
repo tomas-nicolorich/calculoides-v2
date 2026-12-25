@@ -1,12 +1,18 @@
 // The rows of the permissions table that are about Savings Goals, for
-// src/server/permissions.db.test.ts, which tries them. Import it only from
-// database tests: it loads the app, which reads its settings on import.
+// src/server/permissions-group.db.test.ts. Import it only from database tests: it
+// loads the app, which reads its settings on import.
 import { randomUUID } from 'node:crypto';
 import { currentMonth } from '../src/calendar/today.ts';
 import { monthAfter } from '../src/calendar/months.ts';
-import { createGoal, deleteGoal, editGoal, saveContributions } from '../src/server/savings.ts';
+import {
+  createGoal,
+  deleteGoal,
+  editGoal,
+  listGoals,
+  saveContributions,
+} from '../src/server/savings.ts';
 import { goalWith } from './rent-flat.ts';
-import type { flat, Row, Who } from './flat.ts';
+import { seen, type flat, type Row, type Who } from './flat.ts';
 
 type Group = Awaited<ReturnType<typeof flat>> & { goalId: string };
 
@@ -69,6 +75,12 @@ const contributionRows: Row<Group>[] = changes.flatMap(({ verb, amountCents }): 
 ]);
 
 export const goalRows: Row<Group>[] = [
+  {
+    action: 'see the Savings Goals',
+    allowed: ['Owner', 'Member'],
+    attempt: async ({ groupId, people }, who) =>
+      seen(await listGoals(people[who].headers, groupId)),
+  },
   {
     action: 'create a Savings Goal',
     allowed: ['Owner', 'Member'],

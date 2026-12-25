@@ -1,6 +1,6 @@
 // The rows of the permissions table that are about a month, for
-// src/server/permissions.db.test.ts, which tries them. Import it only from
-// database tests: it loads the app, which reads its settings on import.
+// src/server/permissions-month.db.test.ts. Import it only from database tests: it
+// loads the app, which reads its settings on import.
 import { randomUUID } from 'node:crypto';
 import { currentMonth } from '../src/calendar/today.ts';
 import { archiveMonth, undoArchive } from '../src/server/archives.ts';

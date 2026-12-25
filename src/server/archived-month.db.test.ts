@@ -1,5 +1,6 @@
-// What an archived month refuses, and what reaches it never. The Group is the one
-// of expenses.ts, whose months run from February to April. February is archived.
+// What an archived month refuses, and that later changes leave its figures as
+// they were. The Group is the one of expenses.ts, whose months run from February
+// to April. February is archived.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { food } from '../../test/categories.ts';
 import { confirmRemoval } from '../../test/departures.ts';
@@ -48,7 +49,7 @@ function februaryOf({ group, headers }: Archived) {
 
 /**
  * The changes that touch the month by one of their two dates only.
- * permissions.db.test.ts tries every other change to an archived month.
+ * The permissions tests try every other change to an archived month.
  */
 const changes: { change: string; attempt: (archived: Archived) => Promise<unknown> }[] = [
   {
@@ -81,15 +82,18 @@ describe('an archived month', () => {
     const before = await februaryOf(archived);
     const category = food(group);
 
-    await changeIncomes(headers, {
-      groupId,
-      month: april,
-      incomes: [{ memberId: mel, incomeCents: 1 }],
-    });
-    await createCategory(headers, category);
-    await editCategory(headers, { ...category, categoryId: rent, name: 'Flat rent' });
-    await deleteCategory(headers, { groupId, month: april, categoryId: category.categoryId });
+    const changed = [
+      await changeIncomes(headers, {
+        groupId,
+        month: april,
+        incomes: [{ memberId: mel, incomeCents: 1 }],
+      }),
+      await createCategory(headers, category),
+      await editCategory(headers, { ...category, categoryId: rent, name: 'Flat rent' }),
+      await deleteCategory(headers, { groupId, month: april, categoryId: category.categoryId }),
+    ];
 
+    expect(changed.map(({ outcome }) => outcome)).toStrictEqual(['done', 'done', 'done', 'done']);
     await expect(februaryOf(archived)).resolves.toStrictEqual(before);
   });
 

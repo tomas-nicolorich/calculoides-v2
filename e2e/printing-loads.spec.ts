@@ -27,7 +27,7 @@ test('a Print button loads the month first, and prints what came back', async ({
 
   await button.click();
 
-  await expect(page.getByRole('button', { name: 'Loading…' })).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'Preparing…' })).toBeDisabled();
   await expect(page.locator('html')).not.toHaveAttribute('data-printed');
   release();
   await expect(expectPrinted(page, 'Monthly Plan')).resolves.toContain('€800.00');

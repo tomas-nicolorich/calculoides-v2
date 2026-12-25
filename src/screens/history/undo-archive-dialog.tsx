@@ -42,7 +42,7 @@ export function UndoArchiveDialog({
       open={open}
       onClose={onClose}
       title={`Undo the Archive of ${monthAndYear(month)}?`}
-      description="The month opens again with the same Expenses and Transfers, and its Settlements are deleted. Archiving it again calculates new ones. Reports someone already printed may no longer match."
+      description="The month opens again with the same Expenses and Transfers, and its Settlements are deleted. Archiving it again calculates new ones. Monthly Reports someone already printed may no longer match."
       pending={pending}
       onSubmit={() => {
         save({ groupId, month });

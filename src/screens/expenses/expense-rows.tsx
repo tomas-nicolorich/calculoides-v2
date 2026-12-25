@@ -1,4 +1,5 @@
-// The listed Expenses: rows to tap on phones, and a table from `md` up.
+// The listed Expenses: rows on phones, which open to edit where the User may
+// change them, and a table from `md` up.
 import type { ReactElement } from 'react';
 import { Receipt } from 'lucide-react';
 import { shortDate } from '../../calendar/months.ts';
@@ -94,7 +95,7 @@ function PhoneList({ expenses, actions }: Listed): ReactElement {
 const columns = [
   { name: 'Expense', className: 'w-[34%]' },
   { name: 'Category' },
-  { name: 'Payer' },
+  { name: 'Paid by' },
   { name: 'Amount', className: 'text-right' },
 ];
 

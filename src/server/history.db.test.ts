@@ -212,7 +212,7 @@ describe('the page of a month', () => {
     const group = await openFlat();
     for (let day = 1; day <= 28; day += 1) {
       const date = `2026-02-${String(day).padStart(2, '0')}`;
-      // oxlint-disable-next-line eslint/no-await-in-loop -- one after another
+      // oxlint-disable-next-line eslint/no-await-in-loop -- each locks the month, so at once they would only queue
       await spend(group, { date, amountCents: 100 });
     }
 

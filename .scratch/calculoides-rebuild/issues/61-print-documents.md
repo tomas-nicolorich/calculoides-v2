@@ -26,7 +26,7 @@ Any Member prints a month's plan before spending, or its full report once it is 
 
 ### The Print buttons
 
-- A button loads the month again, reads "Loading…" and then prints what came back.
+- A button loads the month again, reads "Preparing…" and then prints what came back.
 - If the Archive was undone meanwhile, "Print Monthly Report" prints nothing and the page says the month is open again.
 - If the load fails, the document prints what the page holds, with "Couldn't refresh. These figures may be out of date." at its top.
 

@@ -1,7 +1,8 @@
 // The rows of the permissions table that are about records, each in the current
 // month, in a past Open Period and in an archived month, for
-// src/server/permissions.db.test.ts, which tries them. Import it only from
-// database tests: it loads the app, which reads its settings on import.
+// src/server/permissions-expense.db.test.ts and permissions-transfer.db.test.ts.
+// Import it only from database tests: it loads the app, which reads its settings
+// on import.
 import { randomUUID } from 'node:crypto';
 import { today } from '../src/calendar/today.ts';
 import { deleteAll } from '../src/server/delete-all.ts';
@@ -28,15 +29,13 @@ export async function withRecords(group: MonthFlat): Promise<Flat> {
   return flat;
 }
 
-const emptyingRows: Row<RecordFlat>[] = (['expenses', 'transfers'] as const).map((records) => ({
+/** "Delete all" for one of the two kinds of record. */
+const emptying = (records: 'expenses' | 'transfers'): Row<RecordFlat> => ({
   action: `delete all the ${records} of a month`,
   allowed: ['Owner'],
   attempt: async ({ groupId, records: { month }, people }, who) =>
     (await deleteAll(people[who].headers, { groupId, month, records })).outcome,
-}));
-
-const writes = [...expenseWrites, ...transferWrites, ...emptyingRows];
-const reads = [...expenseReads, ...transferReads];
+});
 
 /** The row, tried in the past month, which gets records of its own first. */
 function inPast(row: Row<RecordFlat>): Row<Flat> {
@@ -65,16 +64,23 @@ function inArchived(row: Row<RecordFlat>): Row<Flat> {
   };
 }
 
-export const recordRows: Row<Flat>[] = [
-  ...writes,
-  ...reads,
-  ...writes.map((row) => inPast(row)),
-  ...reads.map((row) => inPast(row)),
-  // An archived month refuses every change, and can still be seen.
-  ...writes.map((row) =>
-    Object.assign(inArchived(row), { allowed: [], refusals: archivedRefusals }),
-  ),
-  ...reads.map((row) => inArchived(row)),
+/** Each change and each read, in the three states a month can be in. */
+function inEveryMonth(writes: Row<RecordFlat>[], reads: Row<RecordFlat>[]): Row<Flat>[] {
+  return [
+    ...writes,
+    ...reads,
+    ...writes.map((row) => inPast(row)),
+    ...reads.map((row) => inPast(row)),
+    // An archived month refuses every change, and can still be seen.
+    ...writes.map((row) =>
+      Object.assign(inArchived(row), { allowed: [], refusals: archivedRefusals }),
+    ),
+    ...reads.map((row) => inArchived(row)),
+  ];
+}
+
+export const expenseRows: Row<Flat>[] = [
+  ...inEveryMonth([...expenseWrites, emptying('expenses')], expenseReads),
   {
     action: 'see what the filters of a search across months offer',
     allowed: ['Owner', 'Member'],
@@ -82,3 +88,8 @@ export const recordRows: Row<Flat>[] = [
       seen(await recordChoices(people[who].headers, { groupId, month: null })),
   },
 ];
+
+export const transferRows: Row<Flat>[] = inEveryMonth(
+  [...transferWrites, emptying('transfers')],
+  transferReads,
+);

@@ -1,5 +1,5 @@
 // The rows of the permissions table that are about Transfers, for
-// src/server/permissions.db.test.ts, which tries them through record-rows.ts.
+// src/server/permissions-transfer.db.test.ts, which gets them from record-rows.ts.
 // Import it only from database tests: it loads the app, which reads its settings
 // on import.
 import { listTransfers } from '../src/server/transfer-list.ts';

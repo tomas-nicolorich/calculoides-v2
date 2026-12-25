@@ -20,7 +20,7 @@ export async function archivePeriod(
   if (read === null) {
     throw new Error('A Period that is held is there to be read.');
   }
-  await saveResults(transaction, { groupId, month }, read.results);
+  await saveResults(transaction, groupId, month, read.results);
   await transaction
     .update(periods)
     .set({ archivedAt: currentInstant() })

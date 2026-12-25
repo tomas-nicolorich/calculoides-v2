@@ -1,4 +1,5 @@
-// What the dashboard shows of one Budget Category.
+// Budget Categories as they are listed: their order, how spending compares with
+// what there is to spend, and each Member's line in one.
 
 import { categoryFigures, type Period, type PeriodCategory } from './period.ts';
 import type { QuotaResult } from './results.ts';

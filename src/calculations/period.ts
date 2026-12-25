@@ -92,15 +92,25 @@ export function categoryFigures(
   return { spent, paid, quotas };
 }
 
+/** A Member's Settlement: what they paid minus their Budget Quotas. Above 0 is over quota. */
+export function settlementOf({ paid, quota }: { paid: number; quota: number }): number {
+  return paid - quota;
+}
+
+/** A Member's Remaining Balance: their income minus their Budget Quotas. It can be negative. */
+export function remainingBalanceOf({ income, quota }: { income: number; quota: number }): number {
+  return income - quota;
+}
+
 interface MemberFigures {
   incomePercentage: number;
   /** What the Member paid in every category. */
   paid: number;
   /** Budget Quotas in every category, after Transfers. */
   quota: number;
-  /** `paid` minus `quota`: above 0 is over quota. */
+  /** See `settlementOf`. */
   settlement: number;
-  /** Income minus `quota`, which is also the savings ceiling. It can be negative. */
+  /** See `remainingBalanceOf`. It is also the savings ceiling. */
   remainingBalance: number;
 }
 
@@ -118,8 +128,8 @@ export function memberFigures(period: Period): Map<string, MemberFigures> {
           incomePercentage: percentages.get(id) ?? 0,
           paid,
           quota,
-          settlement: paid - quota,
-          remainingBalance: income - quota,
+          settlement: settlementOf({ paid, quota }),
+          remainingBalance: remainingBalanceOf({ income, quota }),
         },
       ];
     }),

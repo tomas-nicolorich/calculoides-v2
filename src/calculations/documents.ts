@@ -3,15 +3,21 @@
 // Monthly Plan is the month before any spending; the Monthly Report has it all.
 
 import { byAmount } from './category.ts';
-import { categoryFigures, type Period, type PeriodCategory } from './period.ts';
+import {
+  categoryFigures,
+  type Period,
+  type PeriodCategory,
+  remainingBalanceOf,
+  settlementOf,
+} from './period.ts';
 import { memberResults, type MonthResults } from './results.ts';
 
 interface ListedCategory extends PeriodCategory {
   name: string;
 }
 
-type DocumentMonth<Category> = Period & {
-  categories: readonly Category[];
+type DocumentMonth = Period & {
+  categories: readonly ListedCategory[];
   results: MonthResults;
 };
 
@@ -28,7 +34,7 @@ function quotaIn(quotas: ReadonlyMap<string, number>, memberId: string): number 
 }
 
 /** The month's categories, the largest first, with their quotas before Transfers. */
-function listed<Category extends ListedCategory>(month: DocumentMonth<Category>) {
+function listed(month: DocumentMonth) {
   return month.categories.toSorted(byAmount).map((category) => {
     const rows = month.results.quotas.filter((row) => row.categoryId === category.id);
     const saved = new Map(rows.map((row) => [row.memberId, row.quota]));
@@ -40,7 +46,7 @@ function listed<Category extends ListedCategory>(month: DocumentMonth<Category>)
 
 /** Both tables, from each Member's quota in each category and in all of them. */
 function tables<Row extends ListedCategory>(
-  month: DocumentMonth<ListedCategory>,
+  month: DocumentMonth,
   quotaOf: (memberId: string) => number,
   categories: readonly { category: Row; quotas: Map<string, number> }[],
 ) {
@@ -48,7 +54,8 @@ function tables<Row extends ListedCategory>(
   const members = month.members.map(({ id, income }) => {
     const { incomePercentage } = resultOf(id);
     const quota = quotaOf(id);
-    return { id, income, incomePercentage, quota, left: income - quota };
+    const remainingBalance = remainingBalanceOf({ income, quota });
+    return { id, income, incomePercentage, quota, remainingBalance };
   });
   const rows = categories.map(({ category, quotas }) => ({
     ...category,
@@ -60,7 +67,7 @@ function tables<Row extends ListedCategory>(
       income: total(members, (member) => member.income),
       incomePercentage: total(members, (member) => member.incomePercentage),
       quota: total(members, (member) => member.quota),
-      left: total(members, (member) => member.left),
+      remainingBalance: total(members, (member) => member.remainingBalance),
     },
     categories: rows,
     categoryTotals: {
@@ -71,7 +78,7 @@ function tables<Row extends ListedCategory>(
 }
 
 /** Each Member's quotas before any Transfer. */
-export function monthlyPlan<Category extends ListedCategory>(month: DocumentMonth<Category>) {
+export function monthlyPlan(month: DocumentMonth) {
   const categories = listed(month).map(({ category, before }) => ({ category, quotas: before }));
   const quotaOf = (memberId: string) =>
     total(categories, ({ quotas }) => quotaIn(quotas, memberId));
@@ -79,7 +86,7 @@ export function monthlyPlan<Category extends ListedCategory>(month: DocumentMont
 }
 
 /** Quotas after Transfers, what was spent, and where each Member stands. */
-export function monthlyReport<Category extends ListedCategory>(month: DocumentMonth<Category>) {
+export function monthlyReport(month: DocumentMonth) {
   const resultOf = memberResults(month.results);
   const categories = listed(month).map(({ category, before }) => {
     const { spent, quotas } = categoryFigures(category, month, before);
@@ -88,7 +95,7 @@ export function monthlyReport<Category extends ListedCategory>(month: DocumentMo
   const plan = tables(month, (memberId) => resultOf(memberId).quota, categories);
   const members = plan.members.map((member) => {
     const { paid } = resultOf(member.id);
-    return { ...member, paid, settlement: paid - member.quota };
+    return { ...member, paid, settlement: settlementOf({ paid, quota: member.quota }) };
   });
   return {
     members,

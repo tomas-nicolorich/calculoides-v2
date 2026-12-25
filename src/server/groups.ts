@@ -18,6 +18,7 @@ import { createMissingPeriods } from '../periods/create.ts';
 import { changeGroup, type Refusal } from '../permissions/change-group.ts';
 import type { Role } from '../permissions/permissions.ts';
 import { loggedInUser } from './accounts.ts';
+import { monthsWithRecords } from './months-with-records.ts';
 
 /** A card on My Groups. */
 interface GroupSummary {
@@ -184,21 +185,6 @@ interface OpenedGroup {
   }[];
 }
 
-/** The months of the Group that have an Expense or a Transfer. */
-async function monthsWithRecords(groupId: string): Promise<Set<string>> {
-  const rows = await database
-    .select({ month: expenses.month })
-    .from(expenses)
-    .where(eq(expenses.groupId, groupId))
-    .union(
-      database
-        .select({ month: transfers.month })
-        .from(transfers)
-        .where(eq(transfers.groupId, groupId)),
-    );
-  return new Set(rows.map((row) => row.month));
-}
-
 /** The Group, or nothing if it doesn't exist or the User isn't a Member of it. */
 export async function openGroup(headers: Headers, groupId: string): Promise<OpenedGroup | null> {
   const userId = await signedInUserId(headers);
@@ -219,7 +205,7 @@ export async function openGroup(headers: Headers, groupId: string): Promise<Open
     .from(periods)
     .where(and(eq(periods.groupId, group.id), lte(periods.month, month)))
     .orderBy(asc(periods.month));
-  const withRecords = await monthsWithRecords(group.id);
+  const withRecords = await monthsWithRecords(database, group.id);
   return {
     id: group.id,
     name: group.name,
