@@ -20,14 +20,24 @@ export type Who = keyof typeof names;
 
 export const everyone: readonly Who[] = ['Owner', 'Member', 'Former Member', 'outsider'];
 
+/** The outcome of a read, which gives nothing to someone it refuses. */
+export const seen = (read: unknown): 'done' | 'refused' => (read === null ? 'refused' : 'done');
+
+/** What an archived month answers those who are in the Group, to any change. */
+export const archivedRefusals = { Owner: 'archived', Member: 'archived' };
+
 /** One action of the permissions table. */
 export interface Row<Group> {
   action: string;
   allowed: Who[];
   /** What has to happen first, which isn't what a refused attempt may not change. */
   prepare?: (group: Group) => Promise<void>;
-  /** Tries it, and says whether the server did it. */
-  attempt: (group: Group, who: Who) => Promise<boolean>;
+  /** Tries it, and returns the outcome the server answered. */
+  attempt: (group: Group, who: Who) => Promise<string>;
+  /** The outcome for those who are allowed, where it isn't `done`. */
+  done?: string;
+  /** The outcome for those who are refused, where it isn't `refused`. */
+  refusals?: Partial<Record<Who, string>>;
 }
 
 /** A flat with a category, in its current month and in the Open Period before. */
