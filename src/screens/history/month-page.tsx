@@ -1,4 +1,5 @@
-// One month of a Group, to look back at. Nothing on it changes a record.
+// One month of a Group, to look back at. Nothing on it changes a record, and the
+// Owner archives it or undoes its Archive from here.
 import type { ReactElement } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link, Navigate } from '@tanstack/react-router';
@@ -7,33 +8,15 @@ import { monthAndYear, monthOfAddress } from '../../calendar/months.ts';
 import { groupQuery } from '../groups/queries.ts';
 import { keepMonth } from '../month/month-search.ts';
 import { fullMonthQuery } from '../month/queries.ts';
-import { Card } from '../ui/card.tsx';
 import { QueryLoad } from '../ui/query-load.tsx';
 import { ReloadButton } from '../ui/reload-button.tsx';
-import { Skeleton } from '../ui/skeleton.tsx';
 import { MonthFigures } from './month-figures.tsx';
 import { MonthRecords } from './month-records.tsx';
+import { MonthSkeleton } from './month-skeleton.tsx';
 import { MonthStatus } from './month-status.tsx';
+import { useArchiving } from './use-archiving.tsx';
 
 const pageClass = 'p-4 md:p-8 max-w-7xl mx-auto space-y-6';
-
-function MonthSkeleton(): ReactElement {
-  return (
-    <div className="space-y-6" data-testid="month-page-skeleton">
-      <Card>
-        <Skeleton className="h-16 w-full" />
-      </Card>
-      <div className="grid gap-6 lg:grid-cols-2">
-        <Card>
-          <Skeleton className="h-32 w-full" />
-        </Card>
-        <Card>
-          <Skeleton className="h-32 w-full" />
-        </Card>
-      </div>
-    </div>
-  );
-}
 
 function BackToHistory({ groupId }: { groupId: string }): ReactElement {
   return (
@@ -55,6 +38,7 @@ function ToHistory({ groupId }: { groupId: string }): ReactElement {
 
 function Month({ groupId, month }: { groupId: string; month: string }): ReactElement {
   const page = useQuery(fullMonthQuery(groupId, month));
+  const archiving = useArchiving(groupId, month, page.data);
 
   // A month the Group doesn't have. The list says so when it is the Group that
   // the User doesn't have.
@@ -79,8 +63,12 @@ function Month({ groupId, month }: { groupId: string; month: string }): ReactEle
             )}
           </div>
         </div>
-        <ReloadButton queryKey={groupQuery(groupId).queryKey} />
+        <div className="flex flex-wrap items-center gap-2">
+          <ReloadButton queryKey={groupQuery(groupId).queryKey} />
+          {archiving.button}
+        </div>
       </header>
+      {archiving.message}
       <QueryLoad query={page} message="Couldn't load this month." skeleton={<MonthSkeleton />}>
         {(data) => (
           <>
@@ -89,6 +77,7 @@ function Month({ groupId, month }: { groupId: string; month: string }): ReactEle
           </>
         )}
       </QueryLoad>
+      {archiving.dialog}
     </div>
   );
 }

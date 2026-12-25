@@ -5,6 +5,7 @@ import { and, asc, count, desc, eq, lte, sum } from 'drizzle-orm';
 import { currentMonth } from '../calendar/today.ts';
 import type { Transaction } from '../database/database.ts';
 import { expenses, periodCategories, periods, transfers } from '../database/schema.ts';
+import { savedSettlements, type SavedSettlement } from '../periods/saved-results.ts';
 import { monthExpenses } from './expense-list.ts';
 import { readAsMember } from './month-access.ts';
 import { budgetFor, type MonthBudget } from './months.ts';
@@ -20,6 +21,8 @@ interface HistoryMonth {
   hasRecords: boolean;
   isCurrent: boolean;
   isArchived: boolean;
+  /** As the Archive saved them, or `null` for an Open Period. */
+  settlements: SavedSettlement[] | null;
 }
 
 /** Each month's sum of one column, by month. */
@@ -57,6 +60,7 @@ async function months(transaction: Transaction, groupId: string): Promise<Histor
     .groupBy(transfers.month)
     .orderBy(asc(transfers.month));
   const hasTransfers = new Set(moved.map((row) => row.month));
+  const settled = await savedSettlements(transaction, groupId);
 
   return kept.map(({ month, archivedAt }) => ({
     month,
@@ -65,6 +69,7 @@ async function months(transaction: Transaction, groupId: string): Promise<Histor
     hasRecords: spent.has(month) || hasTransfers.has(month),
     isCurrent: month === current,
     isArchived: archivedAt !== null,
+    settlements: archivedAt === null ? null : (settled.get(month) ?? []),
   }));
 }
 

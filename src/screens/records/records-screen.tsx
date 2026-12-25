@@ -5,6 +5,7 @@ import type { ReactElement, ReactNode } from 'react';
 import { NoAccess } from '../groups/no-access.tsx';
 import { ArchivedNotice } from '../month/archived-notice.tsx';
 import { useMonth } from '../month/use-month.ts';
+import { WaitingNotice } from '../month/waiting-notice.tsx';
 import { Card } from '../ui/card.tsx';
 import { LoadError } from '../ui/load-error.tsx';
 import { dateLimits } from './record-date.ts';
@@ -40,7 +41,7 @@ function ListCard({ filters, children }: { filters: ReactNode; children: ReactNo
 
 export function RecordsScreen({
   groupId,
-  view: { group, month, isArchived, select, hasDates, records },
+  view: { group, month, state, isArchived, select, hasDates, records },
   title,
   subtitle,
   width = 'max-w-7xl',
@@ -109,7 +110,8 @@ export function RecordsScreen({
           onRetry={() => void group.refetch()}
         />
       )}
-      {isArchived && <ArchivedNotice />}
+      {state === 'current' && group.data !== undefined && <WaitingNotice group={group.data} />}
+      {isArchived && <ArchivedNotice groupId={groupId} month={month} />}
       {filtersApart && filtersOpen && <Card>{filters}</Card>}
       <ListCard filters={!filtersApart && filters}>{children}</ListCard>
     </div>

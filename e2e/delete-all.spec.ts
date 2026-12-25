@@ -6,8 +6,9 @@ import type { Page } from '@playwright/test';
 import { monthAndYear } from '../src/calendar/months.ts';
 import { currentMonth, today } from '../src/calendar/today.ts';
 import { test } from './app.ts';
+import { archiveBeside } from './archiving.ts';
 import { signUpAndConfirm } from './journey.ts';
-import { addMember, createGroup, inDatabase, makeOwner } from './members-page.ts';
+import { addMember, createGroup, makeOwner } from './members-page.ts';
 import { categoryInDatabase, monthBefore } from './months.ts';
 import { expensesInDatabase, transfersInDatabase } from './records-in-database.ts';
 
@@ -93,12 +94,7 @@ test('an archived month refuses, and only the Owner is offered it', async ({ pag
   const dialog = page.getByRole('dialog', { name: 'Delete All Expenses' });
   await dialog.getByLabel('Type DELETE to confirm').fill('DELETE');
   // Archived behind the open dialog.
-  await inDatabase(app.databaseUrl, (client) =>
-    client.query('update periods set archived_at = now() where group_id = $1 and month = $2', [
-      groupId,
-      `${before}-01`,
-    ]),
-  );
+  await archiveBeside(page, groupId, before);
   await dialog.getByRole('button', { name: 'Delete All Expenses' }).click();
   await expect(dialog.getByRole('alert')).toHaveText(/was archived, so it can't change\.$/u);
   await expect(dialog.getByRole('button', { name: 'Delete All Expenses' })).toBeDisabled();

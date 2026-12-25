@@ -3,8 +3,10 @@
 import { randomUUID } from 'node:crypto';
 import { expect } from '@playwright/test';
 import type { Locator, Page } from '@playwright/test';
+import { monthAndYear } from '../src/calendar/months.ts';
 import { failAnswersWith, holdAnswersWith, serverFunctions } from './answers.ts';
 import { test } from './app.ts';
+import { archiveBeside } from './archiving.ts';
 import { signUpAndConfirm } from './journey.ts';
 import { addMember, createGroup, inDatabase, makeOwner } from './members-page.ts';
 import { monthBefore } from './months.ts';
@@ -217,15 +219,10 @@ test('a past month shows its own figures, and none under another month', async (
   await expect(page.getByRole('button', { name: 'Edit incomes' })).toBeVisible();
 
   // An archived month says so.
-  await inDatabase(app.databaseUrl, (client) =>
-    client.query(
-      `update periods set archived_at = now() where group_id = $1 and to_char(month, 'YYYY-MM') = $2`,
-      [groupId, past],
-    ),
-  );
+  await archiveBeside(page, groupId, past);
   await page.goto(`/dashboard/${groupId}?month=${past}`);
   await expect(
-    page.getByText('This month is archived, so nothing in it can change.'),
+    page.getByText(`${monthAndYear(`${past}-01`)} is archived, so nothing in it can change.`),
   ).toBeVisible();
 });
 

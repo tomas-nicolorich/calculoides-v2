@@ -7,6 +7,8 @@ interface AlertProps {
   tone?: 'error' | 'success';
   /** An action under the message, for example a retry. */
   action?: { label: string; onClick: () => void; disabled?: boolean };
+  /** Adds "Dismiss", for a message that stays until it is closed. */
+  onDismiss?: () => void;
 }
 
 const toneStyles = {
@@ -22,7 +24,7 @@ const toneStyles = {
 };
 
 /** The tinted box for a message inside a screen. */
-export function Alert({ children, tone = 'error', action }: AlertProps): ReactElement {
+export function Alert({ children, tone = 'error', action, onDismiss }: AlertProps): ReactElement {
   const styles = toneStyles[tone];
   return (
     <div
@@ -42,6 +44,15 @@ export function Alert({ children, tone = 'error', action }: AlertProps): ReactEl
           className="mt-2 text-sm font-semibold text-brand-balance hover:underline cursor-pointer disabled:cursor-default disabled:opacity-50"
         >
           {action.label}
+        </button>
+      )}
+      {onDismiss !== undefined && (
+        <button
+          type="button"
+          onClick={onDismiss}
+          className="mt-2 ml-4 text-sm font-semibold text-slate-500 hover:underline cursor-pointer dark:text-slate-400"
+        >
+          Dismiss
         </button>
       )}
     </div>

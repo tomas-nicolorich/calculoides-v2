@@ -2,9 +2,11 @@
 // loads the app, which reads its settings on import. Their Group is the one of
 // rent-flat.ts, and their today is 15 April.
 import { randomUUID } from 'node:crypto';
-import { and, asc, eq, sql } from 'drizzle-orm';
+import { and, asc, eq } from 'drizzle-orm';
 import { database } from '../src/database/database.ts';
-import { periodCategories, periods } from '../src/database/schema.ts';
+import { periodCategories } from '../src/database/schema.ts';
+import { archivePeriod } from '../src/periods/archive.ts';
+import { writeToPeriods } from '../src/periods/write.ts';
 import { createCategory } from '../src/server/categories.ts';
 import { openGroup } from '../src/server/groups.ts';
 import { periodOf } from './groups.ts';
@@ -64,12 +66,17 @@ export async function flatWithSubset() {
 const monthOf = (groupId: string, month: string) =>
   and(eq(periodCategories.groupId, groupId), eq(periodCategories.month, month));
 
+/**
+ * Archives the month, saving its real results, without anyone logged in. Unlike
+ * the server, it doesn't ask whether the month has ended.
+ */
 export async function archive(groupId: string, month: string): Promise<void> {
-  await database
-    .update(periods)
-    // The database says when, because test helpers don't read the clock.
-    .set({ archivedAt: sql`now()` })
-    .where(and(eq(periods.groupId, groupId), eq(periods.month, month)));
+  const { outcome } = await writeToPeriods(groupId, [month], (transaction) =>
+    archivePeriod(transaction, groupId, month),
+  );
+  if (outcome !== 'written') {
+    throw new Error(`The month can't be archived: ${outcome}.`);
+  }
 }
 
 /** Another name in one month only, which is what an undone Archive can leave. */

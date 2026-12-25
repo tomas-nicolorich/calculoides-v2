@@ -5,6 +5,7 @@ import { useQuickExpense } from '../expenses/recent-expenses.tsx';
 import { NoAccess } from '../groups/no-access.tsx';
 import { ArchivedNotice } from '../month/archived-notice.tsx';
 import { useMonth } from '../month/use-month.ts';
+import { WaitingNotice } from '../month/waiting-notice.tsx';
 import { LoadError } from '../ui/load-error.tsx';
 import { DashboardHeader } from './dashboard-header.tsx';
 import { SummaryCards } from './summary-cards.tsx';
@@ -42,7 +43,8 @@ export function DashboardPage({ groupId }: { groupId: string }): ReactElement {
           onRetry={() => void group.refetch()}
         />
       )}
-      {state === 'archived' && <ArchivedNotice />}
+      {state === 'current' && group.data !== undefined && <WaitingNotice group={group.data} />}
+      {state === 'archived' && <ArchivedNotice groupId={groupId} month={month} />}
       {/*
        * The key drops what was typed for one month when another is chosen. It is
        * the address's month, so that a form stays open while its month ends.

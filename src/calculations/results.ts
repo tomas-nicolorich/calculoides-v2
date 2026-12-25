@@ -1,6 +1,7 @@
 // What a Period's figures come to: the figures an Archive saves (see "Archive and
 // History" in the spec). Screens show these, and add up the rest from the
-// records. An Open Period's are calculated here.
+// records. An Open Period's are calculated here; an archived one's are read back
+// from what was saved (periods/saved-results.ts).
 
 import { amountsOwed, type AmountOwed, type MarkedPeriod } from './amounts-owed.ts';
 import { budgetQuotas, incomePercentages, memberFigures } from './period.ts';

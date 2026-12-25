@@ -3,7 +3,7 @@
 import { currentMonth } from '../calendar/today.ts';
 import { database, isUuid, type Transaction } from '../database/database.ts';
 import { createMissingPeriods } from '../periods/create.ts';
-import { writeToPeriods } from '../periods/write.ts';
+import { writeToArchivedPeriod, writeToPeriods } from '../periods/write.ts';
 import { actorIn, type Refusal } from '../permissions/change-group.ts';
 import { may, type Actor } from '../permissions/permissions.ts';
 import { signedInUserId } from './groups.ts';
@@ -65,11 +65,42 @@ export function ifEnded(month: string, current: string = currentMonth()): Ended 
 const notInGroup: Refusal = { outcome: 'refused', role: null };
 
 /**
- * `writeToPeriods` for a current Member, who is looked up inside the write: they
- * may have left, or stopped being the Owner, while it waited. `write` asks the
- * permissions module what they may do, and returns a `Refusal` if they may not.
+ * One of the writes of periods/write.ts, for a current Member only, who is looked
+ * up inside it: they may have left, or stopped being the Owner, while it waited.
  */
-export async function writeAsMember<Result>(
+async function asMember<Result, Unwritten extends { outcome: string }>(
+  headers: Headers,
+  groupId: string,
+  {
+    hold,
+    write,
+  }: {
+    hold: (
+      inside: (transaction: Transaction) => Promise<Result | Refusal>,
+    ) => Promise<{ outcome: 'written'; result: Result | Refusal } | Unwritten>;
+    write: (transaction: Transaction, actor: Actor) => Promise<Result>;
+  },
+): Promise<Result | Refusal | Unwritten> {
+  const userId = await signedInUserId(headers);
+  if (!isUuid(groupId)) {
+    return notInGroup;
+  }
+  const written = await hold(async (transaction) => {
+    const actor = await actorIn(transaction, groupId, userId);
+    return actor === null ? notInGroup : write(transaction, actor);
+  });
+  if ('result' in written) {
+    return written.result;
+  }
+  // A deleted Group has no months either, and the User is no longer in it.
+  return (await actorIn(database, groupId, userId)) === null ? notInGroup : written;
+}
+
+/**
+ * `writeToPeriods` for a current Member. `write` asks the permissions module what
+ * they may do, and returns a `Refusal` if they may not.
+ */
+export function writeAsMember<Result>(
   headers: Headers,
   {
     groupId,
@@ -78,22 +109,25 @@ export async function writeAsMember<Result>(
   }: { groupId: string; dates: [string, ...string[]]; holdsEveryMonth?: boolean },
   write: (transaction: Transaction, actor: Actor) => Promise<Result>,
 ): Promise<Result | Refusal | NotWritten> {
-  const userId = await signedInUserId(headers);
-  if (!isUuid(groupId)) {
-    return notInGroup;
-  }
-  const written = await writeToPeriods(
-    groupId,
-    dates,
-    async (transaction) => {
-      const actor = await actorIn(transaction, groupId, userId);
-      return actor === null ? notInGroup : write(transaction, actor);
-    },
-    { holdsEveryMonth },
-  );
-  if (written.outcome === 'written') {
-    return written.result;
-  }
-  // A deleted Group has no months either, and the User is no longer in it.
-  return (await actorIn(database, groupId, userId)) === null ? notInGroup : written;
+  return asMember(headers, groupId, {
+    hold: (inside) => writeToPeriods(groupId, dates, inside, { holdsEveryMonth }),
+    write,
+  });
+}
+
+/** Nothing was undone, because of `month`. See periods/write.ts. */
+export type NotUndone =
+  | { outcome: 'not-archived'; month: string }
+  | { outcome: 'missing' | 'future'; month: string };
+
+/** `writeAsMember` for an archived month: `writeToArchivedPeriod`. */
+export function writeToArchiveAsMember<Result>(
+  headers: Headers,
+  { groupId, month }: { groupId: string; month: string },
+  write: (transaction: Transaction, actor: Actor) => Promise<Result>,
+): Promise<Result | Refusal | NotUndone> {
+  return asMember(headers, groupId, {
+    hold: (inside) => writeToArchivedPeriod(groupId, month, inside),
+    write,
+  });
 }

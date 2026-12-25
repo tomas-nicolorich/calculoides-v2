@@ -24,6 +24,8 @@ export const everyone: readonly Who[] = ['Owner', 'Member', 'Former Member', 'ou
 export interface Row<Group> {
   action: string;
   allowed: Who[];
+  /** What has to happen first, which isn't what a refused attempt may not change. */
+  prepare?: (group: Group) => Promise<void>;
   /** Tries it, and says whether the server did it. */
   attempt: (group: Group, who: Who) => Promise<boolean>;
 }

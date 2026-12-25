@@ -1,5 +1,4 @@
-// Where a month stands, in the History list and on its page. An archived month
-// has no badge of its own yet.
+// Where a month stands, in the History list and on its page.
 import type { ReactElement } from 'react';
 import { Badge } from '../ui/badge.tsx';
 
@@ -16,7 +15,7 @@ export function MonthStatus({
     return <Badge tone="balance">Current</Badge>;
   }
   if (isArchived) {
-    return null;
+    return <Badge>Archived</Badge>;
   }
   if (hasRecords) {
     return <Badge tone="transfer">To archive</Badge>;

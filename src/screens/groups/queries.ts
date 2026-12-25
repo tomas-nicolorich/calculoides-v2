@@ -16,6 +16,9 @@ export const myGroupsQuery = queryOptions({
   queryFn: () => fetchMyGroups(),
 });
 
+/** What `groupQuery` loads of a Group the User is a Member of. */
+export type OpenedGroup = NonNullable<Awaited<ReturnType<typeof fetchGroup>>>;
+
 /** One Group, under its own key, so that it never shows under another's address. */
 export function groupQuery(groupId: string) {
   return queryOptions({
