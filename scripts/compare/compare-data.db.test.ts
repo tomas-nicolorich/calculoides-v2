@@ -1,5 +1,6 @@
 // The comparison of the new database with the old one, after an import.
 import { randomUUID } from 'node:crypto';
+import { inspect } from 'node:util';
 import { hashPassword } from 'better-auth/crypto';
 import { Pool } from 'pg';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -567,6 +568,20 @@ describe('reading', () => {
     await compare();
 
     await expect(Promise.all([contents(oldUrl), contents(newUrl)])).resolves.toStrictEqual(before);
+  });
+
+  it('cannot write to the new database, even where a read of it would', async () => {
+    const { changeNew, compare } = await imported();
+    // Reading the Users now writes a row, as a view that logs its readers would.
+    await changeNew(`create table reads (at timestamptz default now());
+      create function note_read() returns boolean volatile language sql
+        as 'insert into reads default values; select true';
+      alter table users rename to users_table;
+      create view users as select * from users_table where note_read()`);
+
+    const failure = await compare().catch((error: unknown) => error);
+
+    expect(inspect(failure)).toContain('in a read-only transaction');
   });
 });
 

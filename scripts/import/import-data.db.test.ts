@@ -18,6 +18,7 @@ import {
   transfers,
   users,
 } from '../../src/database/schema.ts';
+import { inOldDatabase } from './old-database.ts';
 
 const { ada, ben, cleo, eve, finn } = old.users;
 const { flat, cabin } = old.groups;
@@ -308,5 +309,17 @@ describe('what stays behind', () => {
       { categoryName: 'Groceries', memberId: old.members.adaInCabin },
     ]);
     await expect(made.database.$count(periodCategoryMembers)).resolves.toBe(2);
+  });
+});
+
+describe('the old database', () => {
+  it('is read in a transaction that cannot write to it', async () => {
+    const { from } = await databases();
+
+    const writing = inOldDatabase(from, (client) =>
+      client.query('delete from calculoides.expenses'),
+    );
+
+    await expect(writing).rejects.toThrow('read-only transaction');
   });
 });

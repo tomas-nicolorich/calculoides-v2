@@ -3,6 +3,7 @@ import { eq } from 'drizzle-orm';
 import { describe, expect, it, vi } from 'vitest';
 import { backgroundWork } from '../../test/background.ts';
 import { openLink } from '../../test/links.ts';
+import { ownTransaction, untilWaiting } from '../../test/locks.ts';
 import { linkSentTo } from '../../test/outbox.ts';
 import { outbox, signedIn } from '../../test/users.ts';
 import { visitor } from '../../test/visitor.ts';
@@ -67,6 +68,24 @@ describe('logging in with a password from Supabase', () => {
     await expect(logInAs('wrong@example.com', 'abc124')).resolves.toBe('wrong-credentials');
 
     await expect(hashOf(userId)).resolves.toBe(shortPasswordHash);
+  });
+
+  it('keeps a password that changed while the login was saving scrypt', async () => {
+    const userId = await imported('meanwhile@example.com');
+    const holder = await ownTransaction();
+    try {
+      // Changed and not yet committed, so the login still reads Supabase's hash,
+      // and then has to wait before it can write over it.
+      await holder.run('update accounts set password = $1 where user_id = $2', ['changed', userId]);
+      const loggingIn = logInAs('meanwhile@example.com', shortPassword);
+      await untilWaiting(1);
+      await holder.commit();
+      await expect(loggingIn).resolves.toBe('logged-in');
+    } finally {
+      await holder.commit();
+    }
+
+    await expect(hashOf(userId)).resolves.toBe('changed');
   });
 
   it('leaves the hash of a User who signed up here as it is', async () => {
