@@ -1,6 +1,6 @@
 // Every function here checks the login itself, and shows a User only the
 // Groups they are a current Member of.
-import { and, asc, eq, exists, isNull } from 'drizzle-orm';
+import { and, asc, eq, exists, isNull, lte } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 import type { AnyPgColumn } from 'drizzle-orm/pg-core';
 import { currentInstant, currentMonth } from '../calendar/today.ts';
@@ -167,11 +167,17 @@ export async function myGroups(headers: Headers): Promise<GroupSummary[]> {
   return [...summaries.values()];
 }
 
+/** A Group as its pages open it. */
+interface OpenedGroup {
+  id: string;
+  name: string;
+  currentMonth: string;
+  /** Every month it has a Period for, oldest first. */
+  months: { month: string; isArchived: boolean }[];
+}
+
 /** The Group, or nothing if it doesn't exist or the User isn't a Member of it. */
-export async function openGroup(
-  headers: Headers,
-  groupId: string,
-): Promise<{ id: string; name: string } | null> {
+export async function openGroup(headers: Headers, groupId: string): Promise<OpenedGroup | null> {
   const userId = await signedInUserId(headers);
   if (!isUuid(groupId)) {
     return null;
@@ -184,6 +190,15 @@ export async function openGroup(
   if (group === undefined) {
     return null;
   }
-  await createMissingPeriods([group.id]);
-  return group;
+  const month = await createMissingPeriods([group.id]);
+  const kept = await database
+    .select({ month: periods.month, archivedAt: periods.archivedAt })
+    .from(periods)
+    .where(and(eq(periods.groupId, group.id), lte(periods.month, month)))
+    .orderBy(asc(periods.month));
+  return {
+    ...group,
+    currentMonth: month,
+    months: kept.map((row) => ({ month: row.month, isArchived: row.archivedAt !== null })),
+  };
 }

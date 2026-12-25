@@ -285,7 +285,7 @@ test.describe('on a phone', () => {
     await signUpAndConfirm(page, app.outbox, 'handheld@example.com');
     await createGroup(page, 'Pocket');
     await heading(page, 'Pocket').click();
-    await expect(tabs(page)).toHaveText(['Dashboard', 'More']);
+    await expect(tabs(page)).toHaveText(['Dashboard', 'Records', 'More']);
     const more = page.getByRole('button', { name: 'More' });
     await expect(more).not.toHaveAttribute('aria-current');
 

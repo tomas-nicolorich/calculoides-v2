@@ -1,4 +1,5 @@
 // What a browser sent, one field at a time.
+import type { NewIncome } from './incomes.ts';
 
 // One address, without the characters that would make it several, or a name too.
 const oneAddress = /^[^\s@,;:<>()[\]"\\]+@[^\s@,;:<>()[\]"\\]+\.[^\s@,;:<>()[\]"\\]+$/u;
@@ -30,6 +31,11 @@ export function textField(input: unknown, name: string): string {
   return value;
 }
 
+/** A text field that says something, or `null` on purpose. */
+export function textOrNullField(input: unknown, name: string): string | null {
+  return isNull(input, name) ? null : textField(input, name);
+}
+
 /** A number. Whoever takes it checks which numbers it can be. */
 export function numberField(input: unknown, name: string): number {
   const value = valueOf(input, name);
@@ -37,6 +43,59 @@ export function numberField(input: unknown, name: string): number {
     throw missing(name);
   }
   return value;
+}
+
+/** A yes or no. */
+export function flagField(input: unknown, name: string): boolean {
+  const value = valueOf(input, name);
+  if (typeof value !== 'boolean') {
+    throw missing(name);
+  }
+  return value;
+}
+
+/** A Group and one of its months. */
+export function monthOfGroup(input: { groupId: string; month: string }) {
+  return { groupId: textField(input, 'groupId'), month: textField(input, 'month') };
+}
+
+/** Incomes to save in a month of a Group. */
+export function incomesOfMonth(input: { groupId: string; month: string; incomes: NewIncome[] }) {
+  return { ...monthOfGroup(input), incomes: incomesField(input, 'incomes') };
+}
+
+/** The word `everyone`, or a list of IDs. */
+export function selectionField(input: unknown, name: string): 'everyone' | string[] {
+  const value = valueOf(input, name);
+  if (value === 'everyone') {
+    return value;
+  }
+  if (!Array.isArray(value) || !value.every((id) => typeof id === 'string')) {
+    throw missing(name);
+  }
+  return value;
+}
+
+/** Whether the field is there on purpose with nothing in it. */
+export function isNull(input: unknown, name: string): boolean {
+  return valueOf(input, name) === null;
+}
+
+/** A list. Whoever takes it reads each of its entries. */
+function listField(input: unknown, name: string): unknown[] {
+  const value = valueOf(input, name);
+  if (!Array.isArray(value)) {
+    throw missing(name);
+  }
+  return value;
+}
+
+/** A list of incomes, each with whose it is. */
+function incomesField(input: unknown, name: string) {
+  return listField(input, name).map((income) => ({
+    memberId: textField(income, 'memberId'),
+    incomeCents: numberField(income, 'incomeCents'),
+  }));
 }
 
 /** A password, as typed: spaces count. Better Auth checks how long a new one is. */

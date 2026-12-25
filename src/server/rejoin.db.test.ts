@@ -38,7 +38,7 @@ describe('a Former Member who accepts a new Invitation', () => {
   it('is offered the joining card, like anyone invited', async () => {
     const group = await rentFlat();
     const { groupId, people } = group;
-    await leaveGroup(people.Member.headers, { groupId });
+    await leaveGroup(people.Member.headers, { groupId, month: april });
     const token = await inviteBack(group);
 
     await expect(openInvitationLink(people.Member.headers, token)).resolves.toMatchObject({
@@ -60,7 +60,7 @@ describe('a Former Member who accepts a new Invitation', () => {
       amountCents: 500,
       date: '2026-02-10',
     });
-    await leaveGroup(people.Member.headers, { groupId });
+    await leaveGroup(people.Member.headers, { groupId, month: april });
 
     await expect(rejoin(group, 100_000)).resolves.toStrictEqual({ outcome: 'joined', groupId });
 
@@ -77,7 +77,7 @@ describe('a Former Member who accepts a new Invitation', () => {
   it('restarts their Tenure, so they are the newest Member', async () => {
     const group = await rentFlat({ withOtto: true });
     const { groupId, people } = group;
-    await leaveGroup(people.Member.headers, { groupId });
+    await leaveGroup(people.Member.headers, { groupId, month: april });
 
     await rejoin(group, 100_000);
 
@@ -92,7 +92,7 @@ describe('a Former Member who accepts a new Invitation', () => {
   it('counts from the month they rejoin, and the months away stay without them', async () => {
     const group = await rentFlat();
     const { groupId, people, mel } = group;
-    await leaveGroup(people.Member.headers, { groupId });
+    await leaveGroup(people.Member.headers, { groupId, month: april });
     // Nobody opens the Group in May. The two logins are renewed meanwhile.
     vi.setSystemTime(new Date('2026-05-10T12:00:00Z'));
     await currentUser(people.Owner.headers);
@@ -117,7 +117,7 @@ describe('a Former Member who accepts a new Invitation', () => {
     const { groupId, people } = group;
     await createMissingPeriods([groupId]);
     const before = await olgasBalances(group);
-    await leaveGroup(people.Member.headers, { groupId });
+    await leaveGroup(people.Member.headers, { groupId, month: april });
 
     await rejoin(group, 100_000);
 
@@ -128,7 +128,7 @@ describe('a Former Member who accepts a new Invitation', () => {
   it('changes the quotas from that month on, with a different income', async () => {
     const group = await rentFlat();
     const { groupId, people } = group;
-    await leaveGroup(people.Member.headers, { groupId });
+    await leaveGroup(people.Member.headers, { groupId, month: april });
 
     await rejoin(group, 300_000);
 

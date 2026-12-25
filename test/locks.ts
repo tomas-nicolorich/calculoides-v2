@@ -30,6 +30,31 @@ export async function untilWaiting(sessions: number): Promise<void> {
   }
 }
 
+/**
+ * A transaction of the test's own, for a change no server function makes yet.
+ * What it locks stays locked until `commit`, which may be called again.
+ */
+export async function ownTransaction(): Promise<{
+  run: (statement: string, values: string[]) => Promise<void>;
+  commit: () => Promise<void>;
+}> {
+  const holder = await connected();
+  await holder.query('begin');
+  let open = true;
+  return {
+    run: async (statement, values) => {
+      await holder.query(statement, values);
+    },
+    commit: async () => {
+      if (open) {
+        open = false;
+        await holder.query('commit');
+        await holder.end();
+      }
+    },
+  };
+}
+
 /** Makes every write to `table` wait, until the returned function is called. */
 export async function blockWrites(table: string): Promise<() => Promise<void>> {
   const holder = await connected();

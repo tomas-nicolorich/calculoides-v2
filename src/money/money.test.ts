@@ -1,5 +1,53 @@
 import { describe, expect, it } from 'vitest';
-import { centsOf, formatMoney, formatMoneyCompact, roundedDownShare } from './money.ts';
+import {
+  amountText,
+  centsOf,
+  formatMoney,
+  formatMoneyCompact,
+  formatPercentage,
+  roundedDownShare,
+  wholePercentage,
+} from './money.ts';
+
+describe('an amount put into a field', () => {
+  it.each([
+    [0, '0.00'],
+    [7, '0.07'],
+    [115, '1.15'],
+    [250_050, '2500.50'],
+    [2_147_483_647, '21474836.47'],
+  ])('writes %i cents as %s, which reads back as the same', (cents, text) => {
+    expect(amountText(cents)).toBe(text);
+    expect(centsOf(text)).toBe(cents);
+  });
+});
+
+describe('how much of an amount is spent', () => {
+  it.each([
+    [0, 10_000, 0],
+    [1, 300, 0],
+    [2, 300, 1],
+    [7950, 10_000, 80],
+    [10_000, 10_000, 100],
+    [15_000, 10_000, 150],
+    // Nothing to spend: any spending is all of it.
+    [0, 0, 0],
+    [1, 0, 100],
+  ])('has %i of %i as %i%%', (part, whole, percentage) => {
+    expect(wholePercentage(part, whole)).toBe(percentage);
+  });
+});
+
+describe('a percentage', () => {
+  it.each([
+    [0, '0.0%'],
+    [50, '50.0%'],
+    [33.4, '33.4%'],
+    [100, '100.0%'],
+  ])('writes %d with one decimal, as %s', (value, text) => {
+    expect(formatPercentage(value)).toBe(text);
+  });
+});
 
 describe('a typed amount', () => {
   it.each([

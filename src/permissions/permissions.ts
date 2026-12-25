@@ -9,11 +9,45 @@ export interface Actor {
   role: Role;
 }
 
-const anyMember = (): boolean => true;
-const ownerOnly = (actor: Actor): boolean => actor.role === 'owner';
+/**
+ * A rule about a record is told the Members it is in the name of: an Expense's
+ * payer, or a Transfer's giver and receiver. The other rules look at the actor
+ * only.
+ */
+type Rule = (actor: Actor, inNameOf: readonly string[]) => boolean;
+
+const anyMember: Rule = () => true;
+const ownerOnly: Rule = (actor) => actor.role === 'owner';
+const ownerOrNamed: Rule = (actor, inNameOf) =>
+  actor.role === 'owner' || inNameOf.includes(actor.memberId);
 
 const rules = {
   'see-members': anyMember,
+  // Every Period, open or archived.
+  'see-months': anyMember,
+  // From the Current Period on. See server/incomes.ts for which of the two it is.
+  'change-own-income': anyMember,
+  'change-others-income': ownerOnly,
+  // Both from the Current Period on. A new name shows in every Open Period.
+  'create-category': anyMember,
+  'edit-category': anyMember,
+  // Both in the Current Period only.
+  'delete-category': ownerOnly,
+  'keep-category': ownerOnly,
+  // In a past Open Period, for that month alone.
+  'correct-income': ownerOnly,
+  'correct-amount': ownerOnly,
+  // In an Open Period. A change needs it for the old payer and for the new one,
+  // so only the Owner can change who paid.
+  'record-expense': ownerOrNamed,
+  'delete-expense': ownerOrNamed,
+  // In an Open Period, named: the giver and the receiver. Nothing edits one.
+  'record-transfer': ownerOrNamed,
+  'delete-transfer': ownerOrNamed,
+  // "Delete all" the Expenses or the Transfers of one Open Period.
+  'delete-all-records': ownerOnly,
+  // Needed as well to record a Transfer with someone who has left the Group.
+  'record-for-former-member': ownerOnly,
   'leave-group': anyMember,
   'rename-group': ownerOnly,
   'change-owner': ownerOnly,
@@ -24,6 +58,10 @@ const rules = {
 
 export type Action = keyof typeof rules;
 
-export function may(actor: Actor | null, action: Action): boolean {
-  return actor !== null && rules[action](actor);
+export function may(
+  actor: Actor | null,
+  action: Action,
+  inNameOf: readonly string[] = [],
+): boolean {
+  return actor !== null && rules[action](actor, inNameOf);
 }

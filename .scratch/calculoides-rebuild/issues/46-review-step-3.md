@@ -1,7 +1,7 @@
 # Step 3 review: accounts and Groups
 
 Type: review
-Status: ready-for-human
+Status: resolved
 Blocked by: 39, 40, 45
 
 ## What to build
@@ -13,7 +13,7 @@ Tomas deploys and tries everything about Users, Members and Invitations on the l
 - [x] Browser journeys 1, 2 and 6 pass in full.
 - [x] Tests prove the three rules Better Auth doesn't cover: a second signup before confirming (`signup-again.db.test.ts`), a reset that confirms the email (`password-reset.db.test.ts`), and the notice about an email change (`email-change.db.test.ts`).
 - [x] Tomas has run `bun run deploy` and tried a reset, an email change and an Invitation with real emails.
-- [ ] Tomas approves step 3.
+- [x] Tomas approves step 3.
 
 ## Try on the live app
 
@@ -65,3 +65,7 @@ Not fixed or not checked:
 
 - In the milliseconds between saving a reset password and confirming the email, a new signup could still replace an unconfirmed User.
 - Nobody has tested whether a login with the old password, sent at the same moment as a reset, keeps its session.
+
+## Open: a test that fails now and then (2026-12-25)
+
+A unit or database test stopped the first deploy of `ddd43f9`, at 02:24. Its name wasn't kept. The same commit passed on GitHub, in later full runs, on fewer processor cores, and in the second deploy. Postgres logged the same errors as in a passing run, and the tests ran at normal speed, so a race in one test is the likely cause. The next time a check fails, keep the output from `FAIL` on before running it again.

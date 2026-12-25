@@ -22,7 +22,7 @@ export function RemoveMemberDialog({
 }: RemoveMemberDialogProps): ReactElement {
   const balances = useQuery({ ...departureQuery(groupId, member.id), enabled: open });
   const { save, pending, refused, failure } = useGroupSave(
-    (memberId: string) => submitMemberRemoval({ data: { groupId, memberId } }),
+    (month: string) => submitMemberRemoval({ data: { groupId, month, memberId: member.id } }),
     onClose,
   );
 
@@ -33,7 +33,10 @@ export function RemoveMemberDialog({
       title={`Remove ${member.name}?`}
       pending={pending}
       onSubmit={() => {
-        save(member.id);
+        // The month the dialog names. The button waits for it.
+        if (balances.data) {
+          save(balances.data.currentMonth);
+        }
       }}
       failure={failure}
       submit={{

@@ -1,36 +1,29 @@
 // The made-up data of `bun run db:seed`, on a throwaway database.
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { seed, seedLogin } from '../../scripts/seed-data.ts';
+import { seed } from '../../scripts/seed-data.ts';
+import { seededFlat } from '../../test/seeded-flat.ts';
+import { monthAfter } from '../calendar/months.ts';
+import { currentMonth, today } from '../calendar/today.ts';
 import { database } from '../database/database.ts';
-import {
-  groups,
-  invitations,
-  members,
-  periodMembers,
-  periods,
-  sessions,
-  users,
-} from '../database/schema.ts';
+import * as schema from '../database/schema.ts';
 import { readSettings } from '../settings/settings.ts';
-import { auth } from './auth.ts';
 import { myGroups } from './groups.ts';
 
-/** Logs in as the README says to. */
-async function seededBrowser(): Promise<Headers> {
-  const { email, password } = seedLogin;
-  const { headers } = await auth.api.signInEmail({
-    body: { email, password },
-    returnHeaders: true,
-  });
-  const cookie = headers
-    .getSetCookie()
-    .map((value) => value.split(';')[0])
-    .join('; ');
-  return new Headers({ cookie });
-}
-
 async function rows(): Promise<number[]> {
-  const tables = [users, groups, members, invitations, periods, periodMembers, sessions];
+  const tables = [
+    schema.users,
+    schema.groups,
+    schema.members,
+    schema.invitations,
+    schema.periods,
+    schema.periodMembers,
+    schema.categories,
+    schema.periodCategories,
+    schema.periodCategoryMembers,
+    schema.expenses,
+    schema.transfers,
+    schema.sessions,
+  ];
   const counts = await Promise.all(tables.map((table) => database.$count(table)));
   return counts;
 }
@@ -49,7 +42,8 @@ describe('the seed', () => {
   it('makes a User who can log in and sees Groups with Members and incomes', async () => {
     await seed();
 
-    const mine = await myGroups(await seededBrowser());
+    const { headers } = await seededFlat();
+    const mine = await myGroups(headers);
     expect(
       mine.map((group) => ({
         name: group.name,
@@ -71,6 +65,36 @@ describe('the seed', () => {
         totalIncomeCents: 410_000,
       },
     ]);
+  });
+
+  it('gives the first Group categories, in this month and in a past Open Period', async () => {
+    await seed();
+
+    const flat = await seededFlat();
+    const lastMonth = monthAfter(currentMonth(), -1);
+    const names = ['Car', 'Groceries', 'Rent', 'Utilities'];
+    const now = await flat.categories(currentMonth());
+    expect(now.map((category) => category.name)).toStrictEqual(names);
+    expect(now.map((category) => category.countedIn)).toStrictEqual([2, 3, 3, 3]);
+    expect(now.filter((category) => category.showsAmountsOwed)).toHaveLength(1);
+    const before = await flat.categories(lastMonth);
+    expect(before).toStrictEqual(now);
+    await expect(flat.isArchived(lastMonth)).resolves.toBe(false);
+  });
+
+  it('records Expenses by several Members in both months, and a Transfer', async () => {
+    await seed();
+
+    const flat = await seededFlat();
+    const past = await flat.expenses(monthAfter(currentMonth(), -1));
+    const current = await flat.expenses(currentMonth());
+    // More than one page of them.
+    expect(past.count).toBeGreaterThan(25);
+    expect(current.count).toBeGreaterThan(0);
+    expect(past.payers.size).toBeGreaterThan(1);
+    expect(current.payers.size).toBeGreaterThan(1);
+    expect(current.dates.filter((date) => date > today())).toStrictEqual([]);
+    await expect(flat.transferCount(currentMonth())).resolves.toBe(1);
   });
 
   it('adds nothing when run again', async () => {

@@ -1,6 +1,6 @@
 import { createServerFn } from '@tanstack/react-start';
 import { getRequestHeaders } from '@tanstack/react-start/server';
-import { textField } from './input.ts';
+import { monthOfGroup, textField } from './input.ts';
 import {
   changeOwner,
   departureBalances,
@@ -35,13 +35,16 @@ export const fetchDepartureBalances = createServerFn({ method: 'GET' })
   .handler(({ data }) => departureBalances(getRequestHeaders(), data));
 
 export const submitDeparture = createServerFn({ method: 'POST' })
-  .validator((input: { groupId: string; nextOwnerId?: string }) => ({
-    groupId: textField(input, 'groupId'),
+  .validator((input: { groupId: string; month: string; nextOwnerId?: string }) => ({
+    ...monthOfGroup(input),
     // Only an Owner has to send one.
     nextOwnerId: input.nextOwnerId === undefined ? undefined : textField(input, 'nextOwnerId'),
   }))
   .handler(({ data }) => leaveGroup(getRequestHeaders(), data));
 
 export const submitMemberRemoval = createServerFn({ method: 'POST' })
-  .validator(oneMember)
+  .validator((input: { groupId: string; month: string; memberId: string }) => ({
+    ...monthOfGroup(input),
+    memberId: textField(input, 'memberId'),
+  }))
   .handler(({ data }) => removeMember(getRequestHeaders(), data));

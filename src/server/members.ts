@@ -16,6 +16,7 @@ import {
 } from '../permissions/change-group.ts';
 import { may, type Actor, type Role } from '../permissions/permissions.ts';
 import { signedInUserId } from './groups.ts';
+import { ifEnded, type Ended } from './month-access.ts';
 
 interface ListedMember {
   id: string;
@@ -135,30 +136,34 @@ export function changeOwner(
   headers: Headers,
   chosen: { groupId: string; memberId: string },
 ): Promise<MemberChange | Refusal> {
-  return changeMember(headers, { ...chosen, action: 'change-owner' }, (transaction, actor) =>
-    handOver(transaction, { from: actor.memberId, to: chosen.memberId }),
+  return changeMember(
+    headers,
+    { ...chosen, action: 'change-owner' },
+    async (transaction, actor) => {
+      await handOver(transaction, { from: actor.memberId, to: chosen.memberId });
+      return { outcome: 'done' } as const;
+    },
   );
 }
 
 type MemberChange = { outcome: 'done' | 'not-a-member' };
 
 /** Something the Owner does to one current Member of the Group. */
-async function changeMember(
+async function changeMember<Result>(
   headers: Headers,
   {
     groupId,
     memberId,
     action,
   }: { groupId: string; memberId: string; action: 'change-owner' | 'remove-member' },
-  change: (transaction: Transaction, actor: Actor, asked: Asked) => Promise<void>,
-): Promise<MemberChange | Refusal> {
+  change: (transaction: Transaction, actor: Actor, asked: Asked) => Promise<Result>,
+): Promise<Result | { outcome: 'not-a-member' } | Refusal> {
   const userId = await signedInUserId(headers);
   return changeGroup({ groupId, userId, action }, async (transaction, actor, asked) => {
     if (!(await isCurrentMember(transaction, groupId, memberId))) {
       return { outcome: 'not-a-member' } as const;
     }
-    await change(transaction, actor, asked);
-    return { outcome: 'done' } as const;
+    return change(transaction, actor, asked);
   });
 }
 
@@ -245,17 +250,22 @@ async function passOwnership(
 
 /**
  * Leaves the Group. An Owner says who takes over, and both happen or neither
- * does. A balance doesn't stand in the way. `nextOwnerId` means nothing from
- * someone who isn't the Owner.
+ * does. A balance doesn't stand in the way. `month` is the one the dialog said
+ * they still count in. `nextOwnerId` means nothing from someone who isn't the
+ * Owner.
  */
 export async function leaveGroup(
   headers: Headers,
-  { groupId, nextOwnerId }: { groupId: string; nextOwnerId?: string },
-): Promise<{ outcome: LeaveOutcome } | Refusal> {
+  { groupId, month, nextOwnerId }: { groupId: string; month: string; nextOwnerId?: string },
+): Promise<{ outcome: LeaveOutcome } | Ended | Refusal> {
   const userId = await signedInUserId(headers);
   return changeGroup(
     { groupId, userId, action: 'leave-group' },
     async (transaction, actor, asked) => {
+      const ended = ifEnded(month, asked.month);
+      if (ended !== null) {
+        return ended;
+      }
       if (actor.role === 'owner') {
         const handover = { from: actor.memberId, to: nextOwnerId };
         const blocked = await passOwnership(transaction, groupId, handover);
@@ -269,21 +279,28 @@ export async function leaveGroup(
   );
 }
 
-/** Removes another Member from the Group. Their balances don't stand in the way. */
+/**
+ * Removes another Member from the Group. Their balances don't stand in the way.
+ * `month` is the one the dialog said they still count in.
+ */
 export function removeMember(
   headers: Headers,
-  chosen: { groupId: string; memberId: string },
-): Promise<MemberChange | Refusal> {
-  const { groupId, memberId } = chosen;
+  { groupId, month, memberId }: { groupId: string; month: string; memberId: string },
+): Promise<MemberChange | Ended | Refusal> {
   return changeMember(
     headers,
-    { ...chosen, action: 'remove-member' },
-    (transaction, actor, asked) => {
+    { groupId, memberId, action: 'remove-member' },
+    async (transaction, actor, asked) => {
       // No screen offers it, and it would leave the Group without an Owner.
       if (memberId === actor.memberId) {
         throw new Error('Leave the Group instead of removing yourself.');
       }
-      return makeFormer(transaction, { ...asked, groupId, memberId });
+      const ended = ifEnded(month, asked.month);
+      if (ended !== null) {
+        return ended;
+      }
+      await makeFormer(transaction, { ...asked, groupId, memberId });
+      return { outcome: 'done' } as const;
     },
   );
 }

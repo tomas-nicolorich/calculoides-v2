@@ -1,12 +1,22 @@
 // The permissions table of the spec, row by row: each action is tried on the
 // server as each of the four, in a Group of its own. A ticket that builds an
 // action adds its row to `rows`.
-import { randomUUID } from 'node:crypto';
 import { eq } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { everyone, flat, type Who } from '../../test/flat.ts';
+import { everyone, flat } from '../../test/flat.ts';
+import { monthRows, withCategory, type Row } from '../../test/month-rows.ts';
+import { recordRows, withRecords } from '../../test/record-rows.ts';
 import { database } from '../database/database.ts';
-import { attempts, groups, invitations, members } from '../database/schema.ts';
+import {
+  attempts,
+  expenses,
+  groups,
+  invitations,
+  members,
+  periodCategories,
+  periodMembers,
+  transfers,
+} from '../database/schema.ts';
 import { deleteGroup, myGroups, openGroup } from './groups.ts';
 import { invite, listInvitations, removeInvitation, resendInvitation } from './invitations.ts';
 import {
@@ -18,25 +28,21 @@ import {
   renameGroup,
 } from './members.ts';
 
-/** A Group of the four, with one Invitation that nobody has answered. */
+/** A Group of the four, with one unanswered Invitation, one category and its records. */
 async function invitedFlat() {
   const group = await flat();
-  const email = `${randomUUID()}@example.com`;
+  const email = `${crypto.randomUUID()}@example.com`;
   await invite(group.people.Owner.headers, { groupId: group.groupId, email });
   const [invitation] = (await listInvitations(group.people.Owner.headers, group.groupId)) ?? [];
-  return { ...group, invitationId: invitation?.id ?? '' };
+  const made = await withRecords(await withCategory(group));
+  return { ...made, invitationId: invitation?.id ?? '' };
 }
 
 type Flat = Awaited<ReturnType<typeof invitedFlat>>;
 
-interface Row {
-  action: string;
-  allowed: Who[];
-  /** Tries it, and says whether the server did it. */
-  attempt: (group: Flat, who: Who) => Promise<boolean>;
-}
-
-const rows: Row[] = [
+const rows: Row<Flat>[] = [
+  ...monthRows,
+  ...recordRows,
   {
     action: 'see the Members page',
     allowed: ['Owner', 'Member'],
@@ -70,7 +76,7 @@ const rows: Row[] = [
     action: 'invite someone',
     allowed: ['Owner'],
     attempt: async ({ groupId, people }, who) => {
-      const email = `${randomUUID()}@example.com`;
+      const email = `${crypto.randomUUID()}@example.com`;
       const { outcome } = await invite(people[who].headers, { groupId, email });
       return outcome === 'sent';
     },
@@ -100,19 +106,19 @@ const rows: Row[] = [
   {
     action: 'leave the Group',
     allowed: ['Owner', 'Member'],
-    attempt: async ({ groupId, people }, who) => {
+    attempt: async ({ groupId, month, people }, who) => {
       // Only the Owner has to say who takes over.
       const nextOwnerId = people.Member.memberId;
-      const { outcome } = await leaveGroup(people[who].headers, { groupId, nextOwnerId });
+      const { outcome } = await leaveGroup(people[who].headers, { groupId, month, nextOwnerId });
       return outcome === 'done';
     },
   },
   {
     action: 'remove another Member',
     allowed: ['Owner'],
-    attempt: async ({ groupId, people }, who) => {
+    attempt: async ({ groupId, month, people }, who) => {
       const { memberId } = people.Member;
-      const { outcome } = await removeMember(people[who].headers, { groupId, memberId });
+      const { outcome } = await removeMember(people[who].headers, { groupId, month, memberId });
       return outcome === 'done';
     },
   },
@@ -160,6 +166,26 @@ async function stored(groupId: string) {
       .from(invitations)
       .where(eq(invitations.groupId, groupId))
       .orderBy(invitations.id),
+    incomes: await database
+      .select()
+      .from(periodMembers)
+      .where(eq(periodMembers.groupId, groupId))
+      .orderBy(periodMembers.month, periodMembers.memberId),
+    categories: await database
+      .select()
+      .from(periodCategories)
+      .where(eq(periodCategories.groupId, groupId))
+      .orderBy(periodCategories.month, periodCategories.categoryId),
+    expenses: await database
+      .select()
+      .from(expenses)
+      .where(eq(expenses.groupId, groupId))
+      .orderBy(expenses.id),
+    transfers: await database
+      .select()
+      .from(transfers)
+      .where(eq(transfers.groupId, groupId))
+      .orderBy(transfers.id),
   };
 }
 
@@ -203,12 +229,13 @@ describe.each(table)('to $action', ({ allowed, refused, attempt }) => {
 const departures = [
   {
     how: 'leaves',
-    depart: ({ groupId, people }: Flat) => leaveGroup(people.Member.headers, { groupId }),
+    depart: ({ groupId, month, people }: Flat) =>
+      leaveGroup(people.Member.headers, { groupId, month }),
   },
   {
     how: 'is removed',
-    depart: ({ groupId, people }: Flat) =>
-      removeMember(people.Owner.headers, { groupId, memberId: people.Member.memberId }),
+    depart: ({ groupId, month, people }: Flat) =>
+      removeMember(people.Owner.headers, { groupId, month, memberId: people.Member.memberId }),
   },
 ];
 

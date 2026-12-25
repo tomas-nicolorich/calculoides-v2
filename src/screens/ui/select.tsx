@@ -9,10 +9,19 @@ interface SelectProps {
   options: { value: string; label: string }[];
   onChange: (value: string) => void;
   disabled?: boolean;
+  /** What shows while none of the options is chosen. */
+  placeholder?: string;
 }
 
 /** A dropdown of options. */
-export function Select({ id, value, options, onChange, disabled }: SelectProps): ReactElement {
+export function Select({
+  id,
+  value,
+  options,
+  onChange,
+  disabled,
+  placeholder = 'Select...',
+}: SelectProps): ReactElement {
   return (
     <BaseSelect.Root
       value={value}
@@ -27,7 +36,7 @@ export function Select({ id, value, options, onChange, disabled }: SelectProps):
       >
         <BaseSelect.Value className="truncate">
           {(chosen: string | null) =>
-            options.find((option) => option.value === chosen)?.label ?? 'Select...'
+            options.find((option) => option.value === chosen)?.label ?? placeholder
           }
         </BaseSelect.Value>
         <BaseSelect.Icon className="flex h-4 w-4 flex-none items-center justify-center opacity-50">

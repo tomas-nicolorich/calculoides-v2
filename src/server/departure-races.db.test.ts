@@ -2,6 +2,7 @@
 // Whatever the order, the Group keeps a Member and has one Owner.
 import { and, asc, eq, isNotNull, isNull } from 'drizzle-orm';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { confirmLeaving, confirmRemoval } from '../../test/departures.ts';
 import { inTurn, untilWaiting } from '../../test/locks.ts';
 import { quotasOf, rentFlat } from '../../test/rent-flat.ts';
 import { database, type Transaction } from '../database/database.ts';
@@ -16,7 +17,7 @@ import {
 } from '../database/schema.ts';
 import { createMissingPeriods } from '../periods/create.ts';
 import { writeToPeriods } from '../periods/write.ts';
-import { changeOwner, leaveGroup, removeMember } from './members.ts';
+import { changeOwner } from './members.ts';
 
 const today = '2026-04-15';
 
@@ -42,9 +43,9 @@ async function sent(options?: { withOtto: boolean }) {
   const { groupId, people, mel } = group;
   return {
     ...group,
-    olgaLeaves: () => leaveGroup(people.Owner.headers, { groupId, nextOwnerId: mel }),
-    melLeaves: () => leaveGroup(people.Member.headers, { groupId }),
-    olgaRemovesMel: () => removeMember(people.Owner.headers, { groupId, memberId: mel }),
+    olgaLeaves: () => confirmLeaving(people.Owner.headers, { groupId, nextOwnerId: mel }),
+    melLeaves: () => confirmLeaving(people.Member.headers, { groupId }),
+    olgaRemovesMel: () => confirmRemoval(people.Owner.headers, { groupId, memberId: mel }),
     olgaHandsMelTheGroup: () => changeOwner(people.Owner.headers, { groupId, memberId: mel }),
   };
 }

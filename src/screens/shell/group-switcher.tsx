@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Link, useParams } from '@tanstack/react-router';
 import { ChevronsUpDown, RefreshCw } from 'lucide-react';
 import { myGroupsQuery } from '../groups/queries.ts';
+import { keepMonth } from '../month/month-search.ts';
 import { Skeleton } from '../ui/skeleton.tsx';
 
 const itemClass =
@@ -82,6 +83,8 @@ export function GroupSwitcher(): ReactElement {
                     <Link
                       to={groupId === undefined ? '/dashboard/$groupId' : '.'}
                       params={{ groupId: group.id }}
+                      // The month stays, for a Group that has it.
+                      search={keepMonth}
                     />
                   }
                 >

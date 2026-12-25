@@ -120,6 +120,17 @@ export function memberFigures(period: Period): Map<string, MemberFigures> {
 }
 
 /**
+ * The Group's total income, and what is left of it once every category has its
+ * amount. A category with "No Members selected" keeps its amount in the budget,
+ * so the Members' Remaining Balances can add up to more than this.
+ */
+export function groupFigures(period: Period): { income: number; remainingBalance: number } {
+  const income = period.members.reduce((sum, member) => sum + member.income, 0);
+  const budget = period.categories.reduce((sum, category) => sum + category.amount, 0);
+  return { income, remainingBalance: income - budget };
+}
+
+/**
  * Each Member's Income Percentage, with one decimal, adding up to 100.0. They are
  * as equal as one decimal allows when nobody has an income. They are for showing:
  * amounts are split by income, so that equal incomes give equal amounts.

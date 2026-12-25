@@ -271,6 +271,22 @@ describe('writes at the same time', () => {
     await expect(writing).resolves.toMatchObject({ outcome: 'written' });
   });
 
+  it('makes an Archive of an older month wait for a write that holds every month', async () => {
+    const made = await flat();
+    const hold = held();
+
+    const renaming = writeToPeriods(made.groupId, [april], () => hold.pause(), {
+      holdsEveryMonth: true,
+    });
+    await hold.done;
+    const archiving = archive(made, march);
+    await untilWaiting(1);
+    hold.commit();
+
+    await expect(renaming).resolves.toMatchObject({ outcome: 'written' });
+    await expect(archiving).resolves.toMatchObject({ outcome: 'written' });
+  });
+
   it('copies a month only after a write to it has finished', async () => {
     const made = await flat();
     // A second before April in Madrid.

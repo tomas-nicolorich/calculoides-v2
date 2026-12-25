@@ -4,6 +4,9 @@ import { SIDEBAR_SCRIPT } from '../screens/shell/sidebar-state.ts';
 import styles from '../screens/styles.css?url';
 import { THEME_SCRIPT } from '../screens/theme/theme-script.ts';
 
+/** The files that styles.css names. */
+const fonts = ['/fonts/geist-variable.woff2', '/fonts/geist-mono-variable.woff2'];
+
 export const Route = createRootRoute({
   head: () => ({
     meta: [
@@ -13,6 +16,15 @@ export const Route = createRootRoute({
       { name: 'description', content: 'Shared budget tracking for groups.' },
     ],
     links: [
+      // Asked for with the stylesheet, not after it, so that text doesn't show in
+      // another font first. Browsers fetch fonts without credentials, even their own.
+      ...fonts.map((href) => ({
+        rel: 'preload',
+        href,
+        as: 'font',
+        type: 'font/woff2',
+        crossOrigin: 'anonymous' as const,
+      })),
       { rel: 'stylesheet', href: styles },
       { rel: 'icon', href: '/favicon.svg' },
     ],

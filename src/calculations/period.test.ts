@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   budgetQuotas,
   categoryFigures,
+  groupFigures,
   incomePercentages,
   memberFigures,
   type Period,
@@ -294,6 +295,43 @@ describe("each Member's figures for a Period", () => {
     };
     expect(memberFigures(reversed)).toEqual(memberFigures(period));
     expect(memberFigures(period).get('a')?.quota).toBe(24);
+  });
+});
+
+describe('the figures of a whole Group', () => {
+  const members = membersOf({ a: 200_000, b: 100_000 });
+
+  it('are its total income, and what is left once every category has its amount', () => {
+    const period = periodOf({
+      members,
+      categories: [categoryOf(90_000), categoryOf(10_000, ['a'], 'gym')],
+    });
+
+    expect(groupFigures(period)).toEqual({ income: 300_000, remainingBalance: 200_000 });
+  });
+
+  // Its amount stays in the budget, although no Member has a quota of it.
+  it('count the amount of a category with "No Members selected"', () => {
+    const period = periodOf({ members, categories: [categoryOf(90_000, [])] });
+
+    expect(groupFigures(period).remainingBalance).toBe(210_000);
+  });
+
+  it('are not changed by Transfers or Expenses', () => {
+    const period = periodOf({
+      members,
+      categories: [categoryOf(90_000)],
+      transfers: [transfer('a', 'b', 5000)],
+      expenses: [expense('a', 120_000)],
+    });
+
+    expect(groupFigures(period).remainingBalance).toBe(210_000);
+  });
+
+  it('can be below nothing', () => {
+    const period = periodOf({ members, categories: [categoryOf(350_000)] });
+
+    expect(groupFigures(period).remainingBalance).toBe(-50_000);
   });
 });
 

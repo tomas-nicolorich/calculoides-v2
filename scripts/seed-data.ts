@@ -9,7 +9,8 @@ import { logOut, signUp } from '../src/server/accounts.ts';
 import { createGroup } from '../src/server/groups.ts';
 import { readSettings } from '../src/settings/settings.ts';
 import { localDatabaseUrl } from './postgres.ts';
-import { join, loggedInHeaders, setIncome } from './seed-members.ts';
+import { join, loggedInHeaders, setOwnIncome } from './seed-members.ts';
+import { seedRecords } from './seed-records.ts';
 
 /** Who to log in as. README.md says the same. */
 export const seedLogin = { name: 'Ada', email: 'ada@example.com', password: 'local-password' };
@@ -53,7 +54,13 @@ function refuseUnlessLocal(): void {
 }
 
 /** The ID of a confirmed User, who is signed up unless they already are. No screen is involved. */
-async function confirmedUser({ name, email }: { name: string; email: string }): Promise<string> {
+export async function confirmedUser({
+  name,
+  email,
+}: {
+  name: string;
+  email: string;
+}): Promise<string> {
   const [known] = await database
     .select({ id: users.id })
     .from(users)
@@ -85,7 +92,7 @@ async function seedGroup(
   if ((await createGroup(headers, { id, name })) === 'refused') {
     throw new Error(`Another User has the Group ${id}.`);
   }
-  await setIncome(id, ownerId, group.ownerIncomeCents);
+  await setOwnIncome(headers, id, { userId: ownerId, incomeCents: group.ownerIncomeCents });
   for (const { person, incomeCents } of group.others) {
     // oxlint-disable-next-line eslint/no-await-in-loop -- they join one after another, in this order
     await confirmedUser(person);
@@ -104,5 +111,7 @@ export async function seed(): Promise<void> {
     // oxlint-disable-next-line eslint/no-await-in-loop -- the Groups are listed in this order
     await seedGroup(headers, ownerId, group);
   }
+  // The first Group has something to review. The other stays empty.
+  await seedRecords(headers, seededGroups[0]?.id ?? '');
   await logOut(headers);
 }

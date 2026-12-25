@@ -5,8 +5,10 @@ import { createServer } from 'node:net';
 import { createInterface } from 'node:readline';
 import type { Readable } from 'node:stream';
 import { fileURLToPath } from 'node:url';
+import type { ClockSetting } from './clock.ts';
 
 const server = fileURLToPath(new URL('../.output/server/index.mjs', import.meta.url));
+const clock = new URL('clock.ts', import.meta.url);
 
 export interface RunningApp {
   url: string;
@@ -15,6 +17,8 @@ export interface RunningApp {
   outbox: string;
   /** What it has written to stderr so far. */
   errors: () => string;
+  /** Makes the app's "now" that instant, or the real one again with no instant. */
+  setClock: (instant?: string) => Promise<void>;
   stop: () => Promise<void>;
 }
 
@@ -46,7 +50,7 @@ async function listening(output: Readable): Promise<void> {
 export async function startApp(databaseUrl: string, outbox: string): Promise<RunningApp> {
   const port = await freePort();
   const url = `http://127.0.0.1:${port}`;
-  const app = spawn(process.execPath, [server], {
+  const app = spawn(process.execPath, ['--import', clock.href, server], {
     env: {
       DATABASE_URL: databaseUrl,
       BETTER_AUTH_URL: url,
@@ -55,15 +59,20 @@ export async function startApp(databaseUrl: string, outbox: string): Promise<Run
       PORT: String(port),
       HOST: '127.0.0.1',
     },
-    stdio: ['ignore', 'pipe', 'pipe'],
+    stdio: ['ignore', 'pipe', 'pipe', 'ipc'],
   });
+  // The types can't tell what is piped once there is a channel to the app too.
+  const { stdout, stderr } = app;
+  if (stdout === null || stderr === null) {
+    throw new Error('The app has no output to read.');
+  }
   let errors = '';
-  app.stderr.on('data', (chunk: Buffer) => {
+  stderr.on('data', (chunk: Buffer) => {
     errors += chunk.toString();
   });
   const stopped = once(app, 'exit');
   try {
-    await listening(app.stdout);
+    await listening(stdout);
   } catch (error) {
     const state = app.exitCode === null ? 'is still running' : `exited with ${app.exitCode}`;
     app.kill('SIGKILL');
@@ -77,6 +86,12 @@ export async function startApp(databaseUrl: string, outbox: string): Promise<Run
     databaseUrl,
     outbox,
     errors: () => errors,
+    setClock: async (instant) => {
+      const moved = once(app, 'message');
+      const setting: ClockSetting = instant ?? '';
+      app.send(setting);
+      await moved;
+    },
     stop: async () => {
       // A graceful stop would wait for the browser's open connections.
       app.kill('SIGKILL');

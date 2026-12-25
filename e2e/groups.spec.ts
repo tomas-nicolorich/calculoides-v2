@@ -97,7 +97,14 @@ test('journey 1: sign up, create a Group, invite someone and have them join', as
 
   await openGroup(page, 'Flat 4B');
   await expect(page).toHaveURL(/\/dashboard\/[0-9a-f-]{36}$/u);
-  await expect(menu(page, 'Primary')).toHaveText(['Dashboard', 'Members', 'Groups', 'Profile']);
+  await expect(menu(page, 'Primary')).toHaveText([
+    'Dashboard',
+    'Expenses',
+    'Transfers',
+    'Members',
+    'Groups',
+    'Profile',
+  ]);
   await expect(page.getByRole('button', { name: 'Switch group' })).toHaveText('Flat 4B');
 
   await menu(page, 'Primary').filter({ hasText: 'Groups' }).click();
@@ -312,11 +319,19 @@ test("nobody but its Members can read a Group, on screen or from the server's fu
   const list = await listed;
   const groupPath = await card(page, 'Secret hideout').getAttribute('href');
   const groupId = groupPath?.split('/').at(-1) ?? '';
-  const opened = page.waitForRequest(
-    (request) => request.url().includes('_serverFn') && request.url().includes(groupId),
-  );
+  // The Group's page reads the Group, and then its month, which has its Members.
+  const answerWith = (word: string) =>
+    page.waitForResponse(
+      async (response) =>
+        response.url().includes(groupId) && (await response.text()).includes(word),
+    );
+  const opened = answerWith('Secret hideout');
+  const counted = answerWith('isSelf');
   await openGroup(page, 'Secret hideout');
-  const open = await opened;
+  const answer = await opened;
+  const open = answer.request();
+  const monthAnswer = await counted;
+  const month = monthAnswer.request();
 
   const outsider = await browser.newContext({ baseURL: app.url });
   const outsiderPage = await outsider.newPage();
@@ -336,6 +351,9 @@ test("nobody but its Members can read a Group, on screen or from the server's fu
     expect(anonymous).toContain('Something went wrong on the server.');
     expect(app.errors()).toContain('Not logged in.');
   }
+  expect(await replay(page.context().request, month)).toContain('isSelf');
+  expect(await replay(outsider.request, month)).not.toContain('isSelf');
+  expect(await replay(stranger.request, month)).not.toContain('isSelf');
 
   for (const address of [String(groupPath), `/dashboard/${randomUUID()}`, '/dashboard/nonsense']) {
     // oxlint-disable-next-line eslint/no-await-in-loop -- one tab, three visits
@@ -383,7 +401,7 @@ test('the sidebar collapses, and stays that way', async ({ page, app }) => {
   await page.getByRole('link', { name: 'Groups', exact: true }).hover();
   await expect(page.locator('div[data-rail]').getByText('Groups', { exact: true })).toBeVisible();
   await openGroup(page, 'Rail');
-  await expect(menu(page, 'Primary')).toHaveCount(4);
+  await expect(menu(page, 'Primary')).toHaveCount(6);
 
   await page.getByRole('button', { name: 'Expand sidebar' }).click();
   await expect(sidebar).toHaveCSS('width', '232px');
@@ -427,7 +445,7 @@ test.describe('on a phone', () => {
     await expect(sheet).toBeHidden();
 
     await openGroup(page, 'Pocket');
-    await expect(menu(page, 'Tabs')).toHaveText(['Dashboard', 'More']);
+    await expect(menu(page, 'Tabs')).toHaveText(['Dashboard', 'Records', 'More']);
     await page.getByRole('button', { name: 'More' }).click();
     await sheet.getByRole('link', { name: 'Groups' }).click();
     await expect(page).toHaveURL('/groups');

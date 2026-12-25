@@ -2,11 +2,12 @@
 // the Owner.
 import { sql } from 'drizzle-orm';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { confirmLeaving, confirmRemoval } from '../../test/departures.ts';
 import { flat } from '../../test/flat.ts';
 import { contributors, goalWith, rentFlat } from '../../test/rent-flat.ts';
 import { database } from '../database/database.ts';
 import { myGroups, openGroup } from './groups.ts';
-import { leaveGroup, membersPage, removeMember } from './members.ts';
+import { membersPage } from './members.ts';
 
 /** The names on the Members page, or nothing if the User may not see it. */
 async function namesIn(headers: Headers, groupId: string) {
@@ -41,7 +42,7 @@ describe('removing a Member', () => {
     await expect(groupsOf(people.Member.headers)).resolves.toContain(groupId);
 
     await expect(
-      removeMember(people.Owner.headers, { groupId, memberId: people.Member.memberId }),
+      confirmRemoval(people.Owner.headers, { groupId, memberId: people.Member.memberId }),
     ).resolves.toStrictEqual({ outcome: 'done' });
 
     await expect(groupsOf(people.Member.headers)).resolves.not.toContain(groupId);
@@ -56,7 +57,7 @@ describe('leaving a Group', () => {
     const { groupId, people, olga, mel } = await rentFlat();
     await goalWith(groupId, [olga, mel]);
 
-    await expect(leaveGroup(people.Member.headers, { groupId })).resolves.toStrictEqual({
+    await expect(confirmLeaving(people.Member.headers, { groupId })).resolves.toStrictEqual({
       outcome: 'done',
     });
 
@@ -70,7 +71,7 @@ describe('leaving a Group', () => {
     await goalWith(groupId, [olga]);
 
     await expect(
-      leaveGroup(people.Owner.headers, { groupId, nextOwnerId: otto }),
+      confirmLeaving(people.Owner.headers, { groupId, nextOwnerId: otto }),
     ).resolves.toStrictEqual({ outcome: 'done' });
 
     await expect(namesIn(people.Owner.headers, groupId)).resolves.toBeNull();
@@ -85,7 +86,7 @@ describe('leaving a Group', () => {
     const { groupId, people, olga } = await rentFlat();
     const elsewhere = await flat();
     const leave = (nextOwnerId?: string) =>
-      leaveGroup(people.Owner.headers, { groupId, nextOwnerId });
+      confirmLeaving(people.Owner.headers, { groupId, nextOwnerId });
 
     await expect(leave()).resolves.toStrictEqual({ outcome: 'needs-next-owner' });
     for (const nextOwnerId of [olga, elsewhere.people.Member.memberId, 'not-a-uuid']) {
@@ -101,12 +102,12 @@ describe('leaving a Group', () => {
 
   it('refuses the last Member, who stays the Owner', async () => {
     const { groupId, people, olga, mel } = await rentFlat();
-    await removeMember(people.Owner.headers, { groupId, memberId: mel });
+    await confirmRemoval(people.Owner.headers, { groupId, memberId: mel });
 
     for (const nextOwnerId of [undefined, olga, mel]) {
       // oxlint-disable-next-line eslint/no-await-in-loop -- one after another
       await expect(
-        leaveGroup(people.Owner.headers, { groupId, nextOwnerId }),
+        confirmLeaving(people.Owner.headers, { groupId, nextOwnerId }),
       ).resolves.toStrictEqual({ outcome: 'last-member' });
     }
 
@@ -119,9 +120,57 @@ describe('leaving a Group', () => {
   it('lets nobody remove themselves, so the Group keeps its Owner', async () => {
     const { groupId, people, olga } = await rentFlat();
 
-    await expect(removeMember(people.Owner.headers, { groupId, memberId: olga })).rejects.toThrow(
+    await expect(confirmRemoval(people.Owner.headers, { groupId, memberId: olga })).rejects.toThrow(
       'Leave',
     );
+
+    await expect(rolesIn(people.Owner.headers, groupId)).resolves.toStrictEqual({
+      owners: ['Olga Owner'],
+      members: ['Olga Owner', 'Mel Member'],
+    });
+  });
+});
+
+describe('a dialog that named a month that has ended', () => {
+  const april = '2026-04-01';
+  const ended = { outcome: 'ended', month: april } as const;
+
+  /** Seconds after April ended in Madrid. */
+  beforeEach(() => {
+    vi.setSystemTime(new Date('2026-04-30T22:00:10Z'));
+  });
+
+  it('removes nobody, and their Contributions stay', async () => {
+    const { groupId, people, olga, mel } = await rentFlat();
+    await goalWith(groupId, [olga, mel]);
+
+    await expect(
+      confirmRemoval(people.Owner.headers, { groupId, month: april, memberId: mel }),
+    ).resolves.toStrictEqual(ended);
+
+    await expect(namesIn(people.Member.headers, groupId)).resolves.toStrictEqual([
+      'Olga Owner',
+      'Mel Member',
+    ]);
+    await expect(contributors(groupId)).resolves.toHaveLength(2);
+  });
+
+  it('lets a Member stay', async () => {
+    const { groupId, people } = await rentFlat();
+
+    await expect(
+      confirmLeaving(people.Member.headers, { groupId, month: april }),
+    ).resolves.toStrictEqual(ended);
+
+    await expect(namesIn(people.Member.headers, groupId)).resolves.toContain('Mel Member');
+  });
+
+  it('lets an Owner stay, and hands the Group to nobody', async () => {
+    const { groupId, people, mel } = await rentFlat();
+
+    await expect(
+      confirmLeaving(people.Owner.headers, { groupId, month: april, nextOwnerId: mel }),
+    ).resolves.toStrictEqual(ended);
 
     await expect(rolesIn(people.Owner.headers, groupId)).resolves.toStrictEqual({
       owners: ['Olga Owner'],
@@ -156,9 +205,9 @@ describe('an Owner who leaves', () => {
       await goalWith(groupId, [olga]);
       await refuseIn(change);
 
-      await expect(leaveGroup(people.Owner.headers, { groupId, nextOwnerId: mel })).rejects.toThrow(
-        'Failed query',
-      );
+      await expect(
+        confirmLeaving(people.Owner.headers, { groupId, nextOwnerId: mel }),
+      ).rejects.toThrow('Failed query');
 
       await expect(rolesIn(people.Owner.headers, groupId)).resolves.toStrictEqual({
         owners: ['Olga Owner'],

@@ -8,7 +8,7 @@ import {
 } from '../../server/invitations.functions.ts';
 import { reloadGroups } from '../groups/queries.ts';
 import { tooMany, unconfirmedSave } from '../submission.ts';
-import { refusedBecause } from './use-group-save.ts';
+import { refusedBecause } from '../use-save.ts';
 
 export type InvitationSave =
   | { kind: 'invite'; email: string }

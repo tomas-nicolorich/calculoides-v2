@@ -2,6 +2,7 @@ import { Children } from 'react';
 import type { ReactElement, ReactNode } from 'react';
 
 const SIZE = 'h-[34px] w-[34px] text-xs';
+const SMALL = 'h-[24px] w-[24px] text-[11px]';
 
 // The colours in styles.css, each written out: Tailwind leaves out of the built
 // stylesheet any whose name it can't find in the source.
@@ -25,13 +26,27 @@ function initials(name: string): string {
   return letters.toUpperCase();
 }
 
-/** A Member's circle. `colorIndex` gives each position in a Group its own colour. */
-export function Avatar({ name, colorIndex }: { name: string; colorIndex: number }): ReactElement {
+/** The colour of the Member at this position in a Group. */
+export function memberColour(position: number): string | undefined {
+  return COLOURS[position % COLOURS.length];
+}
+
+/** A Member's circle. `colorIndex` is their position in the Group, which gives the colour. */
+export function Avatar({
+  name,
+  colorIndex,
+  size = 'sm',
+}: {
+  name: string;
+  colorIndex: number;
+  /** `xs` is for a line of text. */
+  size?: 'xs' | 'sm';
+}): ReactElement {
   return (
     <span
       title={name}
-      className={`inline-grid place-items-center rounded-full font-semibold leading-none select-none text-white ${SIZE}`}
-      style={{ background: COLOURS[colorIndex % COLOURS.length] }}
+      className={`inline-grid flex-none place-items-center rounded-full font-semibold leading-none select-none text-white ${size === 'xs' ? SMALL : SIZE}`}
+      style={{ background: memberColour(colorIndex) }}
     >
       {initials(name)}
     </span>

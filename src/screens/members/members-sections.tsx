@@ -9,7 +9,7 @@ import { useInvitationsSection } from './invitations.tsx';
 import { MemberList } from './member-list.tsx';
 import type { MembersPageData } from './queries.ts';
 import { useDepartures } from './use-departures.tsx';
-import { useOpening } from './use-opening.ts';
+import { useOpening } from '../use-opening.ts';
 
 /** A part of the page, with the name of its tab. */
 interface Section {
