@@ -27,20 +27,21 @@ An agent prepares the checklist and the messages. Tomas runs every step, in the 
 
 ### Moving the domain, for the checklist (from ticket 65, 2026-12-25)
 
-Run these only at the switch: each one takes the domain from the old app. Step 13 of [the rehearsal](../../../docs/rehearsal.md) records in ticket 65 whether both projects are in the same account, and which domains the old project has, with their redirects. The repo already records one account ([First deploy](../../../docs/first-deploy.md), step 5).
+Run these only at the switch: each one takes a domain from the old app. The rehearsal found (2026-12-26, [ticket 65](65-rehearsal.md)) that both projects are in the same account, and that `calculoides.com` and `www.calculoides.com` each show the old app, without a redirect.
 
-**Where the domains must end up.** `calculoides.com` shows the app, because `BETTER_AUTH_URL` is `https://calculoides.com`. `www.calculoides.com`, if the old project has it, redirects there as recorded, so it never shows the app on a second address. If the old project redirects the other way, from `calculoides.com` to `www`, turn the redirect around in `calculoides-v2` after the move, under **Settings > Domains**.
+**Where the domains must end up.** `calculoides.com` shows the app, because `BETTER_AUTH_URL` is `https://calculoides.com`. `www.calculoides.com` redirects there, so it never shows the app on a second address.
 
-**Same account.** For the domain that shows the app in the old project:
+1. Move both. `www` doesn't follow `calculoides.com`, and would stay on the paused old app:
 
-```sh
-bunx vercel@69.10.0 domains add calculoides.com calculoides-v2 --force
-```
+   ```sh
+   bunx vercel@69.10.0 domains add calculoides.com calculoides-v2 --force
+   bunx vercel@69.10.0 domains add www.calculoides.com calculoides-v2 --force
+   ```
 
-The CLI's code (69.10.0) says that domains which redirect to the moved one move with it, and it refuses to move a domain that redirects. So name the one that shows the app, `www.calculoides.com` if that is the one. Then check **Settings > Domains** of `calculoides-v2` against what step 13 recorded. If a redirect is missing, set it there. If it says the configuration is invalid, set the DNS records it shows where the DNS of `calculoides.com` is managed, because each project can have its own.
+2. In `calculoides-v2`, open **Settings > Domains** and make `www.calculoides.com` redirect to `calculoides.com`.
+3. If a domain there says its configuration is invalid, set the DNS records it shows where the DNS of `calculoides.com` is managed, because each project can have its own.
+4. Open both addresses. Each one must end up on the new app at `https://calculoides.com`.
 
-To go back, run it for `calculoides.com` with the old project's name in place of `calculoides-v2`, and set the redirects back to what step 13 recorded.
-
-**Different accounts.** In `calculoides-v2`, open **Settings > Domains**, choose **Add Existing** and enter each domain, then set its redirect. Vercel asks for a `TXT` record at `_vercel.calculoides.com`: add it where the domain's DNS is managed, which with Vercel's DNS is the old account's **Domains** page. To go back, remove the domains from `calculoides-v2`, add them to the old project again and set their redirects. The old account still owns the domain after this, so keep that account when you delete the old project.
+**To go back,** first remove the redirect from `www.calculoides.com`, because the CLI's code (69.10.0) refuses to move a domain that redirects. Then run both commands with the old project's name in place of `calculoides-v2`.
 
 **Not verified:** nobody has moved a domain. In particular, moving one away from a paused project, which the switch does: if Vercel refuses, resume the old app and stop.

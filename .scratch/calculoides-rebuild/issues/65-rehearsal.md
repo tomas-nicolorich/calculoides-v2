@@ -1,7 +1,7 @@
 # Rehearsal
 
 Type: build
-Status: ready-for-human
+Status: resolved
 Blocked by: 64
 
 Build step 7. Details: [Migration, switch and rollback](18-migration-switch.md) points 9 and 10, [Local, preview and production environments](22-environments.md).
@@ -14,21 +14,28 @@ An agent builds the email limit, runs the security scan and writes an exact chec
 
 ## Acceptance criteria
 
-- [ ] In the rehearsal environment, emails to anyone but Tomas go to the Vercel logs. A test covers this before any real data is loaded.
+- [x] In the rehearsal environment, emails to anyone but Tomas go to the Vercel logs. A test covers this before any real data is loaded.
 - [x] Fallow's security scan has run, and each finding is fixed or has a written reason.
-- [ ] The import runs on the real data, and the comparison passes.
-- [ ] Tomas has confirmed the Demo Group and answered "everyone" or "only these" for each restricted category. The answers are kept outside Git for the switch.
-- [ ] Tomas logs in with the current password, and every other hash has the expected format.
-- [ ] Tomas has checked the main screens and one email.
-- [ ] Pausing and resuming the old app has been tried once.
-- [ ] It is known whether both Vercel projects are in the same account, and the checklist for moving the domain fits that.
-- [ ] After it passes, Tomas deletes the Neon branch, its Vercel project and its Resend key.
+- [x] The import runs on the real data, and the comparison passes.
+- [x] Tomas has confirmed the Demo Group and answered "everyone" or "only these" for each restricted category. The answers are kept outside Git for the switch.
+- [x] Tomas logs in with the current password, and every other hash has the expected format.
+- [x] Tomas has checked the main screens and one email.
+- [x] Pausing and resuming the old app has been tried once.
+- [x] It is known whether both Vercel projects are in the same account, and the checklist for moving the domain fits that.
+- [x] After it passes, Tomas deletes the Neon branch, its Vercel project and its Resend key.
 
 Until the switch, only fixes go in. A fix to the schema, the import or the calculations means repeating the rehearsal in a new environment.
 
 ## Comments
 
+**The rehearsal passed on 2026-12-26.** Tomas ran every step of the checklist on the real data, confirmed that each check passed, and deleted the rehearsal. The import's first run also settled two points the checklist marks as not verified: the script accepts Supabase's certificate, and the database role can read every table the import needs. It listed no unconfirmed User. The comments below were written before the rehearsal.
+
 The agent's part is done (2026-12-25): the email limit, the security scan and the checklist, [docs/rehearsal.md](../../../docs/rehearsal.md). Nothing has contacted Supabase, Neon, Resend or the Vercel account. The other criteria are Tomas's, and so is the first one until the rehearsal exists: tests cover the limit, and step 8 of the checklist proves it on the deployed app.
+
+### What the rehearsal found about the domains (step 13, 2026-12-26)
+
+- **Account:** both Vercel projects are in the same account. Tomas checked it.
+- **Domains:** `calculoides.com` and `www.calculoides.com` each show the old app, and neither redirects to the other. So `www` doesn't move along with `calculoides.com`: the switch moves both, then makes `www` redirect. [Ticket 66](66-switch.md), Comments, has the steps.
 
 ### How the app tells the rehearsal from production
 
