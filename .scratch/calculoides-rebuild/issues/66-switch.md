@@ -1,7 +1,7 @@
 # Switch
 
 Type: build
-Status: ready-for-human
+Status: resolved
 Blocked by: 65
 
 Build step 7. Details: [Migration, switch and rollback](18-migration-switch.md), "Switch" and "Going back".
@@ -20,7 +20,7 @@ An agent prepares the checklist and the messages. Tomas runs every step, in the 
 - [x] The import runs with the answers from the rehearsal, and the comparison passes. If anything differs, the old app is resumed and the switch stops.
 - [x] The domain points to the new app.
 - [x] Tomas logs in, adds and deletes an Expense, and receives a password reset email.
-- [ ] Members are told that it's ready.
+- [x] Members are told that it's ready.
 - [x] The steps for going back are written down and ready: pause the new app, move the domain, resume the old one, and list the records entered since.
 
 ## Comments
@@ -80,4 +80,4 @@ Only the parts marked "tested" have been tried. Records entered in the new app h
 ### For later tickets (2026-12-26)
 
 - **Remove the old app (67):** it can start on 2027-01-25. Until then, keep the old Vercel and Supabase projects, `import-answers.json` in the main checkout, and `~/Work/calculoides-supabase-ca.crt`. Delete the certificate and `OLD_DATABASE_URL` in the vault entry `calculoides-production` along with the old app.
-- **Deployments of `calculoides-v2` from before `.vercelignore`** hold `.claude/`, `.emails/` and `.check/`. Tomas deletes them after the switch.
+- **Already deleted by Tomas:** `.env.import`, and the deployments of `calculoides-v2` from before `.vercelignore`, which held `.claude/`, `.emails/` and `.check/`.
